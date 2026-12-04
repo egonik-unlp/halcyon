@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>halcyon</title>
+  <clipPath id="tile"><rect width="512" height="512" rx="112"/></clipPath>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#f2ead8"/>
+    <circle cx="136" cy="132" r="52" fill="#e9a77d"/>
+    <g fill="#c9d6de">
+      <rect x="-40" y="318" width="300" height="34" rx="17"/>
+      <rect x="200" y="350" width="360" height="34" rx="17"/>
+      <rect x="-40" y="382" width="420" height="34" rx="17"/>
+    </g>
+    <rect x="0" y="430" width="512" height="90" fill="#24426a"/>
+    <rect x="60" y="452" width="150" height="6" rx="3" fill="#f2ead8" opacity="0.55"/>
+    <rect x="290" y="474" width="170" height="6" rx="3" fill="#f2ead8" opacity="0.55"/>
+    <g transform="translate(-6 8)">
+      <!-- far wing -->
+      <path d="M296 188 C276 150 246 120 196 100 C206 136 214 170 232 202 C256 204 278 198 296 188 Z" fill="#24426a"/>
+      <!-- body and short tail -->
+      <path d="M302 172 C258 166 214 180 182 204 L144 222 L136 244 L184 240 C226 264 286 262 330 238 Z" fill="#2f86a6"/>
+      <!-- orange breast -->
+      <path d="M334 230 C294 256 236 260 192 244 C238 242 292 232 342 214 Z" fill="#d9662b"/>
+      <!-- head -->
+      <circle cx="320" cy="198" r="42" fill="#2f86a6"/>
+      <!-- bright back stripe -->
+      <path d="M286 178 C256 176 226 186 196 206 C228 196 258 190 288 192 Z" fill="#6cc3d9"/>
+      <!-- beak -->
+      <path d="M354 186 L460 206 L354 220 Z" fill="#1d2a3a"/>
+      <!-- cheek and throat -->
+      <path d="M330 214 C344 210 356 214 360 222 C350 232 334 234 322 228 Z" fill="#f2ead8"/>
+      <circle cx="328" cy="190" r="7.5" fill="#1d2a3a"/>
+      <circle cx="330" cy="188" r="2.5" fill="#f2ead8"/>
+    </g>
+  </g>
+</svg>

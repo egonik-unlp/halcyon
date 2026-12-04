@@ -1,0 +1,1345 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T17:31:07+00:00",
+  "title": "Design System: halcyon",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Mist Pad",
+        "canonical": "#eef2f3",
+        "tonalRamp": [
+          "#090c0c",
+          "#222525",
+          "#3d4041",
+          "#5b5e5f",
+          "#7a7e7f",
+          "#9b9fa0",
+          "#c1c5c6",
+          "#ebeff0"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Laid Sheet",
+        "canonical": "#f8fafa",
+        "tonalRamp": [
+          "#0a0b0b",
+          "#232424",
+          "#3e4040",
+          "#5c5e5e",
+          "#7c7e7e",
+          "#9d9f9f",
+          "#c2c4c4",
+          "#edefef"
+        ]
+      },
+      "sunk": {
+        "role": "neutral",
+        "displayName": "Recess",
+        "canonical": "#e3e9eb",
+        "tonalRamp": [
+          "#080c0d",
+          "#202526",
+          "#3c4142",
+          "#595f60",
+          "#797e80",
+          "#9a9fa1",
+          "#bfc5c7",
+          "#eaf0f2"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#ccd6db",
+        "tonalRamp": [
+          "#060c10",
+          "#1e2529",
+          "#394145",
+          "#565f63",
+          "#767f83",
+          "#97a0a5",
+          "#bcc6cb",
+          "#e6f0f5"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Heading Rule",
+        "canonical": "#a8b8c0",
+        "tonalRamp": [
+          "#030d12",
+          "#19262c",
+          "#344249",
+          "#526067",
+          "#718087",
+          "#92a1a9",
+          "#b7c7cf",
+          "#e1f2fa"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Graphite Ink",
+        "canonical": "#1d2a3a",
+        "tonalRamp": [
+          "#030b19",
+          "#182535",
+          "#334152",
+          "#505f71",
+          "#6f7f92",
+          "#90a0b4",
+          "#b5c6db",
+          "#e4f0fe"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Graphite Ink, second",
+        "canonical": "#44505e",
+        "tonalRamp": [
+          "#040c17",
+          "#1a2531",
+          "#35414e",
+          "#535f6d",
+          "#727f8e",
+          "#92a0b0",
+          "#b8c6d6",
+          "#e4f0fe"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Graphite Ink, quiet",
+        "canonical": "#56606b",
+        "tonalRamp": [
+          "#050c14",
+          "#1c252e",
+          "#37414b",
+          "#555f6a",
+          "#747e8a",
+          "#95a0ac",
+          "#bac5d2",
+          "#e4f0fd"
+        ]
+      },
+      "teal": {
+        "role": "primary",
+        "displayName": "Kingfisher Teal",
+        "canonical": "#1f6f8b",
+        "tonalRamp": [
+          "#000d14",
+          "#022836",
+          "#08475b",
+          "#136783",
+          "#3c88a4",
+          "#5faac8",
+          "#85d0ef",
+          "#dbf3fe"
+        ]
+      },
+      "teal-soft": {
+        "role": "primary",
+        "displayName": "Teal Wash",
+        "canonical": "#dcebef",
+        "tonalRamp": [
+          "#040d10",
+          "#1b2629",
+          "#364245",
+          "#536064",
+          "#728084",
+          "#93a1a5",
+          "#b9c7cb",
+          "#e3f2f6"
+        ]
+      },
+      "on-teal": {
+        "role": "primary",
+        "displayName": "On Teal",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "margin": {
+        "role": "primary",
+        "displayName": "Margin Rule",
+        "canonical": "rgb(31 111 139 / 0.55)",
+        "note": "Translucent; used over the ground (grid squares or the margin double rule)."
+      },
+      "sienna": {
+        "role": "secondary",
+        "displayName": "Burnt Sienna",
+        "canonical": "#a04814",
+        "tonalRamp": [
+          "#180500",
+          "#3f1500",
+          "#692a01",
+          "#974006",
+          "#bb6131",
+          "#e08254",
+          "#fcaf8b",
+          "#ffe9e0"
+        ]
+      },
+      "sienna-soft": {
+        "role": "secondary",
+        "displayName": "Sienna Wash",
+        "canonical": "#f6e5d8",
+        "tonalRamp": [
+          "#130802",
+          "#2d2117",
+          "#4a3d32",
+          "#695a4f",
+          "#897a6e",
+          "#ab9b8f",
+          "#d1c1b4",
+          "#fcebde"
+        ]
+      },
+      "on-sienna": {
+        "role": "secondary",
+        "displayName": "On Sienna",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "red": {
+        "role": "tertiary",
+        "displayName": "Red Pencil",
+        "canonical": "#a9362a",
+        "tonalRamp": [
+          "#1f0000",
+          "#490402",
+          "#790e08",
+          "#a22f24",
+          "#c85244",
+          "#ee7564",
+          "#ffab9e",
+          "#ffe9e5"
+        ]
+      },
+      "red-soft": {
+        "role": "tertiary",
+        "displayName": "Red Wash",
+        "canonical": "#f8e4df",
+        "tonalRamp": [
+          "#140805",
+          "#2e201d",
+          "#4b3c38",
+          "#6a5955",
+          "#8a7974",
+          "#ac9a95",
+          "#d3bfba",
+          "#fee9e4"
+        ]
+      },
+      "on-red": {
+        "role": "tertiary",
+        "displayName": "On Red",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "ok": {
+        "role": "neutral",
+        "displayName": "Confirmed Green",
+        "canonical": "#2c6542",
+        "tonalRamp": [
+          "#000f05",
+          "#002d15",
+          "#0f4c2b",
+          "#336b48",
+          "#538c67",
+          "#74ae87",
+          "#99d5ac",
+          "#c7fed8"
+        ]
+      },
+      "ok-soft": {
+        "role": "neutral",
+        "displayName": "Confirmed Wash",
+        "canonical": "#e1ede4",
+        "tonalRamp": [
+          "#060d08",
+          "#1e2720",
+          "#39433b",
+          "#566159",
+          "#768078",
+          "#97a299",
+          "#bcc8bf",
+          "#e6f2e9"
+        ]
+      },
+      "warn": {
+        "role": "neutral",
+        "displayName": "Caution Ochre",
+        "canonical": "#835207",
+        "tonalRamp": [
+          "#140800",
+          "#351e00",
+          "#5a3701",
+          "#825105",
+          "#a47132",
+          "#c89254",
+          "#f0b879",
+          "#feebd6"
+        ]
+      },
+      "warn-soft": {
+        "role": "neutral",
+        "displayName": "Caution Wash",
+        "canonical": "#f6ead3",
+        "tonalRamp": [
+          "#110a00",
+          "#2c2311",
+          "#483e2c",
+          "#675c48",
+          "#877c67",
+          "#a89d88",
+          "#cec3ac",
+          "#f9edd6"
+        ]
+      },
+      "info": {
+        "role": "neutral",
+        "displayName": "Note Indigo",
+        "canonical": "#24426a",
+        "tonalRamp": [
+          "#000a20",
+          "#062349",
+          "#224068",
+          "#405f89",
+          "#5e7fab",
+          "#7fa1cf",
+          "#a3c7f7",
+          "#e5effe"
+        ]
+      },
+      "info-soft": {
+        "role": "neutral",
+        "displayName": "Note Wash",
+        "canonical": "#e1e8f1",
+        "tonalRamp": [
+          "#070b11",
+          "#1f242b",
+          "#3b4047",
+          "#585e66",
+          "#787e86",
+          "#999fa7",
+          "#bec5cd",
+          "#e8eff8"
+        ]
+      },
+      "st-submitted": {
+        "role": "neutral",
+        "displayName": "Stage: Submitted",
+        "canonical": "#4a5a69",
+        "tonalRamp": [
+          "#020c18",
+          "#172633",
+          "#324250",
+          "#4f606f",
+          "#6f7f8f",
+          "#8fa1b1",
+          "#b4c7d8",
+          "#e2f1ff"
+        ]
+      },
+      "st-acknowledged": {
+        "role": "neutral",
+        "displayName": "Stage: Acknowledged",
+        "canonical": "#1f6f8b",
+        "tonalRamp": [
+          "#000d14",
+          "#022836",
+          "#08475b",
+          "#136783",
+          "#3c88a4",
+          "#5faac8",
+          "#85d0ef",
+          "#dbf3fe"
+        ]
+      },
+      "st-assessment": {
+        "role": "neutral",
+        "displayName": "Stage: Assessment",
+        "canonical": "#715600",
+        "tonalRamp": [
+          "#100a00",
+          "#2f2200",
+          "#503d02",
+          "#745906",
+          "#957932",
+          "#b89b55",
+          "#dec17a",
+          "#feedc6"
+        ]
+      },
+      "st-interview": {
+        "role": "neutral",
+        "displayName": "Stage: Interview",
+        "canonical": "#286a3d",
+        "tonalRamp": [
+          "#001004",
+          "#042c13",
+          "#014e22",
+          "#2b6d40",
+          "#4d8e5f",
+          "#6eb07f",
+          "#94d7a4",
+          "#c9fed5"
+        ]
+      },
+      "st-offer": {
+        "role": "secondary",
+        "displayName": "Stage: Offer",
+        "canonical": "#a04814",
+        "tonalRamp": [
+          "#180500",
+          "#3f1500",
+          "#692a01",
+          "#974006",
+          "#bb6131",
+          "#e08254",
+          "#fcaf8b",
+          "#ffe9e0"
+        ]
+      },
+      "st-rejected": {
+        "role": "neutral",
+        "displayName": "Stage: Rejected",
+        "canonical": "#9f3d2c",
+        "tonalRamp": [
+          "#1e0100",
+          "#480701",
+          "#771505",
+          "#9b3928",
+          "#c05a48",
+          "#e57c68",
+          "#fcad9d",
+          "#fee9e5"
+        ]
+      },
+      "st-no-reply": {
+        "role": "neutral",
+        "displayName": "Stage: No Reply",
+        "canonical": "#685a3a",
+        "tonalRamp": [
+          "#110a00",
+          "#2f2202",
+          "#4b3e1f",
+          "#6a5c3c",
+          "#8a7c5b",
+          "#ac9d7b",
+          "#d2c39f",
+          "#fdedc9"
+        ]
+      },
+      "st-withdrawn": {
+        "role": "neutral",
+        "displayName": "Stage: Withdrawn",
+        "canonical": "#63557a",
+        "tonalRamp": [
+          "#100320",
+          "#291c3c",
+          "#45385b",
+          "#64567b",
+          "#83759c",
+          "#a596bf",
+          "#cbbce6",
+          "#f1ebfe"
+        ]
+      },
+      "st-draft": {
+        "role": "neutral",
+        "displayName": "Stage: Draft",
+        "canonical": "#5a5955",
+        "tonalRamp": [
+          "#0c0b08",
+          "#252421",
+          "#41403c",
+          "#5f5e5a",
+          "#7e7d79",
+          "#9f9e9a",
+          "#c5c4bf",
+          "#f0eeea"
+        ]
+      },
+      "st-submit-blocked": {
+        "role": "neutral",
+        "displayName": "Stage: Submit Blocked",
+        "canonical": "#91450a",
+        "tonalRamp": [
+          "#180500",
+          "#3d1800",
+          "#652e04",
+          "#91450a",
+          "#b56633",
+          "#da8755",
+          "#feaf81",
+          "#feeadf"
+        ]
+      },
+      "ground-night": {
+        "role": "neutral",
+        "displayName": "Indigo Night",
+        "canonical": "#121a24",
+        "tonalRamp": [
+          "#050c15",
+          "#1c252f",
+          "#37414c",
+          "#555f6b",
+          "#747e8b",
+          "#95a0ad",
+          "#bac5d3",
+          "#e4f0fe"
+        ]
+      },
+      "sheet-night": {
+        "role": "neutral",
+        "displayName": "Night Sheet",
+        "canonical": "#18222e",
+        "tonalRamp": [
+          "#040c16",
+          "#1b2531",
+          "#36414e",
+          "#535f6d",
+          "#727f8d",
+          "#93a0af",
+          "#b8c6d6",
+          "#e4f0fe"
+        ]
+      },
+      "sunk-night": {
+        "role": "neutral",
+        "displayName": "Night Recess",
+        "canonical": "#0d141c",
+        "tonalRamp": [
+          "#060c13",
+          "#1d252d",
+          "#38414a",
+          "#565f69",
+          "#757e89",
+          "#969fab",
+          "#bbc5d1",
+          "#e5f0fc"
+        ]
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "Rule (Night)",
+        "canonical": "#2a3848",
+        "tonalRamp": [
+          "#020c19",
+          "#182534",
+          "#334151",
+          "#505f71",
+          "#6f7f91",
+          "#90a0b3",
+          "#b5c6da",
+          "#e3f0ff"
+        ]
+      },
+      "rule-strong-night": {
+        "role": "neutral",
+        "displayName": "Rule Strong (Night)",
+        "canonical": "#3d5064",
+        "tonalRamp": [
+          "#000c1c",
+          "#142537",
+          "#2f4255",
+          "#4c6074",
+          "#6b8095",
+          "#8ca1b8",
+          "#b1c7de",
+          "#e3f0fe"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "Chalk Ink",
+        "canonical": "#ece6d8",
+        "tonalRamp": [
+          "#0f0b03",
+          "#282419",
+          "#443f34",
+          "#625d51",
+          "#827d70",
+          "#a49e91",
+          "#c9c4b6",
+          "#f4eee0"
+        ]
+      },
+      "ink-2-night": {
+        "role": "neutral",
+        "displayName": "Chalk Ink, second",
+        "canonical": "#c3bdb0",
+        "tonalRamp": [
+          "#0f0b03",
+          "#282319",
+          "#443f34",
+          "#625d52",
+          "#827d71",
+          "#a49e91",
+          "#cac4b6",
+          "#f4eee0"
+        ]
+      },
+      "ink-3-night": {
+        "role": "neutral",
+        "displayName": "Chalk Ink, quiet",
+        "canonical": "#9ea4ad",
+        "tonalRamp": [
+          "#080b11",
+          "#20242b",
+          "#3b4048",
+          "#595e66",
+          "#787e86",
+          "#999fa8",
+          "#bec5ce",
+          "#e9eff9"
+        ]
+      },
+      "teal-night": {
+        "role": "primary",
+        "displayName": "Kingfisher Teal at night",
+        "canonical": "#6cc3d9",
+        "tonalRamp": [
+          "#000e12",
+          "#002932",
+          "#044855",
+          "#0c697b",
+          "#2f8a9f",
+          "#55acc2",
+          "#7cd3e9",
+          "#d5f5fe"
+        ]
+      },
+      "teal-soft-night": {
+        "role": "primary",
+        "displayName": "Teal Soft (Night)",
+        "canonical": "#173340",
+        "tonalRamp": [
+          "#000d15",
+          "#0b2834",
+          "#284451",
+          "#456271",
+          "#648291",
+          "#85a4b3",
+          "#aacada",
+          "#dbf3ff"
+        ]
+      },
+      "on-teal-night": {
+        "role": "primary",
+        "displayName": "On Teal (Night)",
+        "canonical": "#0f1a24",
+        "tonalRamp": [
+          "#030c15",
+          "#1a2530",
+          "#35414d",
+          "#525f6c",
+          "#717f8c",
+          "#92a0ae",
+          "#b7c6d4",
+          "#e2f0fe"
+        ]
+      },
+      "margin-night": {
+        "role": "primary",
+        "displayName": "Margin (Night)",
+        "canonical": "rgb(108 195 217 / 0.45)",
+        "note": "Translucent; used over the ground (grid squares or the margin double rule)."
+      },
+      "gold-night": {
+        "role": "secondary",
+        "displayName": "Album Gold",
+        "canonical": "#f2c46d",
+        "tonalRamp": [
+          "#120a00",
+          "#302102",
+          "#523b08",
+          "#775811",
+          "#a0750e",
+          "#c3973d",
+          "#eabc65",
+          "#ffeccc"
+        ]
+      },
+      "gold-soft-night": {
+        "role": "secondary",
+        "displayName": "Gold Wash",
+        "canonical": "#33280f",
+        "tonalRamp": [
+          "#110a00",
+          "#2d2209",
+          "#4a3e25",
+          "#685c42",
+          "#897c61",
+          "#aa9d81",
+          "#d0c3a6",
+          "#fbedcf"
+        ]
+      },
+      "on-gold-night": {
+        "role": "secondary",
+        "displayName": "On Gold",
+        "canonical": "#121a24",
+        "tonalRamp": [
+          "#050c15",
+          "#1c252f",
+          "#37414c",
+          "#555f6b",
+          "#747e8b",
+          "#95a0ad",
+          "#bac5d3",
+          "#e4f0fe"
+        ]
+      },
+      "red-night": {
+        "role": "tertiary",
+        "displayName": "Red (Night)",
+        "canonical": "#f0907c",
+        "tonalRamp": [
+          "#1e0100",
+          "#470901",
+          "#721e0e",
+          "#953f2e",
+          "#ba5f4d",
+          "#df816d",
+          "#fbae9d",
+          "#ffe9e4"
+        ]
+      },
+      "red-soft-night": {
+        "role": "tertiary",
+        "displayName": "Red Soft (Night)",
+        "canonical": "#3a201b",
+        "tonalRamp": [
+          "#190402",
+          "#361c17",
+          "#543832",
+          "#73554f",
+          "#95756e",
+          "#b7958f",
+          "#debbb4",
+          "#fee9e5"
+        ]
+      },
+      "on-red-night": {
+        "role": "tertiary",
+        "displayName": "On Red (Night)",
+        "canonical": "#121a24",
+        "tonalRamp": [
+          "#050c15",
+          "#1c252f",
+          "#37414c",
+          "#555f6b",
+          "#747e8b",
+          "#95a0ad",
+          "#bac5d3",
+          "#e4f0fe"
+        ]
+      },
+      "ok-night": {
+        "role": "neutral",
+        "displayName": "Ok (Night)",
+        "canonical": "#7fc79b",
+        "tonalRamp": [
+          "#000f05",
+          "#042c18",
+          "#004d2b",
+          "#246d46",
+          "#478e65",
+          "#69b186",
+          "#8fd7ab",
+          "#c6feda"
+        ]
+      },
+      "ok-soft-night": {
+        "role": "neutral",
+        "displayName": "Ok Soft (Night)",
+        "canonical": "#1a3024",
+        "tonalRamp": [
+          "#000f06",
+          "#13291e",
+          "#2f4639",
+          "#4c6456",
+          "#6c8476",
+          "#8ca696",
+          "#b1ccbc",
+          "#dbf6e6"
+        ]
+      },
+      "warn-night": {
+        "role": "neutral",
+        "displayName": "Warn (Night)",
+        "canonical": "#e8b464",
+        "tonalRamp": [
+          "#120900",
+          "#332000",
+          "#563903",
+          "#7c5508",
+          "#a3731a",
+          "#c79443",
+          "#eeba6a",
+          "#feecd2"
+        ]
+      },
+      "warn-soft-night": {
+        "role": "neutral",
+        "displayName": "Warn Soft (Night)",
+        "canonical": "#362a17",
+        "tonalRamp": [
+          "#120900",
+          "#2d220f",
+          "#4a3e2a",
+          "#695b47",
+          "#897b66",
+          "#ab9c86",
+          "#d1c2ab",
+          "#fcecd4"
+        ]
+      },
+      "info-night": {
+        "role": "neutral",
+        "displayName": "Info (Night)",
+        "canonical": "#9cbbe0",
+        "tonalRamp": [
+          "#000b1d",
+          "#0a2541",
+          "#274160",
+          "#446081",
+          "#6380a2",
+          "#83a1c5",
+          "#a8c7ed",
+          "#e4f0fe"
+        ]
+      },
+      "info-soft-night": {
+        "role": "neutral",
+        "displayName": "Info Soft (Night)",
+        "canonical": "#1a2a3c",
+        "tonalRamp": [
+          "#010b1b",
+          "#152537",
+          "#304154",
+          "#4e5f74",
+          "#6c7f95",
+          "#8da1b7",
+          "#b2c6de",
+          "#e3f0ff"
+        ]
+      },
+      "st-submitted-night": {
+        "role": "neutral",
+        "displayName": "Stage: Submitted (Night)",
+        "canonical": "#a9b8c6",
+        "tonalRamp": [
+          "#030c15",
+          "#1a2530",
+          "#35414d",
+          "#525f6c",
+          "#717f8c",
+          "#92a0ae",
+          "#b7c6d4",
+          "#e2f1fe"
+        ]
+      },
+      "st-acknowledged-night": {
+        "role": "neutral",
+        "displayName": "Stage: Acknowledged (Night)",
+        "canonical": "#95bce6",
+        "tonalRamp": [
+          "#000b1d",
+          "#012546",
+          "#1f4265",
+          "#3d6086",
+          "#5c81a8",
+          "#7ca2cb",
+          "#a1c8f3",
+          "#e4f0fe"
+        ]
+      },
+      "st-assessment-night": {
+        "role": "neutral",
+        "displayName": "Stage: Assessment (Night)",
+        "canonical": "#e0c068",
+        "tonalRamp": [
+          "#100a00",
+          "#2d2303",
+          "#4f3d01",
+          "#735a05",
+          "#987917",
+          "#ba9b41",
+          "#e1c169",
+          "#feeec3"
+        ]
+      },
+      "st-interview-night": {
+        "role": "neutral",
+        "displayName": "Stage: Interview (Night)",
+        "canonical": "#7fcf9d",
+        "tonalRamp": [
+          "#000f05",
+          "#032c17",
+          "#004d2a",
+          "#186f43",
+          "#409061",
+          "#63b282",
+          "#89d9a7",
+          "#c6ffd9"
+        ]
+      },
+      "st-offer-night": {
+        "role": "secondary",
+        "displayName": "Stage: Offer (Night)",
+        "canonical": "#f2c46d",
+        "tonalRamp": [
+          "#120a00",
+          "#302102",
+          "#523b08",
+          "#775811",
+          "#a0750e",
+          "#c3973d",
+          "#eabc65",
+          "#ffeccc"
+        ]
+      },
+      "st-rejected-night": {
+        "role": "neutral",
+        "displayName": "Stage: Rejected (Night)",
+        "canonical": "#ef9a89",
+        "tonalRamp": [
+          "#1e0100",
+          "#480701",
+          "#6d2418",
+          "#904436",
+          "#b36455",
+          "#d88575",
+          "#fdad9d",
+          "#fee9e5"
+        ]
+      },
+      "st-no-reply-night": {
+        "role": "neutral",
+        "displayName": "Stage: No Reply (Night)",
+        "canonical": "#d2bf86",
+        "tonalRamp": [
+          "#100a00",
+          "#2d2302",
+          "#4d3e07",
+          "#6d5c24",
+          "#8e7c45",
+          "#b09d65",
+          "#d6c38a",
+          "#feeebd"
+        ]
+      },
+      "st-withdrawn-night": {
+        "role": "neutral",
+        "displayName": "Stage: Withdrawn (Night)",
+        "canonical": "#c2b7d4",
+        "tonalRamp": [
+          "#0f061a",
+          "#281f35",
+          "#443a52",
+          "#625872",
+          "#827892",
+          "#a399b5",
+          "#c9bedb",
+          "#f2eafe"
+        ]
+      },
+      "st-draft-night": {
+        "role": "neutral",
+        "displayName": "Stage: Draft (Night)",
+        "canonical": "#a7a59f",
+        "tonalRamp": [
+          "#0c0b07",
+          "#26241f",
+          "#41403b",
+          "#5f5d58",
+          "#7f7d77",
+          "#a09e98",
+          "#c6c4be",
+          "#f0eee8"
+        ]
+      },
+      "st-submit-blocked-night": {
+        "role": "neutral",
+        "displayName": "Stage: Submit Blocked (Night)",
+        "canonical": "#f0a860",
+        "tonalRamp": [
+          "#150800",
+          "#371d00",
+          "#5d3504",
+          "#854f0a",
+          "#af6b1c",
+          "#d38d44",
+          "#fbb36b",
+          "#ffebd9"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Print Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Today's dated header only; 23px at phone width."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles over the 2px ink rule; 24px for one application's name."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Large tabular counts in the stage strip and board column heads."
+      },
+      "title-urgent": {
+        "displayName": "Title, urgent",
+        "purpose": "The most urgent entry in Waits on you (top of the urgency ramp)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Ruled section headings; 16px on Today."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The app's running text, tabular figures."
+      },
+      "body-dense": {
+        "displayName": "Body, dense",
+        "purpose": "The dashboard shadow root (board, list, application, candidates)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Gutters, field labels, meta, rail groups; sentence case."
+      },
+      "stamp": {
+        "displayName": "Stamp",
+        "purpose": "Stage and status words, ringed or bare."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Only ids, paths, revisions, citations and JSON."
+      },
+      "letter": {
+        "displayName": "Letter",
+        "purpose": "Cover letters as sheets; the serif is reserved for letters and the CV document."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 0 rgb(29 42 58 / 0.08), 0 3px 8px rgb(29 42 58 / 0.08)",
+        "purpose": "Hairline lift for floating layers only: new-view popover, toast, shortcuts dialog."
+      },
+      {
+        "name": "lift-night",
+        "value": "0 1px 0 rgb(0 0 0 / 0.35), 0 3px 8px rgb(0 0 0 / 0.3)",
+        "purpose": "The same lift in the dark theme."
+      },
+      {
+        "name": "paper-sheet",
+        "value": "0 1px 2px rgb(0 0 0 / 0.12), 0 4px 12px rgb(0 0 0 / 0.1)",
+        "purpose": "The Design tab's print paper only; simulates a physical page."
+      },
+      {
+        "name": "key-cap",
+        "value": "inset 0 -1px 0 var(--rule-strong)",
+        "purpose": "kbd key caps."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default easing for state transitions and the starburst draw."
+      },
+      {
+        "name": "fast",
+        "value": "130ms",
+        "purpose": "Hover, press and border transitions."
+      },
+      {
+        "name": "base",
+        "value": "200ms",
+        "purpose": "Field save confirmation."
+      },
+      {
+        "name": "settle",
+        "value": "160ms opacity 0.4 to 1",
+        "purpose": "Dashboard view swap, only with no reduced-motion preference."
+      },
+      {
+        "name": "starburst-draw",
+        "value": "1100ms per arm, 160ms stagger, once per session (sessionStorage halcyon-star)",
+        "purpose": "Authored draw on Today; static under reduced motion."
+      },
+      {
+        "name": "breathing-mark",
+        "value": "bird swell 7s, mist drift 11-13s, glints 9s, sun 11s; 2-3px travel at 52px",
+        "purpose": "The rail kingfisher at rest; not animated at all under reduced motion."
+      },
+      {
+        "name": "press",
+        "value": "translateY(0.5px) + brightness(0.95)",
+        "purpose": "Button press; removed under reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "820px",
+        "purpose": "Rail becomes a top strip; side columns drop; one reading column."
+      },
+      {
+        "name": "narrow",
+        "value": "1180px",
+        "purpose": "Side columns narrow; stage strip wraps to four."
+      },
+      {
+        "name": "starburst",
+        "value": "1400px",
+        "purpose": "Starburst shown only at this width and wider."
+      }
+    ],
+    "icons": {
+      "grid": "24",
+      "stroke": "1.6",
+      "caps": "round",
+      "joins": "round",
+      "fill": "none except where shape is the meaning",
+      "color": "currentColor",
+      "sizes": [
+        "18px",
+        "16px in buttons",
+        "15px small"
+      ]
+    },
+    "theme": {
+      "states": [
+        "system",
+        "light",
+        "dark"
+      ],
+      "storage": "localStorage cv-theme",
+      "attribute": "data-theme on <html>; system stamps nothing",
+      "shadowRoot": "tokens on :root inherit into the dashboard shadow root",
+      "publicConstraint": "base.css carries no url() or @import (served publicly by the companion site)"
+    },
+    "zIndex": [
+      {
+        "name": "sticky",
+        "value": "10"
+      },
+      {
+        "name": "pop",
+        "value": "30"
+      },
+      {
+        "name": "toast",
+        "value": "40"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Signing and the one primary action per decision (Review & sign on the most urgent entry).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Review &amp; sign <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></button>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;padding:7px 14px;min-height:34px;border-radius:8px;border:1px solid var(--rule-strong);background:var(--sheet);color:var(--ink);cursor:pointer;transition:border-color 130ms ease-out,filter 130ms ease-out,transform 130ms ease-out}.ds-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ds-btn:hover{border-color:var(--ink-3);filter:brightness(.985)}.ds-btn:active{filter:brightness(.95);transform:translateY(.5px)}.ds-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.ds-btn-primary{background:var(--teal);border-color:var(--teal);color:var(--on-teal)}.ds-btn-primary:hover{border-color:var(--teal);filter:brightness(1.08)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The default button: sheet fill, rule-strong border, ink text.",
+      "html": "<button class=\"ds-btn\">Confirm</button>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;padding:7px 14px;min-height:34px;border-radius:8px;border:1px solid var(--rule-strong);background:var(--sheet);color:var(--ink);cursor:pointer;transition:border-color 130ms ease-out,filter 130ms ease-out,transform 130ms ease-out}.ds-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ds-btn:hover{border-color:var(--ink-3);filter:brightness(.985)}.ds-btn:active{filter:brightness(.95);transform:translateY(.5px)}.ds-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost and Quiet Buttons",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Ghost: teal text, teal wash on hover. Quiet: 28px row action on a hairline border.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-btn ds-btn-ghost\">Open the list</button><button class=\"ds-btn ds-btn-quiet\">Mark as read</button></div>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;padding:7px 14px;min-height:34px;border-radius:8px;border:1px solid var(--rule-strong);background:var(--sheet);color:var(--ink);cursor:pointer;transition:border-color 130ms ease-out,filter 130ms ease-out,transform 130ms ease-out}.ds-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ds-btn:hover{border-color:var(--ink-3);filter:brightness(.985)}.ds-btn:active{filter:brightness(.95);transform:translateY(.5px)}.ds-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.ds-row{display:flex;gap:10px;align-items:center}.ds-btn-ghost{background:transparent;border-color:transparent;color:var(--teal);padding-inline:9px}.ds-btn-ghost:hover{background:var(--teal-soft);border-color:transparent;filter:none}.ds-btn-quiet{font-size:12px;padding:4px 10px;min-height:28px;color:var(--ink-2);border-color:var(--rule)}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive actions only; red fill.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Delete view</button>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap;padding:7px 14px;min-height:34px;border-radius:8px;border:1px solid var(--rule-strong);background:var(--sheet);color:var(--ink);cursor:pointer;transition:border-color 130ms ease-out,filter 130ms ease-out,transform 130ms ease-out}.ds-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ds-btn:hover{border-color:var(--ink-3);filter:brightness(.985)}.ds-btn:active{filter:brightness(.95);transform:translateY(.5px)}.ds-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.ds-btn-danger{background:var(--red);border-color:var(--red);color:var(--on-red)}.ds-btn-danger:hover{border-color:var(--red);filter:brightness(1.08)}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Sheet ground, hairline border, teal on focus, red when invalid.",
+      "html": "<input class=\"ds-input\" placeholder=\"Filter by company or role\">",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-input{width:280px;font:inherit;font-size:13.5px;line-height:1.5;padding:6px 10px;border-radius:6px;border:1px solid color-mix(in srgb,var(--ink-3) 70%,var(--sheet));background:var(--sheet);color:var(--ink);transition:border-color 130ms cubic-bezier(.22,1,.36,1)}.ds-input::placeholder{color:var(--ink-3)}.ds-input:hover{border-color:var(--ink-3)}.ds-input:focus{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:2px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "Board/List, Paper/LaTeX/PDF, and the CV-content EN/ES switch (Preview and Design toolbars only).",
+      "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"CV language\"><button class=\"ds-seg-btn\" aria-pressed=\"true\">EN</button><button class=\"ds-seg-btn\" aria-pressed=\"false\">ES</button></div>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet)}.ds-seg-btn{font:inherit;font-size:12.5px;font-weight:600;border:0;border-radius:5px;background:none;color:var(--ink-3);padding:3px 10px;cursor:pointer}.ds-seg-btn:hover{color:var(--ink)}.ds-seg-btn[aria-pressed=true]{background:var(--ink);color:var(--ground)}.ds-seg-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}"
+    },
+    {
+      "name": "Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "A toggle visibly on by fill and weight.",
+      "html": "<div class=\"ds-row\"><button class=\"ds-chip ds-on\" aria-pressed=\"true\">Open</button><button class=\"ds-chip\" aria-pressed=\"false\">Conflicts</button><button class=\"ds-chip\" aria-pressed=\"false\">Translations</button></div>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-row{display:flex;gap:5px}.ds-chip{font:inherit;font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--rule);background:none;color:var(--ink-2);cursor:pointer}.ds-chip:hover{border-color:var(--rule-strong);color:var(--ink)}.ds-chip.ds-on{background:var(--ink);color:var(--ground);border-color:var(--ink);font-weight:600}.ds-chip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}"
+    },
+    {
+      "name": "Stage Stamp and Coloured Words",
+      "kind": "chip",
+      "refersTo": "stamp",
+      "description": "The album ring, reserved for the stage stamp (and wordmark, waits count, CV pill); every other tag is a coloured word.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-stamp\" style=\"color:var(--st-interview)\">Interview</span><span class=\"ds-stamp ds-draft\" style=\"color:#5a5955\">Draft</span><span class=\"ds-word\" style=\"color:var(--teal)\">Acknowledged</span><span class=\"ds-word\" style=\"color:var(--sienna)\">needs answer</span></div>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-row{display:flex;gap:14px;align-items:center}.ds-stamp{display:inline-flex;align-items:center;padding:1px 13px;border:1.5px solid currentColor;border-radius:50%;font-size:11.5px;font-weight:650;line-height:18px;white-space:nowrap}.ds-draft{border-style:dotted}.ds-word{font-size:12.5px;font-weight:650}"
+    },
+    {
+      "name": "Margin Rail",
+      "kind": "nav",
+      "refersTo": "rail-link-active",
+      "description": "The margin: ringed wordmark, icon+label entries, bare sienna counts, teal double rule at its edge.",
+      "html": "<nav class=\"ds-rail\"><span class=\"ds-word\">halcyon</span><a class=\"ds-link\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4\"/></svg>Today</a><div class=\"ds-group\">Search</div><a class=\"ds-link\"><svg viewBox=\"0 0 24 24\"><circle cx=\"10.5\" cy=\"10.5\" r=\"5.8\"/><path d=\"M14.8 14.8 20.5 20.5\"/></svg>Candidates<span class=\"ds-n\">70</span></a><a class=\"ds-link\"><svg viewBox=\"0 0 24 24\"><rect x=\"3\" y=\"5.5\" width=\"18\" height=\"13\" rx=\"1.5\"/><path d=\"m3.6 6.6 8.4 6.4 8.4-6.4\"/></svg>Mail matches<span class=\"ds-n\">21</span></a></nav>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-rail{position:relative;width:212px;padding:16px 12px;background:var(--ground);display:grid;gap:1px}.ds-rail::after{content:'';position:absolute;top:0;bottom:0;right:0;width:4px;border-left:1px solid rgb(31 111 139 / .55);border-right:1px solid rgb(31 111 139 / .55)}.ds-word{justify-self:start;margin:0 0 14px 4px;padding:1px 13px 2px;border:1.6px solid var(--sienna);border-radius:50%;font-size:15.5px;font-weight:750;letter-spacing:-.015em;color:var(--ink)}.ds-group{margin:14px 10px 4px;font-size:11.5px;font-weight:600;color:var(--ink-3)}.ds-link{display:flex;align-items:center;gap:10px;padding:6px 10px;margin-right:6px;border-radius:6px;color:var(--ink-2);font-size:14px;font-weight:520;text-decoration:none;cursor:pointer;transition:background 130ms}.ds-link svg{width:18px;height:18px;fill:none;stroke:var(--ink-3);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.ds-link:hover{background:var(--sunk);color:var(--ink)}.ds-link[aria-current=page]{background:var(--teal-soft);color:var(--ink);font-weight:650}.ds-link[aria-current=page] svg{stroke:var(--teal)}.ds-n{margin-left:auto;color:var(--sienna);font-size:12.5px;font-weight:700}"
+    },
+    {
+      "name": "Waits Ledger",
+      "kind": "card",
+      "refersTo": "stamp",
+      "description": "Ruled entries on the pad under a ruled title: the urgency ramp by weight and size, ringed count, primary action on the most urgent.",
+      "html": "<section class=\"ds-sec\"><h2 class=\"ds-title\">Waits on you <span class=\"ds-waits\">9</span><span class=\"ds-aside\">most urgent first</span></h2><ul class=\"ds-ledger\"><li class=\"ds-row ds-u1\"><span class=\"ds-gut\">To sign</span><span><span class=\"ds-t\">Accenture Argentina</span><span class=\"ds-sub\">CV EN · prepared yesterday</span></span><button class=\"ds-btn\">Review &amp; sign</button></li><li class=\"ds-row\"><span class=\"ds-gut\">Mail</span><span><span class=\"ds-t\">21 mails matched to applications</span><span class=\"ds-sub\">Newest: Thu 3 Dec</span></span><button class=\"ds-btn ds-q\">Confirm</button></li></ul></section>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-sec{max-width:720px;padding:16px 24px;background-color:var(--ground);background-image:linear-gradient(rgb(31 111 139 / .075) 1px,transparent 1px),linear-gradient(90deg,rgb(31 111 139 / .075) 1px,transparent 1px);background-size:24px 24px}.ds-title{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;padding-bottom:7px;border-bottom:1px solid var(--rule-strong);font-size:16px;font-weight:650;color:var(--ink)}.ds-aside{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--ink-3)}.ds-waits{padding:0 10px;border:1.5px solid var(--sienna);border-radius:50%;color:var(--sienna);font-size:13px;font-weight:700;line-height:20px}.ds-ledger{list-style:none;margin:0;padding:0}.ds-row{display:grid;grid-template-columns:150px minmax(0,1fr) auto;align-items:center;gap:4px 18px;padding:12px 0;border-bottom:1px solid var(--rule)}.ds-gut{font-size:12.5px;font-weight:600;color:var(--ink-3)}.ds-t{display:block;color:var(--ink);font-size:14px;font-weight:520}.ds-sub{display:block;font-size:12.5px;color:var(--ink-3)}.ds-u1{padding:16px 0}.ds-u1 .ds-t{font-size:18px;font-weight:680;letter-spacing:-.01em}.ds-u1 .ds-gut{color:var(--ink)}.ds-btn{font:inherit;font-size:13px;font-weight:600;padding:7px 14px;min-height:34px;border-radius:8px;border:1px solid var(--teal);background:var(--teal);color:var(--on-teal);cursor:pointer}.ds-btn:hover{filter:brightness(1.08)}.ds-btn:focus-visible{outline:2px solid var(--teal);outline-offset:2px}.ds-q{background:var(--sheet);color:var(--ink);border-color:var(--rule-strong);font-size:12px;padding:4px 10px;min-height:28px}.ds-q:hover{filter:brightness(.985)}"
+    },
+    {
+      "name": "Letter Sheet",
+      "kind": "card",
+      "refersTo": "letter-sheet",
+      "description": "A letter laid on the pad as a sheet, set in the book face.",
+      "html": "<article class=\"ds-letter\"><p>Dear hiring team,</p><p>I am writing about the Staff Data Science role. Every claim below traces to a cited record.</p></article>",
+      "css": ":host{--ground:#eef2f3;--sheet:#f8fafa;--sunk:#e3e9eb;--rule:#ccd6db;--rule-strong:#a8b8c0;--ink:#1d2a3a;--ink-2:#44505e;--ink-3:#56606b;--teal:#1f6f8b;--teal-soft:#dcebef;--on-teal:#fff;--sienna:#a04814;--sienna-soft:#f6e5d8;--on-sienna:#fff;--red:#a9362a;--on-red:#fff;--st-interview:#286a3d;--st-offer:#a04814;--lift:0 1px 0 rgb(29 42 58 / .08),0 3px 8px rgb(29 42 58 / .08);--sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Inter,Roboto,sans-serif;--mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,monospace;--serif:ui-serif,Georgia,'Iowan Old Style','Times New Roman',serif;font-family:var(--sans);font-variant-numeric:tabular-nums}.ds-letter{max-width:560px;font-family:var(--serif);font-size:15.5px;line-height:1.65;background:var(--sheet);color:var(--ink);border:1px solid var(--rule);border-radius:2px;padding:36px 44px}.ds-letter p{margin:0 0 .8em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Bench Notebook",
+    "overview": "halcyon is the owner's engineering pad for a job search: dated entries, cited claims, and a signature before anything leaves. The ground is a plain mist blue with no paper texture; ink is graphite indigo; one hairline separates the margin from the page. Entries are ruled rows laid directly on the ground, not cards floating above it. Headings are words sitting on rules. Chrome is deleted wherever a rule or a heading can do the work, which is why the shell reads calm at the density of a full board of ~190 applications on one page.\n\nThe palette is spent by role, not by mood. Teal signs and selects; sienna (gold at night) appears only where something waits on the owner; red appears only for errors and destruction. Everything else is ink at three strengths. A small set of details comes from the cover of Orbital's second album, whose \"Halcyon + On + On\" named the program: the outlined ellipse around the wordmark and the stamps, the sienna/gold pair, and one faint pencil starburst on Today. These are signatures, and they stay rare.\n\nDark mode is the same notebook at night: indigo ground, chalk ink, the album's gold in sienna's place. Three theme states exist (system, light, dark); an explicit choice stamps `data-theme` on `<html>` and wins everywhere, including the dashboard's shadow root, because every token lives on `:root` and crosses the shadow boundary by inheritance.",
+    "keyCharacteristics": [
+      "Mist paper with a 24px grid on the page ground only; ruled rows, never cards.",
+      "Teal for signing and primary action, sienna/gold only for what waits, red only for errors.",
+      "The outlined ring is a signature reserved for four things; every other tag is a coloured word.",
+      "Workhorse system sans with tabular figures; serif only for letters and the CV; mono only for ids, paths and JSON.",
+      "Flat colour; depth is a hairline lift on floating things and nothing else.",
+      "One 1.6-stroke line-icon family on a 24 grid, inheriting text colour."
+    ],
+    "rules": [
+      {
+        "name": "The One Meaning Per Accent Rule",
+        "body": "Teal acts, sienna waits, red fails. If a sienna element does not name something the owner must do, it is wrong.",
+        "section": "colors"
+      },
+      {
+        "name": "The Empty Drops To Ink-3 Rule",
+        "body": "A stage or count with nothing in it drops its label and number to `ink-3`, so a coloured count always means something is there.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word Carries It Rule",
+        "body": "State is a word first; colour, ring and icon only repeat it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Urgency Ramp Rule",
+        "body": "Urgency is weight and size, never colour: the most urgent entry is 18px/680 with an ink gutter, the next 15px/600, the rest 14px/520 with the lowest stepping down to `ink-2`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Faces Rule",
+        "body": "Sans for the instrument, serif only for letters and the CV document, mono only for ids, paths and JSON. A serif or mono anywhere else is a mistake.",
+        "section": "typography"
+      },
+      {
+        "name": "The Grid Is The Paper Rule",
+        "body": "The 24px grid belongs to the page ground only. Sheets, rails, headers and toolbars lay solid `ground` or `sheet` over it.",
+        "section": "layout"
+      },
+      {
+        "name": "The No Cards Rule",
+        "body": "Entries are ruled rows on the pad. Nothing in a list gets a border box, a fill, or a shadow at rest; hover lays `sheet` under the row.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** lay entries as ruled rows with `rule` hairlines and headings as words on a `rule-strong` line.",
+      "**Do** spend teal on signing, primary action, selection and focus; sienna (gold at night) only on what waits on the owner; red only on errors and destructive actions.",
+      "**Do** drop empty stages and zero counts to `ink-3`.",
+      "**Do** show state as a word; let colour, ring or icon repeat it.",
+      "**Do** express urgency through weight and size (18px/680, 15px/600, 14px/520).",
+      "**Do** keep every token on `:root` so one `data-theme` toggle restyles the app and the dashboard shadow root together; keep base.css free of `url()` and `@import`, since a companion site serves it publicly.",
+      "**Do** draw new icons in the one family: 24 grid, 1.6 stroke, round caps, currentColor.",
+      "**Do** hold every text pair at 4.5:1 or better in both themes."
+    ],
+    "donts": [
+      "**Don't** put the ring on anything beyond the wordmark, the waits count, an application's stage stamp and the CV status pill.",
+      "**Don't** build cards, KPI tiles, kanban cards or filled badges; the board is a ruled ledger.",
+      "**Don't** use sienna or gold for decoration, emphasis or brand colour.",
+      "**Don't** set UI text in serif or mono outside letters, the CV document, ids, paths and JSON.",
+      "**Don't** extend the grid onto sheets, rails or headers.",
+      "**Don't** add gradients, glows or shadows beyond the hairline lift on floating layers.",
+      "**Don't** add motion beyond state transitions, the once-per-session starburst and the breathing mark.",
+      "**Don't** put a language switch anywhere except the Preview and Design toolbars."
+    ]
+  }
+}

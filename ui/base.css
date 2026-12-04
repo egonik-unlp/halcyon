@@ -1,0 +1,409 @@
+/* halcyon base: tokens and primitives shared by the app (index.html) and the dashboard's shadow root.
+ *
+ * The world is the owner's bench notebook: an engineering pad in the icon's mist blue with a faint grid,
+ * graphite-indigo ink, one teal margin rule, entries as ruled rows, status as outlined stamps. A few
+ * details come from the cover of Orbital's second album, whose "Halcyon + On + On" gave the program its
+ * name: the outlined ellipse around the wordmark and every stamp, the burnt-sienna/gold pair for what
+ * waits on the owner, and one scribbled starburst on the Today page.
+ *
+ * Colour roles (every text pair checked, >= 4.5:1 in both themes):
+ *   --teal    signing, primary actions, selection, focus
+ *   --sienna  only what waits on the owner (gold at night)
+ *   --red     only errors and destructive actions
+ * Tokens live on :root, so they cross into the dashboard's shadow root by inheritance: one theme switch
+ * (data-theme on <html>) restyles everything. */
+
+:root {
+  color-scheme: light;
+  --ground: #eef2f3; /* the pad */
+  --sheet: #f8fafa; /* a sheet laid on the pad: inputs, popovers, the CV */
+  --sunk: #e3e9eb; /* a recess: tracks, code, selected segments' ground */
+  --rule: #ccd6db;
+  --rule-strong: #a8b8c0;
+  --ink: #1d2a3a;
+  --ink-2: #44505e;
+  --ink-3: #56606b;
+  --teal: #1f6f8b;
+  --teal-soft: #dcebef;
+  --on-teal: #ffffff;
+  --sienna: #a04814;
+  --sienna-soft: #f6e5d8;
+  --on-sienna: #ffffff;
+  --red: #a9362a;
+  --red-soft: #f8e4df;
+  --on-red: #ffffff;
+  --ok: #2c6542;
+  --ok-soft: #e1ede4;
+  --warn: #835207;
+  --warn-soft: #f6ead3;
+  --info: #24426a;
+  --info-soft: #e1e8f1;
+  --st-submitted: #4a5a69;
+  --st-acknowledged: #1f6f8b;
+  --st-assessment: #715600;
+  --st-interview: #286a3d;
+  --st-offer: #a04814;
+  --st-rejected: #9f3d2c;
+  --st-no-reply: #685a3a;
+  --st-withdrawn: #63557a;
+  --st-draft: #5a5955;
+  --st-submit-blocked: #91450a;
+  --lift: 0 1px 0 rgb(29 42 58 / 0.08), 0 3px 8px rgb(29 42 58 / 0.08);
+
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --serif: ui-serif, Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --r: 8px;
+  --r-sm: 6px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 130ms;
+  --base: 200ms;
+  --z-sticky: 10;
+  --z-pop: 30;
+  --z-toast: 40;
+
+  /* Names the older views still use, mapped onto the notebook's roles. */
+  --bg: var(--ground);
+  --surface: var(--sheet);
+  --surface-2: var(--sunk);
+  --line: var(--rule);
+  --line-strong: var(--rule-strong);
+  --accent: var(--teal);
+  --accent-soft: var(--teal-soft);
+  --primary: var(--teal);
+  --on-primary: var(--on-teal);
+  --highlight: var(--sienna);
+  --on-highlight: var(--on-sienna);
+  --danger: var(--red);
+  --danger-soft: var(--red-soft);
+  --on-danger: var(--on-red);
+  --radius: var(--r);
+  --radius-sm: var(--r-sm);
+}
+
+/* The same notebook at night: an indigo ground, chalk ink, the album's gold for what waits. Three
+   states, not two: an explicit choice stamps data-theme and wins; "system" stamps nothing. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ground: #121a24;
+    --sheet: #18222e;
+    --sunk: #0d141c;
+    --rule: #2a3848;
+    --rule-strong: #3d5064;
+    --ink: #ece6d8;
+    --ink-2: #c3bdb0;
+    --ink-3: #9ea4ad;
+    --teal: #6cc3d9;
+    --teal-soft: #173340;
+    --on-teal: #0f1a24;
+    --sienna: #f2c46d;
+    --sienna-soft: #33280f;
+    --on-sienna: #121a24;
+    --red: #f0907c;
+    --red-soft: #3a201b;
+    --on-red: #121a24;
+    --ok: #7fc79b;
+    --ok-soft: #1a3024;
+    --warn: #e8b464;
+    --warn-soft: #362a17;
+    --info: #9cbbe0;
+    --info-soft: #1a2a3c;
+    --st-submitted: #a9b8c6;
+    --st-acknowledged: #95bce6;
+    --st-assessment: #e0c068;
+    --st-interview: #7fcf9d;
+    --st-offer: #f2c46d;
+    --st-rejected: #ef9a89;
+    --st-no-reply: #d2bf86;
+    --st-withdrawn: #c2b7d4;
+    --st-draft: #a7a59f;
+    --st-submit-blocked: #f0a860;
+    --lift: 0 1px 0 rgb(0 0 0 / 0.35), 0 3px 8px rgb(0 0 0 / 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #121a24;
+  --sheet: #18222e;
+  --sunk: #0d141c;
+  --rule: #2a3848;
+  --rule-strong: #3d5064;
+  --ink: #ece6d8;
+  --ink-2: #c3bdb0;
+  --ink-3: #9ea4ad;
+  --teal: #6cc3d9;
+  --teal-soft: #173340;
+  --on-teal: #0f1a24;
+  --sienna: #f2c46d;
+  --sienna-soft: #33280f;
+  --on-sienna: #121a24;
+  --red: #f0907c;
+  --red-soft: #3a201b;
+  --on-red: #121a24;
+  --ok: #7fc79b;
+  --ok-soft: #1a3024;
+  --warn: #e8b464;
+  --warn-soft: #362a17;
+  --info: #9cbbe0;
+  --info-soft: #1a2a3c;
+  --st-submitted: #a9b8c6;
+  --st-acknowledged: #95bce6;
+  --st-assessment: #e0c068;
+  --st-interview: #7fcf9d;
+  --st-offer: #f2c46d;
+  --st-rejected: #ef9a89;
+  --st-no-reply: #d2bf86;
+  --st-withdrawn: #c2b7d4;
+  --st-draft: #a7a59f;
+  --st-submit-blocked: #f0a860;
+  --lift: 0 1px 0 rgb(0 0 0 / 0.35), 0 3px 8px rgb(0 0 0 / 0.3);
+}
+
+/* ------------------------------------------------------------ browser surfaces -- */
+
+::selection { background: var(--teal); color: var(--on-teal); }
+
+* { scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--rule-strong); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+:where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* ---------------------------------------------------------------------- icons -- */
+
+.icon { width: 18px; height: 18px; flex: none; display: inline-block; vertical-align: -4px; }
+.icon-sm { width: 15px; height: 15px; vertical-align: -3px; }
+[data-icon] { display: inline-flex; }
+
+/* -------------------------------------------------------------------- buttons -- */
+/* As the owner's earlier evaluation console resolved them: solid primary, bordered secondary (the
+   default), ghost, small, danger. Brightness on hover, a half-pixel press, never a lost click. */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  padding: 7px 14px;
+  min-height: 34px;
+  border-radius: var(--r);
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--fast) ease-out, border-color var(--fast) ease-out,
+    filter var(--fast) ease-out, transform var(--fast) ease-out;
+}
+.btn .icon { width: 16px; height: 16px; margin-inline: -2px 0; }
+.btn:hover:not(:disabled) { border-color: var(--ink-3); filter: brightness(0.985); }
+.btn:active:not(:disabled) { filter: brightness(0.95); transform: translateY(0.5px); }
+.btn:disabled, .btn.is-disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--teal); border-color: var(--teal); color: var(--on-teal); }
+.btn-primary:hover:not(:disabled) { border-color: var(--teal); filter: brightness(1.08); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--teal); padding-inline: 9px; }
+.btn-ghost:hover:not(:disabled) { background: var(--teal-soft); border-color: transparent; filter: none; }
+.btn-quiet { font-size: 12px; padding: 4px 10px; min-height: 28px; color: var(--ink-2); border-color: var(--rule); }
+.btn-quiet .icon { width: 14px; height: 14px; }
+.btn-primary.btn-quiet { color: var(--on-teal); border-color: var(--teal); }
+.btn-danger { background: var(--red); border-color: var(--red); color: var(--on-red); }
+.btn-danger:hover:not(:disabled) { border-color: var(--red); filter: brightness(1.08); }
+.btn-icon { padding: 0; width: 34px; min-width: 34px; color: var(--ink-2); }
+.btn-icon .icon { width: 18px; height: 18px; margin: 0; }
+
+@media (pointer: coarse) {
+  .btn { min-height: 40px; }
+  .btn-icon { width: 40px; min-width: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn { transition: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
+
+/* --------------------------------------------------------------------- fields -- */
+
+.input {
+  width: 100%;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  /* A field's edge needs 3:1 against the sheet (WCAG 1.4.11): --rule is a
+     hairline for dividers, too faint for this. 3.3:1 light, 4.1:1 dark. */
+  border: 1px solid color-mix(in srgb, var(--ink-3) 70%, var(--sheet));
+  background: var(--sheet);
+  color: var(--ink);
+  transition: border-color var(--fast) var(--ease);
+}
+.input:hover { border-color: var(--ink-3); }
+.input:focus { border-color: var(--teal); }
+.input::placeholder { color: var(--ink-3); }
+.input:disabled { opacity: 0.5; cursor: not-allowed; }
+.input[aria-invalid="true"] { border-color: var(--red); }
+textarea.input { resize: vertical; }
+textarea.input.mono { font-family: var(--mono); font-size: 12.5px; }
+.input-narrow { max-width: 240px; }
+.input-date { max-width: 140px; font-variant-numeric: tabular-nums; }
+
+/* A select keeps its disclosure mark, so it never reads as a text field. */
+.select-wrap { position: relative; display: inline-block; max-width: 240px; width: 100%; }
+.select-wrap::after {
+  content: "";
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin-top: -5px;
+  border-right: 1.6px solid var(--ink-3);
+  border-bottom: 1.6px solid var(--ink-3);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+select.input { appearance: none; padding-right: 30px; cursor: pointer; max-width: none; }
+
+input[type="checkbox"], input[type="radio"] { accent-color: var(--teal); }
+
+/* ------------------------------------------------------------- segmented, chips -- */
+
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r);
+  background: var(--sheet);
+}
+.seg-btn {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--ink-3);
+  padding: 3px 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.seg-btn:hover { color: var(--ink); }
+.seg-btn.is-active, .seg-btn[aria-pressed="true"], .seg-btn[aria-current="page"] {
+  background: var(--ink);
+  color: var(--ground);
+}
+
+/* Filter chips: a toggle you can see is on, by fill and by weight. */
+button.chip {
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+button.chip:hover { border-color: var(--rule-strong); color: var(--ink); }
+button.chip.is-on { background: var(--ink); color: var(--ground); border-color: var(--ink); font-weight: 600; }
+
+/* --------------------------------------------------------------------- stamps -- */
+/* Status as a rubber stamp in the shape of the album's logo ring: an outlined ellipse with the word
+   inside. The word carries the meaning; the colour only repeats it. */
+
+.stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 13px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.stamp.is-teal { color: var(--teal); }
+.stamp.is-sienna { color: var(--sienna); }
+.stamp.is-red { color: var(--red); }
+.stamp.is-ok { color: var(--ok); }
+.stamp.is-warn { color: var(--warn); }
+.stamp.is-info { color: var(--info); }
+.stamp.is-quiet { color: var(--ink-3); border-color: transparent; padding-inline: 0; }
+
+/* A count that waits on the owner: sienna by day, gold by night. */
+.count-badge {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sienna);
+  color: var(--on-sienna);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.count-badge[hidden] { display: none; }
+
+.kbd, kbd {
+  font: 11px/1 var(--mono);
+  padding: 2px 5px 3px;
+  border: 1px solid var(--rule-strong);
+  box-shadow: inset 0 -1px 0 var(--rule-strong);
+  border-radius: 4px;
+  color: var(--ink-2);
+  background: var(--sheet);
+}
+
+/* --------------------------------------------------------------- page headings -- */
+/* A heading in the notebook is a word on a rule: no label above it, no box around it. */
+
+.ruled-title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 4px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--rule-strong);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+.ruled-title .aside { margin-left: auto; font-size: 12.5px; font-weight: 500; color: var(--ink-3); }
+
+/* Stage colours for stamps (Today, the board, timelines). */
+.st-submitted { color: var(--st-submitted); }
+.st-acknowledged { color: var(--st-acknowledged); }
+.st-assessment { color: var(--st-assessment); }
+.st-interview { color: var(--st-interview); }
+.st-offer { color: var(--st-offer); }
+.st-rejected { color: var(--st-rejected); }
+.st-no-reply { color: var(--st-no-reply); }
+.st-withdrawn { color: var(--st-withdrawn); }
+.st-draft { color: var(--st-draft); }
+.st-submit-blocked { color: var(--st-submit-blocked); }
+.st-approved { color: var(--teal); }

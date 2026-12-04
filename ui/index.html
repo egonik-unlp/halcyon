@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>halcyon</title>
+    <link rel="stylesheet" href="/base.css" />
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+    <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <div class="shell">
+      <!-- The margin: the mark, the pages, and the store's revision at its foot. -->
+      <nav class="rail" aria-label="Pages">
+        <a class="mark" href="#today" title="halcyon, the career harness: today">
+          <svg class="mark-icon" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+          <clipPath id="hc-tile"><rect width="512" height="512" rx="112"/></clipPath>
+          <g clip-path="url(#hc-tile)">
+          <rect width="512" height="512" fill="#f2ead8"/>
+          <circle class="hc-sun" cx="136" cy="132" r="52" fill="#e9a77d"/>
+          <g fill="#c9d6de">
+          <rect class="hc-mist hc-mist-a" x="-40" y="318" width="300" height="34" rx="17"/>
+          <rect class="hc-mist hc-mist-b" x="200" y="350" width="360" height="34" rx="17"/>
+          <rect class="hc-mist hc-mist-c" x="-40" y="382" width="420" height="34" rx="17"/>
+          </g>
+          <rect x="0" y="430" width="512" height="90" fill="#24426a"/>
+          <rect class="hc-glint hc-glint-a" x="60" y="452" width="150" height="6" rx="3" fill="#f2ead8" opacity="0.55"/>
+          <rect class="hc-glint hc-glint-b" x="290" y="474" width="170" height="6" rx="3" fill="#f2ead8" opacity="0.55"/>
+          <g class="hc-bird"><g transform="translate(-6 8)">
+          <path d="M296 188 C276 150 246 120 196 100 C206 136 214 170 232 202 C256 204 278 198 296 188 Z" fill="#24426a"/>
+          <path d="M302 172 C258 166 214 180 182 204 L144 222 L136 244 L184 240 C226 264 286 262 330 238 Z" fill="#2f86a6"/>
+          <path d="M334 230 C294 256 236 260 192 244 C238 242 292 232 342 214 Z" fill="#d9662b"/>
+          <circle cx="320" cy="198" r="42" fill="#2f86a6"/>
+          <path d="M286 178 C256 176 226 186 196 206 C228 196 258 190 288 192 Z" fill="#6cc3d9"/>
+          <path d="M354 186 L460 206 L354 220 Z" fill="#1d2a3a"/>
+          <path d="M330 214 C344 210 356 214 360 222 C350 232 334 234 322 228 Z" fill="#f2ead8"/>
+          <circle cx="328" cy="190" r="7.5" fill="#1d2a3a"/>
+          <circle cx="330" cy="188" r="2.5" fill="#f2ead8"/>
+          </g></g>
+          </g>
+        </svg>
+          <span class="mark-word">halcyon</span>
+        </a>
+
+        <ul class="rail-list">
+          <li><a class="rail-link" href="#today" data-route="today"><span data-icon="today"></span><span class="rail-label">Today</span></a></li>
+        </ul>
+
+        <p class="rail-group" id="rail-search">Search</p>
+        <ul class="rail-list" aria-labelledby="rail-search">
+          <li><a class="rail-link" href="#/board" data-route="applications"><span data-icon="applications"></span><span class="rail-label">Applications</span></a></li>
+          <li><a class="rail-link" href="#/candidates" data-route="candidates"><span data-icon="candidates"></span><span class="rail-label">Candidates</span><span class="count-badge" data-count="candidates" hidden></span></a></li>
+          <li><a class="rail-link" href="#/inbox" data-route="matches"><span data-icon="matches"></span><span class="rail-label">Mail matches</span><span class="count-badge" data-count="matches" hidden></span></a></li>
+          <li><a class="rail-link" href="#inbox" data-route="inbox"><span data-icon="inbox"></span><span class="rail-label">Inbox</span><span class="tab-badge count-badge" hidden></span></a></li>
+        </ul>
+
+        <p class="rail-group" id="rail-cvs">CVs</p>
+        <ul class="rail-list" aria-labelledby="rail-cvs">
+          <li><a class="rail-link" href="#reconcile" data-route="reconcile"><span data-icon="reconcile"></span><span class="rail-label">Reconcile</span><span class="count-badge" data-count="questions" hidden></span></a></li>
+          <li><a class="rail-link" href="#edit" data-route="edit"><span data-icon="edit"></span><span class="rail-label">Edit</span></a></li>
+          <li><a class="rail-link" href="#design" data-route="design"><span data-icon="design"></span><span class="rail-label">Design</span></a></li>
+          <li><a class="rail-link" href="#preview" data-route="preview"><span data-icon="preview"></span><span class="rail-label">Preview</span></a></li>
+          <li><a class="rail-link" href="#voice" data-route="voice"><span data-icon="voice"></span><span class="rail-label">Voice</span></a></li>
+        </ul>
+
+        <div class="rail-foot">
+          <!-- topbar.js: revision, last push, counters. -->
+          <span id="bar-counts" class="bar-counts"></span>
+          <button type="button" class="btn btn-ghost btn-quiet rail-keys" data-shortcuts><span data-icon="keyboard"></span>Shortcuts <kbd>?</kbd></button>
+        </div>
+      </nav>
+
+      <div class="page">
+        <header class="page-head">
+          <h1 id="page-title" class="page-title">Today</h1>
+
+          <!-- CV pages only: which CV, a new one, its state, and the export. -->
+          <div class="cv-tools" id="cv-tools" hidden>
+            <div class="view-picker">
+              <label for="view-select">CV</label>
+              <div class="select-wrap select-wrap-sm">
+                <select id="view-select" class="input"></select>
+              </div>
+              <div class="new-view-wrap">
+                <button id="new-view" class="btn btn-quiet" type="button" aria-expanded="false" aria-controls="new-view-form"
+                  title="Start another CV over the same databank"><span data-icon="plus"></span>New CV</button>
+                <form id="new-view-form" class="new-view-form" hidden novalidate>
+                  <label for="new-view-name">Name of the new CV</label>
+                  <input id="new-view-name" class="input" autocomplete="off" placeholder="e.g. Grant application"
+                    aria-describedby="new-view-err" />
+                  <p id="new-view-err" class="new-view-err" role="alert"></p>
+                  <div class="new-view-actions">
+                    <button type="button" class="btn btn-quiet" data-cancel>Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            <a id="status" class="pill" href="#reconcile"></a>
+            <button id="export" class="btn btn-quiet" title="Regenerate out/: JSON, schemas, LaTeX">
+              <span data-icon="export"></span>Write out/
+            </button>
+          </div>
+
+          <p class="page-meta" id="page-meta" hidden></p>
+
+          <div class="page-end">
+            <button id="theme" class="btn btn-icon" type="button" title="Theme: follow the system"></button>
+          </div>
+        </header>
+
+        <div id="stale-banner" class="stale-banner" role="status" aria-live="polite" hidden>
+          <span data-icon="refresh"></span>
+          <span data-what></span>
+          <button type="button" class="btn btn-primary btn-quiet" data-reload>Reload</button>
+        </div>
+
+        <main id="main" tabindex="-1">
+          <!-- ---------------------------------------------------------- today -->
+          <section id="panel-today" class="panel" aria-labelledby="page-title">
+            <div id="today" class="today"></div>
+          </section>
+
+          <!-- ------------------------------------------------------ reconcile -->
+          <section id="panel-reconcile" class="panel" aria-labelledby="page-title">
+            <aside class="queue">
+              <div class="queue-filters" id="filters"></div>
+              <ol class="queue-list" id="queue"></ol>
+            </aside>
+
+            <div class="work" id="work"></div>
+          </section>
+
+          <!-- ----------------------------------------------------------- edit -->
+          <section id="panel-edit" class="panel" aria-labelledby="page-title">
+            <aside class="nav-rail">
+              <div class="nav-search">
+                <input id="edit-filter" type="search" placeholder="Filter records…" autocomplete="off" />
+              </div>
+              <nav class="nav-list" id="edit-nav"></nav>
+            </aside>
+            <div class="sheet" id="edit-sheet"></div>
+          </section>
+
+          <!-- --------------------------------------------------------- design -->
+          <section id="panel-design" class="panel" aria-labelledby="page-title">
+            <aside class="design-rail">
+              <div class="design-rail-head">
+                <div>
+                  <h2>Styling</h2>
+                  <p class="hint" id="design-scope"></p>
+                </div>
+              </div>
+              <div class="design-rail-body" id="design-controls"></div>
+            </aside>
+
+            <div class="design-main">
+              <div class="design-toolbar">
+                <div class="seg" id="design-mode">
+                  <button class="seg-btn is-active" data-mode="paper">Paper</button>
+                  <button class="seg-btn" data-mode="source">LaTeX</button>
+                  <button class="seg-btn" data-mode="pdf">PDF</button>
+                </div>
+                <div class="seg" role="group" aria-label="CV language">
+                  <button type="button" class="seg-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+                  <button type="button" class="seg-btn" data-lang="es" aria-pressed="false">ES</button>
+                </div>
+                <span class="grow"></span>
+                <span class="hint" id="design-hint"></span>
+                <button id="design-copy" class="btn btn-quiet"><span data-icon="copy"></span>Copy .tex</button>
+                <button id="design-compile" class="btn btn-primary"><span data-icon="pdf"></span>Compile PDF</button>
+              </div>
+
+              <div class="design-stage" id="design-stage">
+                <div class="paper-scroll" id="design-paper-scroll">
+                  <article class="cv paper" id="design-paper"></article>
+                </div>
+                <pre class="tex-source" id="design-source"></pre>
+                <div class="pdf-stage" id="design-pdf"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ---------------------------------------------------------- inbox -->
+          <section id="panel-inbox" class="panel" aria-labelledby="page-title">
+            <aside class="queue">
+              <div class="queue-filters inbox-rail-head" id="inbox-rail-head"></div>
+              <ol class="queue-list" id="inbox-list" role="listbox" aria-label="Topics" tabindex="0"></ol>
+            </aside>
+            <div class="work" id="inbox-detail" role="region" tabindex="-1"></div>
+            <div id="inbox-status" class="sr-only" role="status" aria-live="polite"></div>
+          </section>
+
+          <!-- ------------------------------------------------------ dashboard -->
+          <!-- Applications (board and list), Candidates and Matches, rendered by dashboard.js in a shadow root
+               that links the same base.css and inherits the same tokens. -->
+          <section id="panel-dashboard" class="panel" aria-labelledby="page-title">
+            <div id="dashboard-root"></div>
+          </section>
+
+          <!-- -------------------------------------------------------- preview -->
+          <section id="panel-preview" class="panel" aria-labelledby="page-title">
+            <div class="preview-toolbar">
+              <div class="seg" id="lang" role="group" aria-label="CV language">
+                <button type="button" class="seg-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+                <button type="button" class="seg-btn" data-lang="es" aria-pressed="false">ES</button>
+              </div>
+              <label class="check">
+                <input type="checkbox" id="show-quality" />
+                <span>Show data quality</span>
+              </label>
+              <span class="grow"></span>
+              <span class="hint" id="preview-hint"></span>
+            </div>
+            <article class="cv" id="cv"></article>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- "?" anywhere outside a text field: the keyboard shortcuts. -->
+    <dialog id="shortcuts" class="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <p class="shortcuts-note">They never act while you type in a field.</p>
+      <dl>
+        <dt><kbd>?</kbd></dt><dd>This list</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd></dt><dd>Move along the margin (focus on a page link)</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close this list, a form, or a pop-up</dd>
+      </dl>
+      <h3>Reconcile</h3>
+      <dl>
+        <dt><kbd>1</kbd>–<kbd>9</kbd></dt><dd>Pick that candidate for the current question</dd>
+        <dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous question</dd>
+        <dt><kbd>s</kbd></dt><dd>Skip the question for now</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Save the answer you typed</dd>
+      </dl>
+      <h3>Inbox</h3>
+      <dl>
+        <dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Next / previous topic</dd>
+        <dt><kbd>Ctrl</kbd>+<kbd>Enter</kbd></dt><dd>Save the answer you typed</dd>
+      </dl>
+      <h3>An application</h3>
+      <dl>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Move between an application's tabs</dd>
+      </dl>
+      <form method="dialog"><button class="btn btn-primary" autofocus>Close</button></form>
+    </dialog>
+    <script type="module" src="/app.js"></script>
+    <script type="module" src="/dashboard.js"></script>
+  </body>
+</html>
