@@ -1,0 +1,27 @@
+{
+  "id": "base",
+  "label": "Fixture base CV",
+  "document": "fixture.pdf",
+  "lang": "en",
+  "priority": 1,
+  "exhaustive": ["projects"],
+  "records": [
+    {"collection": "profile", "key": "main", "fields": {"givenName": "Ada", "familyName": "Example", "fullName": "Ada Example", "headline": {"en": "Data engineer", "es": "Ingeniera de datos"}}},
+    {"collection": "metrics", "key": "main", "fields": {"journalPublications": 0, "congressPresentations": 0, "grantsAsParticipant": 0, "grantsAsLead": 0, "teachingYears": 0, "researchYears": 0}},
+    {"collection": "views", "key": "industry", "fields": {"label": {"en": "Industry", "es": "Industria"}, "order": 1, "language": "en", "isDefault": true}},
+    {"collection": "views", "key": "academic", "fields": {"label": {"en": "Academic", "es": "Académico"}, "order": 2, "language": "both", "isDefault": false}},
+    {"collection": "groups", "key": "main", "fields": {"view": "industry", "label": {"en": "Main", "es": "Principal"}, "order": 1}},
+    {"collection": "sections", "key": "experience", "fields": {"view": "industry", "label": {"en": "Experience", "es": "Experiencia"}, "order": 1, "group": "main", "contains": ["positions", "contributions"], "collapsed": false, "visibility": "public"}},
+    {"collection": "sections", "key": "projects", "fields": {"view": "industry", "label": {"en": "Projects", "es": "Proyectos"}, "order": 2, "contains": ["projects"], "collapsed": false, "visibility": "public"}},
+    {"collection": "sections", "key": "acad-projects", "fields": {"view": "academic", "label": {"en": "Projects", "es": "Proyectos"}, "order": 1, "contains": ["projects"], "collapsed": false, "visibility": "public"}},
+    {"collection": "positions", "key": "acme", "fields": {"organization": "Acme", "role": {"en": "Engineer", "es": "Ingeniera"}, "kind": "industry", "period": {"start": "2020-01", "end": null, "ongoing": true}, "technologies": ["Go"]}},
+    {"collection": "positions", "key": "initech", "fields": {"organization": "Initech", "role": {"en": "Analyst", "es": "Analista"}, "kind": "industry", "period": {"start": "2017-03", "end": "2019-12", "ongoing": false}, "technologies": ["SQL"]}},
+    {"collection": "contributions", "key": "search-tool", "fields": {"position": "acme", "title": {"en": "Search evaluation", "es": "Evaluación de búsqueda"}, "summary": {"en": "Measured what search returned.", "es": "Medí qué devolvía la búsqueda."}, "bullet": {"en": "Built search evaluation tools.", "es": "Construí herramientas de evaluación."}, "clientVisibility": "public", "role": "lead", "period": {"start": "2021-02", "end": "2021-06", "ongoing": false}, "outcomes": [], "methods": ["evaluation"], "technologies": ["Python"], "evidence": []}},
+    {"collection": "contributions", "key": "data-platform", "fields": {"position": "acme", "title": {"en": "Data platform", "es": "Plataforma de datos"}, "summary": {"en": "Built the Globex ingestion pipeline for 364 sensors.", "es": "Construí el pipeline de ingesta de Globex para 364 sensores."}, "bullet": {"en": "Built a sensor data platform.", "es": "Construí una plataforma de datos de sensores."}, "client": "Globex", "clientVisibility": "private", "role": "sole-author", "period": {"start": "2022-01", "end": "2022-09", "ongoing": false}, "outcomes": [{"en": "Cut latency in half.", "es": "Reduje la latencia a la mitad."}], "methods": ["streaming"], "technologies": ["Kafka"], "evidence": ["report.pdf"]}},
+    {"collection": "projects", "key": "halo", "fields": {"name": "Halo", "summary": {"en": "A tracer.", "es": "Un trazador."}, "repository": "https://example.org/halo", "languages": ["Go"], "role": "creator", "status": "active"}},
+    {"collection": "projects", "key": "nimbus", "fields": {"name": "Nimbus", "summary": {"en": "A scheduler.", "es": "Un planificador."}, "repository": "https://example.org/nimbus", "languages": ["Rust"], "role": "creator", "status": "paused"}},
+    {"collection": "contact", "key": "email", "fields": {"kind": "email", "label": "Email", "value": "ada@example.org", "visibility": "public"}},
+    {"collection": "contact", "key": "phone", "fields": {"kind": "phone", "label": "Phone", "value": "+00 555 0100", "visibility": "private"}},
+    {"collection": "links", "key": "gh", "fields": {"platform": "GitHub", "url": "https://example.org/ada"}}
+  ]
+}

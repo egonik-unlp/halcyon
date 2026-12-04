@@ -1,0 +1,29 @@
+# halcyon's working state (D7, D15, D16)
+#   .halcyon/halcyon.db       the store (SQLite + WAL side files)
+#   .halcyon/secrets.json     OAuth tokens, push token, model key (0600)
+#   .halcyon/backups/         batch safety dumps
+# The whole directory is private and local; nothing in it is ever committed.
+.halcyon/
+
+# Render and export outputs (PDF, .tex, JSON exports, `app files` copies)
+/out/
+
+# Local environment (Gmail OAuth client id/secret); secrets never go to git (D15)
+.env
+.env.*
+
+# Machine-local settings (paths to the legacy repositories)
+mise.local.toml
+
+# Go build output
+/halcyon
+/main
+/bin/
+
+# Companion (Cloudflare Worker)
+companion/node_modules/
+companion/.wrangler/
+companion/.dev.vars
+
+# Graphify
+graphify-out/cache/

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>halcyon</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f7cc6"/>
+      <stop offset="0.42" stop-color="#b9b3e2"/>
+      <stop offset="0.7" stop-color="#efcfdd"/>
+      <stop offset="1" stop-color="#ffe4cf"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.66" cy="0.62" r="0.42">
+      <stop offset="0" stop-color="#fffaf0" stop-opacity="0.9"/>
+      <stop offset="0.4" stop-color="#fff0e4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#fff0e4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="30" y1="420" x2="262" y2="250">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="cloud" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9cdef"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="mist" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="halo" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="tile"><rect width="512" height="512" rx="104"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <rect width="512" height="512" fill="url(#sun)"/>
+    <!-- high wisps -->
+    <g fill="#ffffff" filter="url(#mist)" opacity="0.45">
+      <ellipse cx="130" cy="110" rx="110" ry="6"/>
+      <ellipse cx="400" cy="84" rx="80" ry="5"/>
+    </g>
+    <!-- far bank, lost in haze -->
+    <g fill="#ffffff" filter="url(#haze)" opacity="0.7">
+      <ellipse cx="256" cy="360" rx="300" ry="30"/>
+    </g>
+    <!-- cumulus, one bank after another toward the horizon -->
+    <g fill="url(#cloud)" filter="url(#soft)" opacity="0.85">
+      <circle cx="40" cy="400" r="42"/><circle cx="100" cy="384" r="54"/><circle cx="168" cy="400" r="40"/>
+      <rect x="10" y="400" width="200" height="40"/>
+      <circle cx="350" cy="392" r="36"/><circle cx="410" cy="372" r="52"/><circle cx="476" cy="390" r="40"/>
+      <rect x="320" y="392" width="200" height="40"/>
+    </g>
+    <g fill="url(#cloud)" filter="url(#soft)">
+      <circle cx="-10" cy="470" r="60"/><circle cx="80" cy="446" r="66"/><circle cx="180" cy="462" r="58"/>
+      <circle cx="270" cy="440" r="70"/><circle cx="370" cy="460" r="60"/><circle cx="460" cy="444" r="66"/>
+      <circle cx="540" cy="470" r="60"/>
+      <rect x="-20" y="460" width="560" height="80"/>
+    </g>
+    <!-- the trail it leaves -->
+    <path d="M30 420 C 120 370 190 300 262 250" fill="none" stroke="url(#trail)" stroke-width="3.5" stroke-linecap="round" filter="url(#halo)"/>
+    <!-- the halcyon, gliding -->
+    <g transform="translate(318 214) rotate(-24) scale(1.85)" filter="url(#halo)">
+      <path fill="#ffffff" d="M46,-2 C30,-6 18,-8 8,-6 L-6,-8 C-18,-30 -40,-48 -66,-56 C-46,-36 -30,-16 -18,-4 L-40,-2 L-46,8 L-20,4 C-34,22 -52,38 -74,46 C-46,40 -20,24 -2,6 C14,6 30,4 46,-2 Z"/>
+    </g>
+  </g>
+</svg>

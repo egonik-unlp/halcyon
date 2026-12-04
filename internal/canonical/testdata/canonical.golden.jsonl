@@ -1,0 +1,40 @@
+{"input":"null","canonical":"null"}
+{"input":"true","canonical":"true"}
+{"input":"false","canonical":"false"}
+{"input":"0","canonical":"0"}
+{"input":"-0","canonical":"0"}
+{"input":"1","canonical":"1"}
+{"input":"-1","canonical":"-1"}
+{"input":"8.21","canonical":"8.21"}
+{"input":"0.1","canonical":"0.1"}
+{"input":"1e21","canonical":"1e+21"}
+{"input":"1e20","canonical":"100000000000000000000"}
+{"input":"123456789012345678901234","canonical":"1.2345678901234569e+23"}
+{"input":"1e-7","canonical":"1e-7"}
+{"input":"0.000001","canonical":"0.000001"}
+{"input":"0.0000001234","canonical":"1.234e-7"}
+{"input":"1.5e-10","canonical":"1.5e-10"}
+{"input":"5e-324","canonical":"5e-324"}
+{"input":"1.7976931348623157e308","canonical":"1.7976931348623157e+308"}
+{"input":"100","canonical":"100"}
+{"input":"2.5e3","canonical":"2500"}
+{"input":"0.30000000000000004","canonical":"0.30000000000000004"}
+{"input":"10.1","canonical":"10.1"}
+{"input":"3.0","canonical":"3"}
+{"input":"-12.75","canonical":"-12.75"}
+{"input":"123e-20","canonical":"1.23e-18"}
+{"input":"9007199254740993","canonical":"9007199254740992"}
+{"input":"\"plain\"","canonical":"\"plain\""}
+{"input":"\"quote \\\" backslash \\\\ slash /\"","canonical":"\"quote \\\" backslash \\\\ slash /\""}
+{"input":"\"\\u0000\\u0001\\u001f\\b\\f\\n\\r\\t\"","canonical":"\"\\u0000\\u0001\\u001f\\b\\f\\n\\r\\t\""}
+{"input":"\"<script>&amp;\"","canonical":"\"<script>&amp;\""}
+{"input":"\"ñ á ü ł → ° α — “”\"","canonical":"\"ñ á ü ł → ° α — “”\""}
+{"input":"\"emoji 😀 surrogate\"","canonical":"\"emoji 😀 surrogate\""}
+{"input":"\"\\u2028\\u2029\"","canonical":"\"  \""}
+{"input":"\"\\u007f\"","canonical":"\"\""}
+{"input":"[]","canonical":"[]"}
+{"input":"{}","canonical":"{}"}
+{"input":"[1,\"a\",null,{\"b\":2,\"a\":1}]","canonical":"[1,\"a\",null,{\"a\":1,\"b\":2}]"}
+{"input":"{\"b\":1,\"a\":{\"d\":[3,2,1],\"c\":\"x\"},\"A\":true,\"_\":0,\"10\":1,\"9\":2}","canonical":"{\"10\":1,\"9\":2,\"A\":true,\"_\":0,\"a\":{\"c\":\"x\",\"d\":[3,2,1]},\"b\":1}"}
+{"input":"{\"é\":1,\"z\":2,\"😀\":3,\"\\uffff\":4}","canonical":"{\"z\":2,\"é\":1,\"😀\":3,\"￿\":4}"}
+{"input":"{\"period\":{\"start\":\"2016-03\",\"end\":null,\"ongoing\":true}}","canonical":"{\"period\":{\"end\":null,\"ongoing\":true,\"start\":\"2016-03\"}}"}

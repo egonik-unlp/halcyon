@@ -1,0 +1,11 @@
+{
+  "id": "second",
+  "label": "Fixture second source",
+  "document": "linkedin.txt",
+  "lang": "en",
+  "priority": 0.5,
+  "records": [
+    {"collection": "positions", "key": "acme", "fields": {"organization": "Acme", "role": {"en": "Senior engineer"}}},
+    {"collection": "projects", "key": "halo", "fields": {"name": "Halo"}}
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "graphify": {
+      "command": "bash",
+      "args": [
+        "scripts/graphify-mcp.sh",
+        "graphify-out/graph.json"
+      ]
+    },
+    "halcyon": {
+      "command": "go",
+      "args": [
+        "run",
+        "./cmd/halcyon",
+        "mcp"
+      ]
+    }
+  }
+}
