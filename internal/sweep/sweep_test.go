@@ -42,7 +42,7 @@ func setup(t *testing.T) (*store.Store, map[string]string) {
 }
 
 // The agent proposes; nothing changes an application until the owner confirms; a low-confidence match
-// needs his pick; a decided message is never proposed again.
+// needs their pick; a decided message is never proposed again.
 func TestProposeAndConfirm(t *testing.T) {
 	s, ids := setup(t)
 	readings := []sweep.Reading{

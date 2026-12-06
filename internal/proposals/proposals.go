@@ -341,6 +341,34 @@ func Answer(tx *store.Tx, id, question, answer string) (*Proposal, error) {
 	return p, nil
 }
 
+// SettleGap settles one schema gap the way the legacy inbox did: the schema stays as it is and the
+// information stays in the record's note. The owner's comment, if any, is kept with it.
+func SettleGap(tx *store.Tx, id, gap, comment string) (*Proposal, error) {
+	p, err := Get(tx, id)
+	if err != nil {
+		return nil, err
+	}
+	if !p.Waiting() {
+		return nil, fmt.Errorf("%s is already %s", p.ID, p.Status)
+	}
+	i := slices.Index(p.SchemaGaps, gap)
+	if i < 0 {
+		return nil, fmt.Errorf("%s has no open schema gap %q", p.ID, gap)
+	}
+	p.SchemaGaps = slices.Delete(slices.Clone(p.SchemaGaps), i, i+1)
+	line := "schema gap kept in the note, schema unchanged (" + gap + ")"
+	if c := strings.TrimSpace(comment); c != "" {
+		line += " → " + c
+	}
+	p.Answered = append(p.Answered, line)
+	if _, err := tx.Exec(`UPDATE proposals SET schema_gaps_json = ?, answered_json = ? WHERE id = ?`,
+		list(p.SchemaGaps), list(p.Answered), p.ID); err != nil {
+		return nil, err
+	}
+	tx.Touch("proposal:" + p.ID)
+	return p, nil
+}
+
 // AcceptBlocker says why a proposal cannot be accepted, or "" when it can.
 func AcceptBlocker(q store.Queryer, p *Proposal) (string, error) {
 	switch {

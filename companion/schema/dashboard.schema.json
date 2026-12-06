@@ -1,0 +1,829 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:halcyon:Dashboard.schema.json",
+  "title": "Dashboard",
+  "description": "Everything the dashboard page shows: the local server answers it at /api/dashboard, the companion serves the last push.",
+  "type": "object",
+  "properties": {
+    "generatedAt": {
+      "type": "string"
+    },
+    "editable": {
+      "type": "boolean"
+    },
+    "stages": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "eventTypes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "applications": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DashApplication"
+      }
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/DashCandidate"
+      }
+    },
+    "sweep": {
+      "$ref": "#/$defs/DashSweep"
+    }
+  },
+  "required": [
+    "generatedAt",
+    "editable",
+    "stages",
+    "eventTypes",
+    "applications",
+    "candidates",
+    "sweep"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "DashApplication": {
+      "title": "DashApplication",
+      "description": "One application with its package, events and mails.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "company": {
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "appliedOn": {
+          "type": "string"
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stage": {
+          "type": "string"
+        },
+        "stageDate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stageDateKnown": {
+          "type": "boolean"
+        },
+        "lastEventDate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DashEvent"
+          }
+        },
+        "letters": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/DashLetter"
+          }
+        },
+        "cv": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/DashCV"
+          }
+        },
+        "posting": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "emails": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DashEmail"
+          }
+        },
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FileRef"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "company",
+        "role",
+        "url",
+        "createdAt",
+        "appliedOn",
+        "channel",
+        "stage",
+        "stageDate",
+        "stageDateKnown",
+        "lastEventDate",
+        "approved",
+        "events",
+        "letters",
+        "cv",
+        "posting",
+        "emails",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "DashEvent": {
+      "title": "DashEvent",
+      "description": "One event of an application, newest first.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "dateKnown": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/EventSource"
+        },
+        "note": {
+          "type": "string"
+        },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "agreements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Agreement"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "date",
+        "dateKnown",
+        "source"
+      ],
+      "additionalProperties": false
+    },
+    "EventSource": {
+      "title": "EventSource",
+      "description": "Where an event came from.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "messageId": {
+          "type": "string"
+        },
+        "inbox": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "Evidence": {
+      "title": "Evidence",
+      "description": "A submission's confirmation: its text and/or a file in the package.",
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "Agreement": {
+      "title": "Agreement",
+      "description": "One set of terms on a form, as the owner saw it.",
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "link": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "accepted": {
+          "type": "boolean"
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decidedBy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "text",
+        "summary",
+        "required",
+        "accepted",
+        "decidedBy"
+      ],
+      "additionalProperties": false
+    },
+    "DashLetter": {
+      "title": "DashLetter",
+      "description": "A cover letter in one language.",
+      "type": "object",
+      "properties": {
+        "markdown": {
+          "type": "string"
+        },
+        "pdf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "markdown",
+        "pdf"
+      ],
+      "additionalProperties": false
+    },
+    "DashCV": {
+      "title": "DashCV",
+      "description": "A tailored CV in one language, and which records it shows.",
+      "type": "object",
+      "properties": {
+        "pdf": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pages": {
+          "type": "integer"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DashSection"
+          }
+        }
+      },
+      "required": [
+        "pdf",
+        "pages",
+        "sections"
+      ],
+      "additionalProperties": false
+    },
+    "DashSection": {
+      "title": "DashSection",
+      "description": "One section of a tailored CV and the keys of its records.",
+      "type": "object",
+      "properties": {
+        "section": {
+          "type": "string"
+        },
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "section",
+        "keys"
+      ],
+      "additionalProperties": false
+    },
+    "DashEmail": {
+      "title": "DashEmail",
+      "description": "A mail that became an event.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        },
+        "inbox": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "dateKnown": {
+          "type": "boolean"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snippet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "eventId",
+        "type",
+        "inbox",
+        "date",
+        "dateKnown",
+        "subject",
+        "from",
+        "snippet"
+      ],
+      "additionalProperties": false
+    },
+    "FileRef": {
+      "title": "FileRef",
+      "description": "A file the page may open, by name inside its application; the companion holds it by content hash.",
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "type": "string"
+        },
+        "size": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sha256",
+        "size",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "DashCandidate": {
+      "title": "DashCandidate",
+      "description": "One posting found by a search, waiting for the owner's decision or already decided.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CandidateSource"
+          }
+        },
+        "company": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        },
+        "workMode": {
+          "type": "string"
+        },
+        "postingText": {
+          "type": "string"
+        },
+        "fitNote": {
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "appId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "firstSeen": {
+          "type": "string"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "seniority": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "salary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stack": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "concerns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "suggestion": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "readOn": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "state",
+        "sources",
+        "company",
+        "role",
+        "location",
+        "workMode",
+        "postingText",
+        "fitNote",
+        "reason",
+        "appId",
+        "firstSeen",
+        "summary",
+        "seniority",
+        "salary",
+        "stack",
+        "requirements",
+        "matches",
+        "concerns",
+        "suggestion",
+        "readOn"
+      ],
+      "additionalProperties": false
+    },
+    "CandidateSource": {
+      "title": "CandidateSource",
+      "description": "One place a posting was seen.",
+      "type": "object",
+      "properties": {
+        "site": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "seenAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "site",
+        "url",
+        "seenAt"
+      ],
+      "additionalProperties": false
+    },
+    "DashSweep": {
+      "title": "DashSweep",
+      "description": "Mail matches waiting for the owner, and when each inbox was last swept.",
+      "type": "object",
+      "properties": {
+        "pending": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DashMatch"
+          }
+        },
+        "lastSwept": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "pending",
+        "lastSwept"
+      ],
+      "additionalProperties": false
+    },
+    "DashMatch": {
+      "title": "DashMatch",
+      "description": "A mail the sweep matched, waiting for confirmation.",
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "inbox": {
+          "type": "string"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "snippet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DashMatchProposal"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "inbox",
+        "date",
+        "from",
+        "subject",
+        "snippet",
+        "proposal"
+      ],
+      "additionalProperties": false
+    },
+    "DashMatchProposal": {
+      "title": "DashMatchProposal",
+      "type": "object",
+      "properties": {
+        "appId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "type": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string"
+        },
+        "newApplication": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DashMatchNewApplicant"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "appId",
+        "candidates",
+        "type",
+        "confidence",
+        "newApplication"
+      ],
+      "additionalProperties": false
+    },
+    "DashMatchNewApplicant": {
+      "title": "DashMatchNewApplicant",
+      "type": "object",
+      "properties": {
+        "company": {
+          "type": "string"
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "company",
+        "role"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -19,7 +19,7 @@ func init() {
 		Run: runPage})
 	Register(&Command{Name: "voice", Summary: "the owner's voice page (rules, observations, feedback); record feedback they gave explicitly",
 		Usage: "voice [show] [--drafts]\n" +
-			"       voice feedback --draft TEXT --comment TEXT [--edited TEXT] [--application APP] [--lang en|es]   (only on his yes)",
+			"       voice feedback --draft TEXT --comment TEXT [--edited TEXT] [--application APP] [--lang en|es]   (only on their yes)",
 		Run: runVoice})
 }
 

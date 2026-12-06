@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>halcyon · dashboard</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/base.css">
+  <link rel="stylesheet" href="/companion.css">
+</head>
+<body>
+  <!-- halcyon's companion: the local app's Applications and Candidates pages, read-only. The data is the
+       last push. In the app, its margin links to these routes; here this bar does. -->
+  <header class="bar">
+    <p class="brand"><img src="/halcyon.svg" alt="">halcyon</p>
+    <nav class="seg" aria-label="Pages">
+      <a class="seg-btn" href="#/board" data-routes="board applications app">Applications</a>
+      <a class="seg-btn" href="#/candidates" data-routes="candidates">Candidates</a>
+    </nav>
+    <p class="note">Read-only. Changes are made on your machine and arrive with the next push.</p>
+  </header>
+  <div id="dashboard-root"></div>
+  <script type="module">
+    // dashboard.js routes on "#/…" hashes; start on the board, and mark the page we're on.
+    if (!location.hash.startsWith("#/")) history.replaceState(null, "", "#/board");
+    const mark = () => {
+      const page = location.hash.replace(/^#\/?/, "").split(/[/?]/)[0];
+      for (const a of document.querySelectorAll(".bar [data-routes]")) {
+        if (a.dataset.routes.split(" ").includes(page)) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      }
+    };
+    addEventListener("hashchange", mark);
+    mark();
+  </script>
+  <script type="module" src="/dashboard.js"></script>
+</body>
+</html>

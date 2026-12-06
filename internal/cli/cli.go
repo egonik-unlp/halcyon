@@ -247,3 +247,9 @@ func parse(fs *flag.FlagSet, args []string) ([]string, error) {
 		args = args[1:]
 	}
 }
+
+// Flags and Parse are flags and parse for commands registered from other packages (`halcyon ui`).
+func Flags(name string) *flag.FlagSet { return flags(name) }
+
+// Parse parses args, letting flags and positionals interleave.
+func Parse(fs *flag.FlagSet, args []string) ([]string, error) { return parse(fs, args) }

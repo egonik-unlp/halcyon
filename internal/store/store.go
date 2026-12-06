@@ -191,7 +191,20 @@ func (tx *Tx) QueryRow(query string, args ...any) *sql.Row {
 
 // Write runs fn inside one transaction. If fn changed any state, one log row records the actor, the
 // operation and the keys it touched; if it changed nothing, nothing is logged and the revision stays.
+// Under ActorBatch (and in WriteDrafts) the transaction refuses writes to facts, decisions and the
+// owner's state (batchguard.go).
 func (s *Store) Write(ctx context.Context, actor Actor, op string, fn func(tx *Tx) error) error {
+	return s.write(ctx, actor, op, actor == ActorBatch, fn)
+}
+
+// WriteDrafts is Write with the batch guard on whatever the actor: the transaction may add documents,
+// pending proposals and drafts, and nothing the owner decides. Results an agent hands back from a
+// model-driven job (a voice compile run in Claude Code) are written this way.
+func (s *Store) WriteDrafts(ctx context.Context, actor Actor, op string, fn func(tx *Tx) error) error {
+	return s.write(ctx, actor, op, true, fn)
+}
+
+func (s *Store) write(ctx context.Context, actor Actor, op string, guarded bool, fn func(tx *Tx) error) error {
 	if !actor.Valid() {
 		return fmt.Errorf("store: unknown actor %q", actor)
 	}
@@ -201,6 +214,11 @@ func (s *Store) Write(ctx context.Context, actor Actor, op string, fn func(tx *T
 	}
 	defer sqlTx.Rollback()
 	tx := &Tx{Tx: sqlTx, s: s, ctx: ctx}
+	if guarded {
+		if _, err := tx.Exec(batchGuardSQL()); err != nil {
+			return fmt.Errorf("store: batch guard: %w", err)
+		}
+	}
 	var before int64
 	if err := tx.QueryRow(`SELECT n FROM revision WHERE id = 1`).Scan(&before); err != nil {
 		return err
@@ -219,6 +237,11 @@ func (s *Store) Write(ctx context.Context, actor Actor, op string, fn func(tx *T
 		}
 		if _, err := tx.Exec(`INSERT INTO log (ts, actor, op, keys_json, detail) VALUES (?, ?, ?, ?, ?)`,
 			Timestamp(s.Now()), string(actor), op, canonical.String(dedupe(keys)), strings.Join(tx.detail, "\n")); err != nil {
+			return err
+		}
+	}
+	if guarded {
+		if _, err := tx.Exec(batchUnguardSQL()); err != nil {
 			return err
 		}
 	}

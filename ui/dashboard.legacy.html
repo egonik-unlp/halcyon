@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job search</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <h1>Job search</h1>
+    <nav aria-label="Views">
+      <ul>
+        <li><a href="#/board" data-view="board">Board</a></li>
+        <li><a href="#/applications" data-view="applications">Applications</a></li>
+        <li><a href="#/candidates" data-view="candidates">Candidates</a></li>
+        <li data-local hidden><a href="#/inbox" data-view="inbox">Inbox matches <span class="badge" id="pending-badge"></span></a></li>
+      </ul>
+    </nav>
+    <p class="meta" id="meta"></p>
+  </header>
+  <p class="stale" id="stale" hidden></p>
+
+  <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+
+  <main id="main" tabindex="-1">
+    <p class="placeholder">Loading…</p>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

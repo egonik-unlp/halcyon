@@ -391,7 +391,7 @@ A heading is a word on a rule: 15px/650 ink over a 1px `rule-strong` line, an op
 A few faint pencil strokes after the album cover's star, drawn in sienna (gold at night) at 16% opacity (12% at night), in the empty margin right of Today's ledger. Shown only at 1400px and wider so it never sits behind text. It draws itself arm by arm once per session (the `halcyon-star` sessionStorage key) over 1100ms with 160ms staggers; under reduced motion it is static. It is the one decoration.
 
 ### The Breathing Mark
-The rail's kingfisher is the only thing that moves at rest: the bird rides a slow swell (7s), the three mist bands drift against each other (11 to 13s), the water glints slide and fade (9s) and the sun warms and cools (11s), each two or three pixels of travel at 52px. It reads as alive at a glance and never asks for the eye. Under reduced motion it does not animate at all (an infinite loop must not be sped up to 1ms, which would flicker). The favicon (`favicon.svg`, `favicon.ico`) and the 180px `apple-touch-icon.png` are the same drawing, still.
+The rail's kingfisher is the only thing that moves at rest: the bird rides a slow swell and tips a couple of degrees (6s), the three mist bands drift against each other (11 to 13s), the water glints slide and fade (9s) and the sun swells and dims (11s), each three to five pixels of travel at 52px. It is visible when you look and never pulls at the eye. Under reduced motion it does not animate at all (an infinite loop must not be sped up to 1ms, which would flicker). The favicon (`favicon.svg`, `favicon.ico`) and the 180px `apple-touch-icon.png` are the same drawing, still.
 
 ## Do's and Don'ts
 

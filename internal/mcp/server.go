@@ -15,6 +15,7 @@ import (
 	"github.com/google/jsonschema-go/jsonschema"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 
+	_ "halcyon/internal/batch" // registers `halcyon batch` (runs and show; there is no tool to start a run)
 	"halcyon/internal/cli"
 	"halcyon/internal/store"
 )

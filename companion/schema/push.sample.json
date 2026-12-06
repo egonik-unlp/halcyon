@@ -1,0 +1,254 @@
+{
+  "files": [
+    {
+      "sha256": "075f8e3f22fcb592f1c27b086375ceeaacc767bd43a4583cffd38685d3a1d9bb",
+      "type": "image/png",
+      "base64": "iVBORyBmYWtl"
+    }
+  ],
+  "parts": [
+    {
+      "of": "applications",
+      "sha256": "5e49f756f325f5e4e3319fb2e7e74484133735334d7eaca55c38a4d2fa9fcb4d",
+      "body": "[{\"id\":\"2026-12-03-acme\",\"company\":\"Acme\",\"role\":\"Data Engineer\",\"url\":null,\"createdAt\":\"2026-12-03T12:00:00.000Z\",\"appliedOn\":\"2026-12-01\",\"channel\":null,\"stage\":\"acknowledged\",\"stageDate\":\"2026-12-03\",\"stageDateKnown\":false,\"lastEventDate\":\"2026-12-03\",\"approved\":false,\"events\":[{\"id\":\"e2\",\"type\":\"acknowledged\",\"date\":\"2026-12-03\",\"dateKnown\":false,\"source\":{\"kind\":\"email\",\"messageId\":\"m0\",\"inbox\":\"u/1\"}},{\"id\":\"e1\",\"type\":\"submitted\",\"date\":\"2026-12-01\",\"dateKnown\":true,\"source\":{\"kind\":\"manual\"},\"evidence\":{\"text\":\"Thanks for applying\",\"file\":\"evidence/e1-confirmation.png\"},\"agreements\":[{\"label\":\"Privacy\",\"text\":\"We keep your data.\",\"summary\":\"keeps data\",\"required\":true,\"accepted\":true,\"decidedBy\":\"owner\"}]}],\"letters\":{},\"cv\":{},\"posting\":\"# Data Engineer\\n\",\"emails\":[{\"eventId\":\"e2\",\"type\":\"acknowledged\",\"inbox\":\"u/1\",\"date\":\"2026-12-03\",\"dateKnown\":false,\"subject\":null,\"from\":null,\"snippet\":null}],\"files\":{\"evidence/e1-confirmation.png\":{\"sha256\":\"075f8e3f22fcb592f1c27b086375ceeaacc767bd43a4583cffd38685d3a1d9bb\",\"size\":9,\"type\":\"image/png\"}}},{\"id\":\"2026-12-03-empty-co\",\"company\":\"Empty Co\",\"role\":null,\"url\":null,\"createdAt\":\"2026-12-03T12:00:00.000Z\",\"appliedOn\":\"2026-12-03\",\"channel\":null,\"stage\":\"draft\",\"stageDate\":null,\"stageDateKnown\":true,\"lastEventDate\":null,\"approved\":false,\"events\":[],\"letters\":{},\"cv\":{},\"posting\":null,\"emails\":[],\"files\":{}}]"
+    },
+    {
+      "of": "candidates",
+      "sha256": "f0fb08a1893fa206d757e96cd9917f3527588a12ad3c5f1aa93151f495597ef1",
+      "body": "[{\"id\":\"hooli-backend-engineer\",\"state\":\"new\",\"sources\":[{\"site\":\"example\",\"url\":\"https://jobs.example/hooli/1\",\"seenAt\":\"2026-12-03\"}],\"company\":\"Hooli\",\"role\":\"Backend Engineer\",\"location\":\"\",\"workMode\":\"unknown\",\"postingText\":\"Go.\",\"fitNote\":\"no flags\",\"reason\":null,\"appId\":null,\"firstSeen\":\"2026-12-03\",\"summary\":null,\"seniority\":null,\"salary\":null,\"stack\":[],\"requirements\":[],\"matches\":[],\"concerns\":[],\"suggestion\":null,\"readOn\":null}]"
+    }
+  ],
+  "manifest": {
+    "head": {
+      "editable": false,
+      "eventTypes": [
+        "submitted",
+        "submit-blocked",
+        "acknowledged",
+        "assessment",
+        "interview",
+        "offer",
+        "rejected",
+        "no-reply",
+        "withdrawn",
+        "approved"
+      ],
+      "generatedAt": "2026-12-03T12:00:00.000Z",
+      "stages": {
+        "acknowledged": 1,
+        "assessment": 0,
+        "draft": 1,
+        "interview": 0,
+        "no-reply": 0,
+        "offer": 0,
+        "rejected": 0,
+        "submit-blocked": 0,
+        "submitted": 0,
+        "withdrawn": 0
+      },
+      "sweep": {
+        "pending": [
+          {
+            "key": "u/1:m1",
+            "inbox": "u/1",
+            "date": "2026-12-02",
+            "from": "Acme",
+            "subject": "Interview",
+            "snippet": "Monday?",
+            "proposal": {
+              "appId": "2026-12-03-acme",
+              "candidates": [],
+              "type": "interview",
+              "confidence": "high",
+              "newApplication": null
+            }
+          }
+        ],
+        "lastSwept": {}
+      }
+    },
+    "applications": [
+      "5e49f756f325f5e4e3319fb2e7e74484133735334d7eaca55c38a4d2fa9fcb4d"
+    ],
+    "candidates": [
+      "f0fb08a1893fa206d757e96cd9917f3527588a12ad3c5f1aa93151f495597ef1"
+    ],
+    "appParts": {
+      "2026-12-03-acme": "5e49f756f325f5e4e3319fb2e7e74484133735334d7eaca55c38a4d2fa9fcb4d",
+      "2026-12-03-empty-co": "5e49f756f325f5e4e3319fb2e7e74484133735334d7eaca55c38a4d2fa9fcb4d"
+    }
+  },
+  "dashboard": {
+    "generatedAt": "2026-12-03T12:00:00.000Z",
+    "editable": false,
+    "stages": {
+      "acknowledged": 1,
+      "assessment": 0,
+      "draft": 1,
+      "interview": 0,
+      "no-reply": 0,
+      "offer": 0,
+      "rejected": 0,
+      "submit-blocked": 0,
+      "submitted": 0,
+      "withdrawn": 0
+    },
+    "eventTypes": [
+      "submitted",
+      "submit-blocked",
+      "acknowledged",
+      "assessment",
+      "interview",
+      "offer",
+      "rejected",
+      "no-reply",
+      "withdrawn",
+      "approved"
+    ],
+    "applications": [
+      {
+        "id": "2026-12-03-acme",
+        "company": "Acme",
+        "role": "Data Engineer",
+        "url": null,
+        "createdAt": "2026-12-03T12:00:00.000Z",
+        "appliedOn": "2026-12-01",
+        "channel": null,
+        "stage": "acknowledged",
+        "stageDate": "2026-12-03",
+        "stageDateKnown": false,
+        "lastEventDate": "2026-12-03",
+        "approved": false,
+        "events": [
+          {
+            "id": "e2",
+            "type": "acknowledged",
+            "date": "2026-12-03",
+            "dateKnown": false,
+            "source": {
+              "kind": "email",
+              "messageId": "m0",
+              "inbox": "u/1"
+            }
+          },
+          {
+            "id": "e1",
+            "type": "submitted",
+            "date": "2026-12-01",
+            "dateKnown": true,
+            "source": {
+              "kind": "manual"
+            },
+            "evidence": {
+              "text": "Thanks for applying",
+              "file": "evidence/e1-confirmation.png"
+            },
+            "agreements": [
+              {
+                "label": "Privacy",
+                "text": "We keep your data.",
+                "summary": "keeps data",
+                "required": true,
+                "accepted": true,
+                "decidedBy": "owner"
+              }
+            ]
+          }
+        ],
+        "letters": {},
+        "cv": {},
+        "posting": "# Data Engineer\n",
+        "emails": [
+          {
+            "eventId": "e2",
+            "type": "acknowledged",
+            "inbox": "u/1",
+            "date": "2026-12-03",
+            "dateKnown": false,
+            "subject": null,
+            "from": null,
+            "snippet": null
+          }
+        ],
+        "files": {
+          "evidence/e1-confirmation.png": {
+            "sha256": "075f8e3f22fcb592f1c27b086375ceeaacc767bd43a4583cffd38685d3a1d9bb",
+            "size": 9,
+            "type": "image/png"
+          }
+        }
+      },
+      {
+        "id": "2026-12-03-empty-co",
+        "company": "Empty Co",
+        "role": null,
+        "url": null,
+        "createdAt": "2026-12-03T12:00:00.000Z",
+        "appliedOn": "2026-12-03",
+        "channel": null,
+        "stage": "draft",
+        "stageDate": null,
+        "stageDateKnown": true,
+        "lastEventDate": null,
+        "approved": false,
+        "events": [],
+        "letters": {},
+        "cv": {},
+        "posting": null,
+        "emails": [],
+        "files": {}
+      }
+    ],
+    "candidates": [
+      {
+        "id": "hooli-backend-engineer",
+        "state": "new",
+        "sources": [
+          {
+            "site": "example",
+            "url": "https://jobs.example/hooli/1",
+            "seenAt": "2026-12-03"
+          }
+        ],
+        "company": "Hooli",
+        "role": "Backend Engineer",
+        "location": "",
+        "workMode": "unknown",
+        "postingText": "Go.",
+        "fitNote": "no flags",
+        "reason": null,
+        "appId": null,
+        "firstSeen": "2026-12-03",
+        "summary": null,
+        "seniority": null,
+        "salary": null,
+        "stack": [],
+        "requirements": [],
+        "matches": [],
+        "concerns": [],
+        "suggestion": null,
+        "readOn": null
+      }
+    ],
+    "sweep": {
+      "pending": [
+        {
+          "key": "u/1:m1",
+          "inbox": "u/1",
+          "date": "2026-12-02",
+          "from": "Acme",
+          "subject": "Interview",
+          "snippet": "Monday?",
+          "proposal": {
+            "appId": "2026-12-03-acme",
+            "candidates": [],
+            "type": "interview",
+            "confidence": "high",
+            "newApplication": null
+          }
+        }
+      ],
+      "lastSwept": {}
+    }
+  }
+}

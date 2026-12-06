@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -17,6 +18,7 @@ func init() {
 			"       proposals show ID\n" +
 			"       proposals propose FILE.json [--application APP] [--origin TEXT]\n" +
 			"       proposals answer ID --question TEXT --answer TEXT\n" +
+			"       proposals answer ID --gap TEXT [--answer COMMENT]   (keep it in the note; schema unchanged)\n" +
 			"       proposals accept ID [--exclude collection/key,...]\n" +
 			"       proposals reject ID --reason TEXT\n" +
 			"       proposals reject --replaced [ID]\n" +
@@ -43,6 +45,7 @@ func runProposals(env *Env, args []string) error {
 	application := fs.String("application", "", "")
 	origin := fs.String("origin", "", "")
 	question := fs.String("question", "", "")
+	gap := fs.String("gap", "", "")
 	answer := fs.String("answer", "", "")
 	exclude := fs.String("exclude", "", "")
 	reason := fs.String("reason", "", "")
@@ -151,19 +154,26 @@ func runProposals(env *Env, args []string) error {
 			fmt.Fprintf(w, "proposed %s (%s); nothing reaches the databank until it is accepted\n", p.ID, p.Status)
 		})
 	case "answer":
-		id, err := one("proposals answer ID --question TEXT --answer TEXT")
+		id, err := one("proposals answer ID (--question TEXT --answer TEXT | --gap TEXT [--answer COMMENT])")
 		if err != nil {
 			return err
 		}
+		if (*question == "") == (*gap == "") {
+			return errors.New("give --question or --gap, not both")
+		}
 		var p *proposals.Proposal
 		if err := write("proposals answer", func(tx *store.Tx) (err error) {
-			p, err = proposals.Answer(tx, id, *question, *answer)
+			if *gap != "" {
+				p, err = proposals.SettleGap(tx, id, *gap, *answer)
+			} else {
+				p, err = proposals.Answer(tx, id, *question, *answer)
+			}
 			return err
 		}); err != nil {
 			return err
 		}
 		return env.Print(p, func(w io.Writer) {
-			fmt.Fprintf(w, "%s: %d open question(s) left; %s\n", p.ID, len(p.Questions), p.Status)
+			fmt.Fprintf(w, "%s: %d open question(s) and %d schema gap(s) left; %s\n", p.ID, len(p.Questions), len(p.SchemaGaps), p.Status)
 		})
 	case "accept":
 		id, err := one("proposals accept ID [--exclude collection/key,...]")

@@ -14,7 +14,7 @@ func write(s *store.Store, fn func(tx *store.Tx) error) error {
 	return s.Write(context.Background(), store.ActorMCP, "test", fn)
 }
 
-// Feedback needs the draft and his comment; draft observations stay out of the page a run reads.
+// Feedback needs the draft and their comment; draft observations stay out of the page a run reads.
 func TestVoicePage(t *testing.T) {
 	s := fixture.Store(t, t.TempDir())
 	err := write(s, func(tx *store.Tx) error {

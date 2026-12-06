@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"os"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -263,4 +264,52 @@ func (c *Credentials) Client(ctx context.Context, inbox, base string) (*API, fun
 		return true
 	}
 	return &API{Base: base, HTTP: oauth2.NewClient(ctx, src)}, changed, nil
+}
+
+// FetchAll fetches new mail from one inbox, or from every authorized one when inbox is empty, writing
+// under actor; an inbox that needs signing in again is reported in its result, not as an error.
+// Refreshed tokens are saved back to the secrets file. base points the client at a fake Gmail in tests.
+func FetchAll(ctx context.Context, root string, s *store.Store, actor store.Actor, inbox, base string, now time.Time) ([]*FetchResult, error) {
+	f, c, err := LoadCredentials(root)
+	if err != nil {
+		return nil, err
+	}
+	c.Blocked = BlockedDomains(s.R())
+	var inboxes []string
+	if inbox != "" {
+		inboxes = []string{inbox}
+	} else {
+		for k := range c.Accounts {
+			inboxes = append(inboxes, k)
+		}
+		sort.Strings(inboxes)
+	}
+	if len(inboxes) == 0 {
+		return nil, errors.New("no authorized inbox: run `halcyon gmail auth INBOX` first")
+	}
+	results := []*FetchResult{}
+	refreshed := false
+	for _, in := range inboxes {
+		api, changed, err := c.Client(ctx, in, base)
+		var se *SignInError
+		if errors.As(err, &se) {
+			results = append(results, &FetchResult{Inbox: in, NeedsSignIn: se.Reason})
+			continue
+		}
+		if err != nil {
+			return results, err
+		}
+		r, err := Fetch(ctx, s, actor, api, in, now)
+		if err != nil {
+			return results, fmt.Errorf("%s: %w", in, err)
+		}
+		results = append(results, r)
+		refreshed = changed() || refreshed
+	}
+	if refreshed {
+		if err := SaveCredentials(f, c); err != nil {
+			return results, err
+		}
+	}
+	return results, nil
 }

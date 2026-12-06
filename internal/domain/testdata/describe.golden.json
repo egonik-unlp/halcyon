@@ -1,0 +1,1578 @@
+{
+ "views": {
+  "name": "views",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "label",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "description",
+    "kind": "bilingual",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "order",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "language",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "en",
+     "es",
+     "both"
+    ]
+   },
+   {
+    "name": "isDefault",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "hideContact",
+    "kind": "chips",
+    "optional": true,
+    "nullable": false
+   }
+  ],
+  "titleField": "label"
+ },
+ "groups": {
+  "name": "groups",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "view",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "label",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "order",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   }
+  ],
+  "titleField": "label"
+ },
+ "sections": {
+  "name": "sections",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "view",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "label",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "order",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "group",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "contains",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "include",
+    "kind": "chips",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "exclude",
+    "kind": "chips",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "limit",
+    "kind": "number",
+    "optional": true,
+    "nullable": false,
+    "integer": true,
+    "max": 9007199254740991
+   },
+   {
+    "name": "note",
+    "kind": "bilingual",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "collapsed",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "visibility",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "public",
+     "private"
+    ]
+   }
+  ],
+  "titleField": "label"
+ },
+ "styles": {
+  "name": "styles",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "view",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "paper",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "a4",
+     "letter"
+    ]
+   },
+   {
+    "name": "margin",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "min": 8,
+    "max": 45
+   },
+   {
+    "name": "baseFontSize",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "10pt",
+     "11pt",
+     "12pt"
+    ]
+   },
+   {
+    "name": "typeface",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "latin-modern",
+     "palatino",
+     "times",
+     "charter",
+     "libertine",
+     "source-sans",
+     "helvetica"
+    ]
+   },
+   {
+    "name": "headingTypeface",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "match",
+     "sans",
+     "serif"
+    ]
+   },
+   {
+    "name": "density",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "compact",
+     "normal",
+     "airy"
+    ]
+   },
+   {
+    "name": "justify",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "pageNumbers",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "none",
+     "plain",
+     "with-name"
+    ]
+   },
+   {
+    "name": "footerNote",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "accentColor",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "inkColor",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "colorHeadings",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "colorLinks",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "mastheadAlign",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "left",
+     "center"
+    ]
+   },
+   {
+    "name": "nameCase",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "normal",
+     "smallcaps",
+     "uppercase"
+    ]
+   },
+   {
+    "name": "nameSize",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "modest",
+     "large",
+     "display"
+    ]
+   },
+   {
+    "name": "showHeadline",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "contactLayout",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "inline",
+     "stacked",
+     "two-column"
+    ]
+   },
+   {
+    "name": "mastheadRule",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "none",
+     "thin",
+     "thick",
+     "accent"
+    ]
+   },
+   {
+    "name": "sectionCase",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "normal",
+     "smallcaps",
+     "uppercase"
+    ]
+   },
+   {
+    "name": "sectionRule",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "none",
+     "underline",
+     "rule",
+     "band"
+    ]
+   },
+   {
+    "name": "sectionAlign",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "left",
+     "center"
+    ]
+   },
+   {
+    "name": "showGroupBands",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "pageBreakBeforeGroups",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "entryLayout",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "date-column",
+     "date-right",
+     "date-inline"
+    ]
+   },
+   {
+    "name": "dateColumnWidth",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "min": 14,
+    "max": 50
+   },
+   {
+    "name": "dateFormat",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "month-year",
+     "year",
+     "numeric"
+    ]
+   },
+   {
+    "name": "entryTitleStyle",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "bold",
+     "smallcaps",
+     "italic",
+     "plain"
+    ]
+   },
+   {
+    "name": "entryBullets",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "none",
+     "dot",
+     "dash",
+     "rule"
+    ]
+   },
+   {
+    "name": "technologies",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "inline",
+     "tagged",
+     "hidden"
+    ]
+   },
+   {
+    "name": "publicationOrder",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "as-arranged",
+     "newest-first",
+     "oldest-first"
+    ]
+   },
+   {
+    "name": "publicationNumbering",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "none",
+     "numbered",
+     "reverse-numbered"
+    ]
+   },
+   {
+    "name": "emphasizeSelf",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "publicationTitleStyle",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "italic",
+     "quoted",
+     "plain"
+    ]
+   },
+   {
+    "name": "skillsLayout",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "inline",
+     "columns",
+     "table"
+    ]
+   },
+   {
+    "name": "collapsedSections",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "expand",
+     "summarize",
+     "omit"
+    ]
+   },
+   {
+    "name": "sectionNotes",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "print",
+     "omit"
+    ]
+   }
+  ]
+ },
+ "summary": {
+  "name": "summary",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "order",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "text",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   }
+  ],
+  "titleField": "text"
+ },
+ "positions": {
+  "name": "positions",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "organization",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "role",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "kind",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "industry",
+     "academic",
+     "volunteer"
+    ]
+   },
+   {
+    "name": "period",
+    "kind": "period",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "description",
+    "kind": "bilingual",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "technologies",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   }
+  ],
+  "titleField": "organization"
+ },
+ "contributions": {
+  "name": "contributions",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "position",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "title",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "summary",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "bullet",
+    "kind": "bilingual",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "client",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "clientVisibility",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "public",
+     "private"
+    ]
+   },
+   {
+    "name": "role",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "sole-author",
+     "lead",
+     "contributor"
+    ]
+   },
+   {
+    "name": "period",
+    "kind": "period",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "outcomes",
+    "kind": "json",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "methods",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "technologies",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "evidence",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "disclosure",
+    "kind": "enum",
+    "optional": true,
+    "nullable": false,
+    "options": [
+     "full",
+     "anonymized",
+     "generic-only"
+    ]
+   }
+  ],
+  "titleField": "title"
+ },
+ "appointments": {
+  "name": "appointments",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "title",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "dedication",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "simple",
+     "semi-exclusive",
+     "exclusive"
+    ]
+   },
+   {
+    "name": "character",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "interino",
+     "ordinario",
+     "transitorio",
+     "ad-honorem"
+    ]
+   },
+   {
+    "name": "resolution",
+    "kind": "json",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "chair",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "institution",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "period",
+    "kind": "period",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "notes",
+    "kind": "bilingual",
+    "optional": true,
+    "nullable": false
+   }
+  ],
+  "titleField": "title"
+ },
+ "education": {
+  "name": "education",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "degree",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "level",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "technical",
+     "undergraduate",
+     "doctorate",
+     "postgraduate-course"
+    ]
+   },
+   {
+    "name": "institution",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "faculty",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "period",
+    "kind": "period",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "status",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "completed",
+     "in-progress"
+    ]
+   },
+   {
+    "name": "gradeAverage",
+    "kind": "number",
+    "optional": true,
+    "nullable": false,
+    "min": 0,
+    "max": 10
+   },
+   {
+    "name": "gradeAverageBasis",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "note",
+    "kind": "bilingual",
+    "optional": true,
+    "nullable": false
+   }
+  ],
+  "titleField": "degree"
+ },
+ "theses": {
+  "name": "theses",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "level",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "undergraduate",
+     "doctorate"
+    ]
+   },
+   {
+    "name": "title",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "institution",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "advisors",
+    "kind": "chips",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "status",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "completed",
+     "in-progress"
+    ]
+   },
+   {
+    "name": "grade",
+    "kind": "number",
+    "optional": true,
+    "nullable": false,
+    "min": 0,
+    "max": 10
+   }
+  ],
+  "titleField": "title"
+ },
+ "fellowships": {
+  "name": "fellowships",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "name",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "grantor",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "host",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "byCompetition",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "period",
+    "kind": "period",
+    "optional": false,
+    "nullable": false
+   }
+  ],
+  "titleField": "name"
+ },
+ "stays": {
+  "name": "stays",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "host",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "department",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "supervisor",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "programme",
+    "kind": "json",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "period",
+    "kind": "period",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "activity",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "techniques",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "byCompetition",
+    "kind": "boolean",
+    "optional": true,
+    "nullable": false
+   }
+  ]
+ },
+ "courses": {
+  "name": "courses",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "title",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "institution",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "instructor",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "period",
+    "kind": "period",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "hours",
+    "kind": "number",
+    "optional": true,
+    "nullable": false,
+    "integer": true,
+    "max": 9007199254740991
+   },
+   {
+    "name": "grade",
+    "kind": "number",
+    "optional": true,
+    "nullable": false,
+    "min": 0,
+    "max": 10
+   },
+   {
+    "name": "outcome",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "passed",
+     "attended"
+    ]
+   }
+  ],
+  "titleField": "title"
+ },
+ "certifications": {
+  "name": "certifications",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "name",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "issuer",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "grade",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "cefrLevel",
+    "kind": "enum",
+    "optional": true,
+    "nullable": false,
+    "options": [
+     "A1",
+     "A2",
+     "B1",
+     "B2",
+     "C1",
+     "C2"
+    ]
+   },
+   {
+    "name": "date",
+    "kind": "date",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "credentialId",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "url",
+    "kind": "url",
+    "optional": true,
+    "nullable": false
+   }
+  ],
+  "titleField": "name"
+ },
+ "publications": {
+  "name": "publications",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "type",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "journal-article",
+     "review",
+     "book-chapter",
+     "proceedings"
+    ]
+   },
+   {
+    "name": "title",
+    "kind": "longtext",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "authors",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "venue",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "year",
+    "kind": "number",
+    "optional": true,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "volume",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "pages",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "place",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "peerReviewed",
+    "kind": "boolean",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "status",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "published",
+     "accepted",
+     "submitted"
+    ]
+   },
+   {
+    "name": "doi",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   }
+  ],
+  "titleField": "title"
+ },
+ "conferences": {
+  "name": "conferences",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "event",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "role",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "poster-presenter",
+     "co-author",
+     "speaker",
+     "attendee"
+    ]
+   },
+   {
+    "name": "contribution",
+    "kind": "longtext",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "coAuthors",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "place",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "period",
+    "kind": "period",
+    "optional": false,
+    "nullable": false
+   }
+  ],
+  "titleField": "event"
+ },
+ "awards": {
+  "name": "awards",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "name",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "placement",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "organizer",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "date",
+    "kind": "date",
+    "optional": false,
+    "nullable": false
+   }
+  ],
+  "titleField": "name"
+ },
+ "supervision": {
+  "name": "supervision",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "kind",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "undergraduate-thesis",
+     "student-fellowship"
+    ]
+   },
+   {
+    "name": "role",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "director",
+     "co-director"
+    ]
+   },
+   {
+    "name": "student",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "topic",
+    "kind": "bilingual",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "institution",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "year",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "grade",
+    "kind": "number",
+    "optional": true,
+    "nullable": false,
+    "min": 0,
+    "max": 10
+   }
+  ],
+  "titleField": "student"
+ },
+ "projects": {
+  "name": "projects",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "name",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "summary",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "repository",
+    "kind": "url",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "demo",
+    "kind": "url",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "languages",
+    "kind": "chips",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "role",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "creator",
+     "contributor",
+     "port-author",
+     "reproduction"
+    ]
+   },
+   {
+    "name": "status",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "active",
+     "paused",
+     "completed"
+    ]
+   },
+   {
+    "name": "maturity",
+    "kind": "enum",
+    "optional": true,
+    "nullable": false,
+    "options": [
+     "experimental",
+     "prototype",
+     "usable"
+    ]
+   }
+  ],
+  "titleField": "name"
+ },
+ "skills": {
+  "name": "skills",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "label",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "items",
+    "kind": "json",
+    "optional": false,
+    "nullable": false
+   }
+  ],
+  "titleField": "label"
+ },
+ "contact": {
+  "name": "contact",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "kind",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "email",
+     "phone",
+     "address",
+     "national-id",
+     "website"
+    ]
+   },
+   {
+    "name": "label",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "value",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "visibility",
+    "kind": "enum",
+    "optional": false,
+    "nullable": false,
+    "options": [
+     "public",
+     "private"
+    ]
+   }
+  ],
+  "titleField": "label"
+ },
+ "links": {
+  "name": "links",
+  "singleton": false,
+  "fields": [
+   {
+    "name": "platform",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "url",
+    "kind": "url",
+    "optional": false,
+    "nullable": false
+   }
+  ],
+  "titleField": "platform"
+ },
+ "profile": {
+  "name": "profile",
+  "singleton": true,
+  "fields": [
+   {
+    "name": "givenName",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "familyName",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "fullName",
+    "kind": "text",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "headline",
+    "kind": "bilingual",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "birthDate",
+    "kind": "date",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "birthPlace",
+    "kind": "text",
+    "optional": true,
+    "nullable": false
+   },
+   {
+    "name": "location",
+    "kind": "json",
+    "optional": true,
+    "nullable": false
+   }
+  ]
+ },
+ "metrics": {
+  "name": "metrics",
+  "singleton": true,
+  "fields": [
+   {
+    "name": "journalPublications",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "congressPresentations",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "grantsAsParticipant",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "grantsAsLead",
+    "kind": "number",
+    "optional": false,
+    "nullable": false,
+    "integer": true,
+    "min": -9007199254740991,
+    "max": 9007199254740991
+   },
+   {
+    "name": "teachingYears",
+    "kind": "number",
+    "optional": false,
+    "nullable": false
+   },
+   {
+    "name": "researchYears",
+    "kind": "number",
+    "optional": false,
+    "nullable": false
+   }
+  ]
+ }
+}

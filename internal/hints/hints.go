@@ -95,7 +95,7 @@ type Problem struct {
 var descriptiveStart = regexp.MustCompile(`^(that|any|the|a|an|details?|dates?|anything|claims?|saying|names?|which|how|when|whether)\b`)
 
 // LooksDescriptive reports whether a mustNotSay entry reads as a meaning constraint rather than a
-// literal term ("any client name", "that he led the team"): those belong in mustNotImply.
+// literal term ("any client name", "that they led the team"): those belong in mustNotImply.
 func LooksDescriptive(entry string) bool {
 	e := strings.TrimSpace(entry)
 	return descriptiveStart.MatchString(e) || len(strings.Fields(e)) > 6

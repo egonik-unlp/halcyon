@@ -75,11 +75,15 @@ a { color: var(--teal); text-underline-offset: 2px; text-decoration-thickness: 1
 }
 .mark-icon { width: 52px; height: 52px; flex: none; display: block; border-radius: 12px; }
 /* The kingfisher breathes: mist drifts, the water glints, the bird rides a slow swell and the sun
-   warms and cools. Cycles of 7 to 13 s, two or three pixels of travel at this size: alive at a glance,
-   never asking for the eye. Off entirely under reduced motion (not sped up: an endless 1 ms loop
+   warms and cools. Cycles of 6 to 13 s, three to five pixels of travel at this size, the bird tipping a
+   couple of degrees as it rides: visible when you look, never pulling at the eye. Off entirely under reduced motion (not sped up: an endless 1 ms loop
    would flicker). Units are the 512-wide viewBox, so 10 is one CSS pixel. */
 @media (prefers-reduced-motion: no-preference) {
-  .mark-icon .hc-bird { animation: hc-swell 7s ease-in-out infinite; }
+  .mark-icon .hc-bird {
+    transform-box: fill-box;
+    transform-origin: 60% 50%;
+    animation: hc-swell 6s ease-in-out infinite;
+  }
   .mark-icon .hc-sun {
     transform-box: fill-box;
     transform-origin: center;
@@ -91,12 +95,15 @@ a { color: var(--teal); text-underline-offset: 2px; text-decoration-thickness: 1
   .mark-icon .hc-glint-a { animation: hc-glint 9s ease-in-out infinite; }
   .mark-icon .hc-glint-b { animation: hc-glint 9s ease-in-out -4.5s infinite reverse; }
 }
-@keyframes hc-swell { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
-@keyframes hc-sun { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.1); opacity: 0.8; } }
-@keyframes hc-drift { 0%, 100% { transform: translateX(-26px); } 50% { transform: translateX(26px); } }
+@keyframes hc-swell {
+  0%, 100% { transform: translateY(6px) rotate(1.5deg); }
+  50% { transform: translateY(-26px) rotate(-2deg); }
+}
+@keyframes hc-sun { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.18); opacity: 0.68; } }
+@keyframes hc-drift { 0%, 100% { transform: translateX(-46px); } 50% { transform: translateX(46px); } }
 @keyframes hc-glint {
   0%, 100% { transform: translateX(0); opacity: 0.55; }
-  50% { transform: translateX(36px); opacity: 0.25; }
+  50% { transform: translateX(64px); opacity: 0.15; }
 }
 /* The wordmark in the album's ring: an outlined ellipse around a heavy lowercase word. */
 .mark-word {

@@ -163,3 +163,16 @@ func TestSyncFilters(t *testing.T) {
 	var forbidden *gmail.Error
 	_ = errors.As(err, &forbidden)
 }
+
+// A fetch run by the batch job writes only what the batch guard allows: mail documents and the fetch
+// state, never an event or a decided match.
+func TestFetchUnderBatch(t *testing.T) {
+	s := fixture.Store(t, t.TempDir())
+	f, srv := newFake(t)
+	f.messages["m1"] = mailRaw("Acme Talent <jobs@acme.example>", "Thanks for applying", "Tue, 02 Dec 2026 10:00:00 -0300", "We got it.")
+	f.matching["thank you for applying"] = []string{"m1"}
+	r, err := gmail.Fetch(context.Background(), s, store.ActorBatch, api(srv.URL), "u/1", now)
+	if err != nil || r.New != 1 {
+		t.Fatalf("%+v %v", r, err)
+	}
+}

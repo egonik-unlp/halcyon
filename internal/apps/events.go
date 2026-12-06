@@ -378,7 +378,7 @@ func SetEventNote(tx *store.Tx, appID, eventID, note string) (Event, error) {
 const ApprovalMaxAge = 12 * time.Hour
 
 // Approve records the owner's approval of an application's package: every letter, tailored CV and
-// answers artifact, at the revision he reviewed. It is scoped to this one application.
+// answers artifact, at the revision they reviewed. It is scoped to this one application.
 func Approve(tx *store.Tx, appID, note string) (Event, error) {
 	a, err := Get(tx, appID)
 	if err != nil {

@@ -2,7 +2,6 @@ package cli
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -146,46 +145,9 @@ func runGmail(env *Env, args []string) error {
 		return env.Print(out, func(w io.Writer) { fmt.Fprintf(w, "%s authorized as %s\n", pos[0], acc.Address) })
 
 	case "fetch":
-		f, c, err := gmail.LoadCredentials(env.Root)
+		results, err := gmail.FetchAll(env.Ctx, env.Root, s, env.actor(), *inbox, gmailBase(), time.Now())
 		if err != nil {
 			return err
-		}
-		c.Blocked = gmail.BlockedDomains(s.R())
-		var inboxes []string
-		if *inbox != "" {
-			inboxes = []string{*inbox}
-		} else {
-			for k := range c.Accounts {
-				inboxes = append(inboxes, k)
-			}
-			sort.Strings(inboxes)
-		}
-		if len(inboxes) == 0 {
-			return errors.New("no authorized inbox: run `halcyon gmail auth INBOX` first")
-		}
-		results := []*gmail.FetchResult{}
-		refreshed := false
-		for _, in := range inboxes {
-			api, changed, err := c.Client(env.Ctx, in, gmailBase())
-			var se *gmail.SignInError
-			if errors.As(err, &se) {
-				results = append(results, &gmail.FetchResult{Inbox: in, NeedsSignIn: se.Reason})
-				continue
-			}
-			if err != nil {
-				return err
-			}
-			r, err := gmail.Fetch(env.Ctx, s, env.actor(), api, in, time.Now())
-			if err != nil {
-				return fmt.Errorf("%s: %w", in, err)
-			}
-			results = append(results, r)
-			refreshed = changed() || refreshed
-		}
-		if refreshed {
-			if err := gmail.SaveCredentials(f, c); err != nil {
-				return err
-			}
 		}
 		return env.Print(results, func(w io.Writer) {
 			for _, r := range results {

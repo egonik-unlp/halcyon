@@ -27,3 +27,11 @@ companion/.dev.vars
 
 # Graphify
 graphify-out/cache/
+
+# Machine-local Claude Code settings
+.claude/settings.local.json
+
+# Design scratch: comps and review captures show real application data (companies, mail)
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/questions/

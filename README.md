@@ -52,6 +52,12 @@ hand edit is a decision too, so anything can be reverted field by field.
   proposes which application a mail belongs to, the human confirms it into an event.
 - **Voice guide** — style rules you write, observations compiled from your own writing, and feedback
   recorded only when you give it explicitly.
+- **A harness, not an app with a model inside** — halcyon never calls a model. Work that needs one (writing
+  letters, compiling your voice, re-reading documents) runs in Claude Code through slash commands and the
+  MCP tools; halcyon checks what comes back and keeps it as proposals or drafts until you accept it.
+- **Batch jobs** — `lint-sweep` and `gmail-fetch` for a schedule, and the voice compile's hand-back. The
+  store refuses a batch write to facts, decisions or your voice rules; every run is recorded after a safety
+  dump.
 
 ## Architecture
 
@@ -81,7 +87,7 @@ hand edit is a decision too, so anything can be reverted field by field.
 - A **TeX engine** for PDFs, detected in order: `tectonic`, `latexmk`, `pdflatex`, `xelatex`, `lualatex`.
   Without one, `.tex` files are still written.
 - Optional: **Claude Code** for the agent workflows; a **Google Cloud OAuth desktop client** for Gmail;
-  **Node 24** (see `mise.toml`) for the upcoming Cloudflare companion.
+  **Node 24** (see `mise.toml`) and a free Cloudflare account for the companion (`companion/`).
 
 ## Getting started
 
@@ -148,6 +154,8 @@ code. Slash commands in [`.claude/commands/`](.claude/commands) drive the workfl
 | `/apply`  | Fit gate → application record → letter → tailored CV → human approval → fill the form in Chrome |
 | `/letter` | Write a cover letter from the databank, in your voice, with citations |
 | `/sweep`  | Fetch new mail through the Gmail API and match it to applications for confirmation |
+| `/voice-compile` | Draft notes on how you write, from your own writing only, and rules from recurring feedback, for review in the Inbox |
+| `/re-extract` | Read a stored document (PDF or text) again and propose what it adds to the databank |
 
 Guardrails are built into the commands and the services: nothing is submitted without a per-application
 approval, and the agent stops at passwords, account creation, CAPTCHAs, payments and unseen terms.
@@ -162,6 +170,42 @@ approval, and the agent stops at passwords, account creation, CAPTCHAs, payments
 ```
 
 Tokens live in `.halcyon/secrets.json` (mode 0600), never in the store.
+
+### Batch jobs
+
+```sh
+./halcyon batch jobs                      # what there is
+./halcyon batch run lint-sweep            # record lint findings, marking the new ones
+./halcyon batch run gmail-fetch           # `gmail fetch`, for a cron job or systemd timer
+./halcyon batch runs                      # recorded runs; `batch show N` for one
+```
+
+The voice compile runs in Claude Code (`/voice-compile`): it reads through `voice_compile_context` and
+hands its notes back through `voice_compile_submit`, which drops any note that cites something other than
+your own writing and any rule that doesn't rest on two or more pieces of feedback, then writes the rest as
+drafts. To run it on a schedule, call Claude Code headless (`claude -p "/voice-compile"`).
+
+Before writing, each run dumps the store to `.halcyon/backups/` (the newest 10 are kept) and prints how to
+restore it. `batch run` works only from the command line: the web UI, the companion and MCP cannot start a
+job.
+
+### Companion
+
+```sh
+./halcyon push setup https://<worker host>   # once: the URL and a new push token, in .halcyon/secrets.json
+./halcyon push                               # send what changed (files, parts, manifest); nothing if nothing did
+./halcyon push status                        # last push, and whether the store moved since
+./halcyon invite                             # a one-time link to create or renew a companion account
+```
+
+After the first push it keeps itself current:
+
+- Claude Code's Stop hook (`.claude/settings.json`) runs `halcyon push --if-changed` after each turn. It
+  uses `bin/halcyon`, so run `make build` after pulling.
+- `halcyon ui` pushes about 10 s after the store stops changing (`--no-push` turns it off).
+- Each `halcyon batch run` pushes at its end.
+
+Deploying the Worker is in [`companion/README.md`](companion/README.md).
 
 ## Data and privacy
 
@@ -187,7 +231,9 @@ Tokens live in `.halcyon/secrets.json` (mode 0600), never in the store.
 | `internal/hints/`, `internal/proposals/`, `internal/voice/`, `internal/pages/` | Hints, the review queue, voice and wiki pages |
 | `internal/check/` | Cite-or-frame check and lint |
 | `internal/gmail/`, `internal/secrets/` | Gmail API client, OAuth, filters; secrets file |
+| `internal/batch/` | Batch runner, the scheduled jobs, the voice compile's checks |
 | `internal/mcp/` | MCP server (one tool per command) |
+| `companion/` | The read-only companion on Cloudflare Workers + KV, behind invite-made accounts; setup in [`companion/README.md`](companion/README.md) |
 | `internal/migrate/`, `internal/legacy/` | Importer from the legacy repositories |
 | `openspec/` | Specs, design and task list (planning artifacts are in Spanish) |
 | `site/` | Static homepage and privacy policy required by the Google OAuth consent screen |
@@ -197,6 +243,8 @@ Tokens live in `.halcyon/secrets.json` (mode 0600), never in the store.
 ```sh
 go vet ./...
 go test ./...
+(cd companion && npm install && npm run check)   # the companion Worker
+make schema   # after changing the dashboard projection: its JSON Schema and the companion's types
 ```
 
 The work is planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): the change

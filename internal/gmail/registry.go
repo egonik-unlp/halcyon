@@ -1,5 +1,5 @@
 // Package gmail reads the owner's personal inboxes through the Gmail API (D20) and keeps the "Job Search"
-// labels and filters in step with the registry of companies he applied to (email-sweep).
+// labels and filters in step with the registry of companies they applied to (email-sweep).
 //
 // This file is the registry and the filter set, ported from project-cover-letter/src/gmail.ts: the
 // same names, queries and filter criteria, so the filter file it builds is byte-identical to the one

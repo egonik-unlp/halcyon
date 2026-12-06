@@ -84,6 +84,11 @@ func TestRevisionMovesOnWriteNotOnRead(t *testing.T) {
 	for _, actor := range []Actor{ActorCLI, ActorMCP, ActorUI, ActorBatch} {
 		before, _ := s.Revision(ctx)
 		err := s.Write(ctx, actor, "decide", func(tx *Tx) error {
+			if actor == ActorBatch { // batch may not decide (batchguard.go): it records a run instead
+				_, err := tx.Exec(`INSERT INTO batch_runs (job, started_at) VALUES ('test', ?)`, Timestamp(tx.Now()))
+				tx.Touch("profile/main/birthPlace")
+				return err
+			}
 			_, err := tx.Exec(`INSERT OR REPLACE INTO decisions (path, choice, fingerprint, decided_at) VALUES (?, '__omit__', 'manual', ?)`,
 				"profile/main/birthPlace", Timestamp(tx.Now()))
 			tx.Touch("profile/main/birthPlace")

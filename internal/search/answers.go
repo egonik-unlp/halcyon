@@ -19,7 +19,7 @@ type StandingAnswer struct {
 	Answer   string `json:"answer"`
 	Lang     string `json:"lang,omitempty"`
 	AgreedAt string `json:"agreedAt"` // YYYY-MM-DD
-	Context  string `json:"context"`  // where he agreed: "Acme form, notice period question"
+	Context  string `json:"context"`  // where they agreed: "Acme form, notice period question"
 	Section  string `json:"section,omitempty"`
 	Ord      int    `json:"ord"`
 }
@@ -53,7 +53,7 @@ func StandingAnswers(q store.Queryer) ([]StandingAnswer, error) {
 var keyRe = regexp.MustCompile(`[^a-z0-9]+`)
 
 // PutStandingAnswer adds or replaces a standing answer. It needs the date the owner agreed and the
-// context he agreed in: a new standing answer is added only after he agrees to keep it.
+// context they agreed in: a new standing answer is added only after they agree to keep it.
 func PutStandingAnswer(tx *store.Tx, a StandingAnswer) (StandingAnswer, error) {
 	a.Question, a.Answer, a.Context = strings.TrimSpace(a.Question), strings.TrimSpace(a.Answer), strings.TrimSpace(a.Context)
 	if a.Question == "" || a.Answer == "" {

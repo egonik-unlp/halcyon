@@ -157,7 +157,7 @@ CREATE TABLE pages (
 ) STRICT;
 
 -- Voice rules are set only by the owner (never by batch); observations are compiled drafts with
--- citations; feedback is recorded only when he comments explicitly.
+-- citations; feedback is recorded only when they comment explicitly.
 CREATE TABLE voice_rules (
   id         INTEGER PRIMARY KEY,
   text       TEXT NOT NULL,

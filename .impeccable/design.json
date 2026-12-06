@@ -1118,7 +1118,7 @@
       },
       {
         "name": "breathing-mark",
-        "value": "bird swell 7s, mist drift 11-13s, glints 9s, sun 11s; 2-3px travel at 52px",
+        "value": "bird swell and 2deg tip 6s, mist drift 11-13s, glints 9s, sun 11s; 3-5px travel at 52px",
         "purpose": "The rail kingfisher at rest; not animated at all under reduced motion."
       },
       {

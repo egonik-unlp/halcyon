@@ -16,7 +16,7 @@ func init() {
 	Register(&Command{Name: "revision", Summary: "print the store revision", Usage: "revision", Run: runRevision})
 	Register(&Command{Name: "log", Summary: "operations since a time", Usage: "log [--since yesterday|24h|7d|2026-12-01]", Run: runLog})
 	Register(&Command{Name: "ingest", Summary: "store a raw document (idempotent)", Usage: "ingest <file> --kind KIND [--authorship self|ai-assisted|other] [--lang en|es] [--label TEXT]", Run: runIngest})
-	Register(&Command{Name: "doc", Summary: "list, show or re-attribute documents", Usage: "doc list [--kind KIND] | doc show <id> | doc cat <id> | doc authorship <id> <self|ai-assisted|other>", Run: runDoc})
+	Register(&Command{Name: "doc", Summary: "list, show or re-attribute documents", Usage: "doc list [--kind KIND] | doc show <id> | doc cat <id> [--out FILE] | doc authorship <id> <self|ai-assisted|other>", Run: runDoc})
 	Register(&Command{Name: "dump", Summary: "write the store as sorted text files", Usage: "dump [--out dump]", Run: runDump})
 	Register(&Command{Name: "restore", Summary: "rebuild an empty store from a dump", Usage: "restore [--from dump]", Run: runRestore})
 }
@@ -180,15 +180,38 @@ func runDoc(env *Env, args []string) error {
 				d.ID, d.Kind, d.Authorship, d.Lang, d.Mime, d.Size, d.SHA256, d.Path, d.IngestedAt)
 		})
 	case "cat":
-		if len(args) != 2 {
-			return UsageError{"doc cat <id>"}
-		}
-		b, err := store.DocumentBytes(s.R(), args[1])
+		fs := flags("doc cat")
+		out := fs.String("out", "", "")
+		pos, err := parse(fs, args[1:])
 		if err != nil {
 			return err
 		}
-		_, err = env.Stdout.Write(b)
-		return err
+		if len(pos) != 1 {
+			return UsageError{"doc cat <id> [--out FILE]"}
+		}
+		b, err := store.DocumentBytes(s.R(), pos[0])
+		if err != nil {
+			return err
+		}
+		if *out == "" {
+			_, err = env.Stdout.Write(b)
+			return err
+		}
+		// A file an agent can open with its own reader (a PDF, say). It holds private data: keep it
+		// under .halcyon/, which is never committed.
+		path := *out
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(env.Root, path)
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+			return err
+		}
+		if err := os.WriteFile(path, b, 0o600); err != nil {
+			return err
+		}
+		return env.Print(map[string]any{"id": pos[0], "path": path, "bytes": len(b)}, func(w io.Writer) {
+			fmt.Fprintf(w, "%s written to %s (%d bytes)\n", pos[0], rel(env.Root, path), len(b))
+		})
 	case "authorship":
 		if len(args) != 3 {
 			return UsageError{"doc authorship <id> <self|ai-assisted|other>"}

@@ -23,7 +23,7 @@ type Term struct {
 }
 
 // Targets are the machine-readable part of the owner's targets (the page's ```fit-gate block). They
-// change only with his agreement.
+// change only with their agreement.
 type Targets struct {
 	Remote bool `json:"remote"` // remote work is fine anywhere
 	// Areas where hybrid or on-site work is fine, each with the words a location uses for it.

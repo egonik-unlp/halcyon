@@ -27,7 +27,7 @@ const sectorHints = `{"id": "sector", "label": "Sector experience", "inbox": {"r
    "mustNotSay": ["Globex"], "mustNotImply": ["that he is a clinician"], "fitsWhen": ["health postings"], "confidence": "confirmed", "evidence": ["chat"]}]}`
 
 const talkProposal = `{"id": "talk-2026", "label": "A talk on tracing", "document": "conversation", "lang": "en", "priority": 0.5,
-  "inbox": {"questions": ["Which year?"], "schemaGaps": []},
+  "inbox": {"questions": ["Which year?"], "schemaGaps": ["no field for the venue"]},
   "records": [{"collection": "projects", "key": "lumen", "fields": {"name": "Lumen", "summary": {"en": "A talk demo.", "es": "Una demo."},
   "repository": "https://example.org/lumen", "languages": ["Go"], "role": "creator", "status": "active"}}]}`
 
@@ -139,6 +139,10 @@ func TestReadToolsMatchTheCLI(t *testing.T) {
 		{tool: "report", cli: []string{"report"}},
 		{tool: "report", args: map[string]any{"drafts": true, "no_translations": true, "only": "projects"}, cli: []string{"report", "--drafts", "--no-translations", "--only", "projects"}},
 		{tool: "lint", cli: []string{"lint"}},
+		{tool: "batch_runs", cli: []string{"batch", "runs"}},
+		{tool: "voice_compile_context", cli: []string{"batch", "context", "voice-compile"}},
+		{tool: "batch_runs", args: map[string]any{"job": "voice-compile", "limit": 5}, cli: []string{"batch", "runs", "--job", "voice-compile", "--limit", "5"}},
+		{tool: "batch_show", args: map[string]any{"run": "1"}, cli: []string{"batch", "show", "1"}},
 		{tool: "lint", args: map[string]any{"only": "open-question"}, cli: []string{"lint", "--only", "open-question"}},
 		{tool: "check", args: map[string]any{"application": s.app, "no_save": true}, cli: []string{"check", "--application", s.app, "--no-save"}},
 		{tool: "check", args: map[string]any{"artifacts": []string{s.app + "/letter.en"}, "kind": "letter", "no_save": true}, cli: []string{"check", s.app + "/letter.en", "--kind", "letter", "--no-save"}},
@@ -234,6 +238,8 @@ func TestWriteToolsMatchTheCLI(t *testing.T) {
 			cli: []string{"cand", "enrich", "--file", "-"}, stdin: `[{"id": "hooli-data-engineer", "salary": "unknown"}]`},
 		{tool: "proposals_answer", args: map[string]any{"id": s.proposal, "question": "Which year?", "answer": "2026"},
 			cli: []string{"proposals", "answer", s.proposal, "--question", "Which year?", "--answer", "2026"}},
+		{tool: "proposals_settle_gap", args: map[string]any{"id": s.proposal, "gap": "no field for the venue", "comment": "fine in the note"},
+			cli: []string{"proposals", "answer", s.proposal, "--gap", "no field for the venue", "--answer", "fine in the note"}},
 		{tool: "proposals_allow", args: map[string]any{"app": s.app, "id": s.proposal, "note": "for this letter"},
 			cli: []string{"proposals", "allow", s.app, s.proposal, "--note", "for this letter"}},
 		{tool: "proposals_accept", args: map[string]any{"id": s.proposal}, cli: []string{"proposals", "accept", s.proposal}},

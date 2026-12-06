@@ -1,0 +1,10 @@
+node_modules/
+.wrangler/
+.dev.vars
+# Copied from ../ui and ../assets by `npm run assets` (wrangler runs it before dev and deploy).
+public/base.css
+public/icons.js
+public/dashboard.js
+public/dashboard.css
+public/favicon.ico
+public/halcyon.svg

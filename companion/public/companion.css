@@ -1,0 +1,12 @@
+/* The companion's page shell around the dashboard. Tokens come from base.css (halcyon's ui/base.css). */
+html, body { margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 14.5px/1.55 var(--sans); -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums; }
+.bar { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.25rem; max-width: 72rem; margin: 0 auto;
+  padding: .75rem 1rem; border-bottom: 1px solid var(--rule); }
+.brand { display: flex; align-items: center; gap: .5rem; margin: 0; font: 600 1.15rem/1.2 var(--serif); }
+.brand img { width: 26px; height: 26px; }
+.bar .seg-btn { text-decoration: none; padding: 5px 12px; }
+.bar .note { margin: 0 0 0 auto; font-size: 12.5px; color: var(--ink-3); }
+#dashboard-root { display: block; max-width: 72rem; margin: 0 auto; padding: 1rem 1rem 2rem; }
+@media (pointer: coarse) { .bar .seg-btn { min-height: 40px; } }

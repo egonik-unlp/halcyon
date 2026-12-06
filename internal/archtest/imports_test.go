@@ -107,3 +107,22 @@ func TestRuleCatchesViolations(t *testing.T) {
 		t.Fatal("going through the projection must be allowed")
 	}
 }
+
+// TestNoBatchFromTheUI is spec batch-jobs "Batch jobs are explicit": the web UI and the projection the
+// companion gets cannot start a batch job, because they cannot reach the runner at all. (The CLI
+// registry dispatches `batch run` only for the cli actor; MCP has no tool for it.)
+func TestNoBatchFromTheUI(t *testing.T) {
+	graph := imports(t)
+	const batchPkg = "halcyon/internal/batch"
+	if _, ok := graph[batchPkg]; !ok {
+		t.Fatal(batchPkg + " is missing: the rule would be vacuous")
+	}
+	for _, pkg := range []string{"halcyon/internal/ui", projectionPkg, "halcyon/internal/push"} {
+		if _, ok := graph[pkg]; !ok {
+			continue
+		}
+		if chain := reaches(graph, pkg, batchPkg, nil); chain != nil {
+			t.Errorf("%s can start batch jobs: %s", pkg, strings.Join(chain, " → "))
+		}
+	}
+}

@@ -5,8 +5,10 @@ package main
 import (
 	"os"
 
+	_ "halcyon/internal/batch" // registers `halcyon batch`
 	"halcyon/internal/cli"
 	_ "halcyon/internal/mcp" // registers `halcyon mcp`
+	_ "halcyon/internal/ui"  // registers `halcyon ui`
 )
 
 func main() {

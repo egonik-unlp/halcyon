@@ -1,0 +1,26 @@
+# halcyon's companion: the read-only dashboard away from the machine. Setup (KV namespace, PUSH_TOKEN and
+# SESSION_KEY secrets, the first invite): see README.md here.
+name = "halcyon-companion"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Copies the dashboard page, its stylesheet and the icon from the halcyon repository into public/.
+[build]
+command = "node scripts/assets.mjs"
+
+# The Worker runs first on every request, so the sign-in check covers the page too, not only the data.
+[assets]
+directory = "public"
+binding = "ASSETS"
+run_worker_first = true
+
+# No id: the first `wrangler deploy` creates the namespace on your account and binds it, and later
+# deploys keep it. (To use one you made yourself, add its `id` here.)
+[[kv_namespaces]]
+binding = "STATE"
+
+# Secrets, never in this file:
+# - PUSH_TOKEN: `npx wrangler secret put PUSH_TOKEN` (the same value as push.token in halcyon's
+#   .halcyon/secrets.json).
+# - SESSION_KEY: `openssl rand -hex 32 | npx wrangler secret put SESSION_KEY`. Signs sign-in cookies.

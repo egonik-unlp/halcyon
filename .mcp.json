@@ -8,10 +8,9 @@
       ]
     },
     "halcyon": {
-      "command": "go",
+      "command": "make",
       "args": [
-        "run",
-        "./cmd/halcyon",
+        "-s",
         "mcp"
       ]
     }

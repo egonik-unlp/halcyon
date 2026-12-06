@@ -448,7 +448,7 @@ func Files(q store.Queryer, appID string) ([]File, error) {
 }
 
 // Package is everything sent for one posting and everything that happened after: what the owner sees
-// when he opens an application.
+// when they open an application.
 type Package struct {
 	*Application
 	Research    *Research  `json:"research"`

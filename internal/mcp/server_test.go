@@ -58,9 +58,10 @@ func call(t *testing.T, cs *sdk.ClientSession, name string, args map[string]any)
 	return strings.Join(parts, "\n"), r.IsError
 }
 
-// Commands with no tool, on purpose: setup that replaces the store, the interactive reconcile, and
-// the server itself.
-var noTool = []string{"init", "restore", "migrate", "reconcile", "mcp"}
+// Commands with no tool, on purpose: setup that replaces the store, the interactive reconcile, the
+// server itself, and the companion's push and invite (they send data off the machine or open an
+// account: the owner runs them, and the push also runs on its own from the Stop hook).
+var noTool = []string{"init", "restore", "migrate", "reconcile", "mcp", "ui", "push", "invite"}
 
 // Every tool names a real command, and every command but the excluded ones has a tool.
 func TestToolsCoverTheCommands(t *testing.T) {
