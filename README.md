@@ -94,7 +94,7 @@ hand edit is a decision too, so anything can be reverted field by field.
 
 ```sh
 make build                            # compiles bin/halcyon (`make help` lists every target)
-make install                          # copies it to ~/.local/bin (PREFIX=/usr/local for elsewhere)
+make install                          # copies it to ~/.local/bin, which must be on your PATH (or set PREFIX)
 
 halcyon init                          # creates .halcyon/halcyon.db
 halcyon config owner.name Ada         # how research pages name you; see `halcyon config` for the rest
@@ -124,9 +124,9 @@ Nothing about any particular person is compiled in. What is yours lives in your 
 | `export.schemaBase` | Prefix of the published JSON Schemas' `$id` (default `urn:halcyon:`) |
 
 ```sh
-./halcyon config                                  # list all, with defaults
-./halcyon config gmail.blockedDomains work.example
-./halcyon config gmail.blockedDomains --unset
+halcyon config                                    # list all, with defaults
+halcyon config gmail.blockedDomains work.example
+halcyon config gmail.blockedDomains --unset
 ```
 
 ### The web UI
@@ -156,8 +156,8 @@ them, the importer reads them without changing anything; there is no default loc
 
 ```sh
 HALCYON_PROJECT_CV=~/path/to/project-cv HALCYON_COVER_LETTER=~/path/to/project-cover-letter \
-  ./halcyon migrate import
-./halcyon migrate verify               # semantic diff against the legacy outputs
+  halcyon migrate import
+halcyon migrate verify                 # semantic diff against the legacy outputs
 ```
 
 Golden tests that need those repositories skip when the variables are not set. To keep them set for one
@@ -192,10 +192,10 @@ approval, and the agent stops at passwords, account creation, CAPTCHAs, payments
 ### Gmail
 
 ```sh
-./halcyon gmail client                 # store the OAuth desktop client (or set HALCYON_GMAIL_CLIENT_ID/SECRET)
-./halcyon gmail auth u/0               # browser consent, loopback redirect, PKCE (any short inbox key)
-./halcyon gmail fetch                  # incremental by historyId, date-based fallback
-./halcyon gmail sync                   # create the Job Search labels and filters
+halcyon gmail client                   # store the OAuth desktop client (or set HALCYON_GMAIL_CLIENT_ID/SECRET)
+halcyon gmail auth u/0                 # browser consent, loopback redirect, PKCE (any short inbox key)
+halcyon gmail fetch                    # incremental by historyId, date-based fallback
+halcyon gmail sync                     # create the Job Search labels and filters
 ```
 
 Tokens live in `.halcyon/secrets.json` (mode 0600), never in the store.
@@ -203,10 +203,10 @@ Tokens live in `.halcyon/secrets.json` (mode 0600), never in the store.
 ### Batch jobs
 
 ```sh
-./halcyon batch jobs                      # what there is
-./halcyon batch run lint-sweep            # record lint findings, marking the new ones
-./halcyon batch run gmail-fetch           # `gmail fetch`, for a cron job or systemd timer
-./halcyon batch runs                      # recorded runs; `batch show N` for one
+halcyon batch jobs                        # what there is
+halcyon batch run lint-sweep              # record lint findings, marking the new ones
+halcyon batch run gmail-fetch             # `gmail fetch`, for a cron job or systemd timer
+halcyon batch runs                        # recorded runs; `batch show N` for one
 ```
 
 The voice compile runs in Claude Code (`/voice-compile`): it reads through `voice_compile_context` and
@@ -221,10 +221,10 @@ job.
 ### Companion
 
 ```sh
-./halcyon push setup https://<worker host>   # once: the URL and a new push token, in .halcyon/secrets.json
-./halcyon push                               # send what changed (files, parts, manifest); nothing if nothing did
-./halcyon push status                        # last push, and whether the store moved since
-./halcyon invite                             # a one-time link to create or renew a companion account
+halcyon push setup https://<worker host>     # once: the URL and a new push token, in .halcyon/secrets.json
+halcyon push                                 # send what changed (files, parts, manifest); nothing if nothing did
+halcyon push status                          # last push, and whether the store moved since
+halcyon invite                               # a one-time link to create or renew a companion account
 ```
 
 After the first push it keeps itself current:
