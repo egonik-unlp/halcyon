@@ -9,9 +9,10 @@ It is designed to be driven by an AI agent (Claude Code, through MCP) for the ju
 researching, filling application forms — while halcyon stays the deterministic engine and the only door
 to the data. The agent proposes; the human decides; halcyon records.
 
-> **Status:** work in progress. Phases 0–4 (store, reconciliation, rendering, applications, MCP + Gmail)
-> are implemented and tested; the local web UI (phase 5) and the batch jobs + Cloudflare companion site
-> (phase 6) are in progress. See [`openspec/changes/add-halcyon-career-harness/tasks.md`](openspec/changes/add-halcyon-career-harness/tasks.md).
+> **Status:** work in progress. Phases 0–5 (store, reconciliation, rendering, applications, MCP + Gmail,
+> the local web UI) are implemented and tested, and so are the batch jobs and the companion (phase 6).
+> Still open: the manual walkthrough against the legacy GUIs (Gate 5), the companion's first deploy and
+> Gate 6. See [`openspec/changes/add-halcyon-career-harness/tasks.md`](openspec/changes/add-halcyon-career-harness/tasks.md).
 
 ## Why
 
@@ -92,16 +93,21 @@ hand edit is a decision too, so anything can be reverted field by field.
 ## Getting started
 
 ```sh
-go build -o halcyon ./cmd/halcyon      # or: go run ./cmd/halcyon <command>
+make build                            # compiles bin/halcyon (`make help` lists every target)
+make install                          # copies it to ~/.local/bin (PREFIX=/usr/local for elsewhere)
 
-./halcyon init                         # creates .halcyon/halcyon.db
-./halcyon config owner.name Ada        # how research pages name you; see `halcyon config` for the rest
-./halcyon ingest path/to/document.md   # store a source document (idempotent by sha256)
-./halcyon report                       # open reconciliation questions
-./halcyon reconcile                    # answer them: 1-9 pick a source · e edit · o omit · s skip · q quit
-./halcyon pdf --view industry          # typeset a CV view
-./halcyon status                       # what needs attention
+halcyon init                          # creates .halcyon/halcyon.db
+halcyon config owner.name Ada         # how research pages name you; see `halcyon config` for the rest
+halcyon ingest path/to/document.md    # store a source document (idempotent by sha256)
+halcyon report                        # open reconciliation questions
+halcyon reconcile                     # answer them: 1-9 pick a source · e edit · o omit · s skip · q quit
+halcyon pdf --view industry           # typeset a CV view
+halcyon status                        # what needs attention
+halcyon ui --open                     # the web app on http://127.0.0.1:4173
 ```
+
+halcyon finds its root by walking up from the current directory to the halcyon checkout or a folder with a
+`.halcyon/`; `HALCYON_ROOT` or `--root` points it elsewhere. The store is `.halcyon/halcyon.db` there.
 
 `halcyon help` lists every command; `halcyon help <command>` shows its usage. Add `--json` to any
 command for machine-readable output.
@@ -122,6 +128,26 @@ Nothing about any particular person is compiled in. What is yours lives in your 
 ./halcyon config gmail.blockedDomains work.example
 ./halcyon config gmail.blockedDomains --unset
 ```
+
+### The web UI
+
+`halcyon ui [--port 4173] [--open] [--no-push]` serves the local web app on `127.0.0.1` only. It works on
+the same services as the CLI and MCP, and a banner tells you when another entry point changed the store
+under you. The margin lists every page:
+
+| Page | What it is for |
+|------|----------------|
+| **Today** | What waits on you (most urgent first), what happened since your last look, and where everything stands |
+| **Applications** | The board by stage, each application's package (posting, letter, tailored CV, answers, events) |
+| **Candidates** · **Mail matches** | Approve or dismiss postings; confirm which application a mail belongs to |
+| **Inbox** | The review queue: proposals, batch drafts, voice rule proposals |
+| **Reconcile** · **Edit** | Answer conflicts between sources; edit any databank field (every edit is revertible) |
+| **Design** · **Preview** | Arrange a CV view and its style; see it typeset, in English or Spanish |
+| **Voice** | Your style rules, the observations compiled from your writing, and your feedback |
+
+Light, dark or follow the system (the button at the top right). Press `?` for the keyboard shortcuts. The
+UI never starts a model run or a batch job: those stay in Claude Code and the CLI. The visual system
+(tokens, components, rules) is written down in [`DESIGN.md`](DESIGN.md).
 
 ### Migrating from the legacy repositories
 
@@ -145,8 +171,9 @@ HALCYON_COVER_LETTER = "/path/to/project-cover-letter"
 
 ### Using it from Claude Code
 
-`.mcp.json` registers the `halcyon` MCP server (`go run ./cmd/halcyon mcp`), so it always runs the current
-code. Slash commands in [`.claude/commands/`](.claude/commands) drive the workflows:
+`.mcp.json` registers the `halcyon` MCP server through `make -s mcp`, which rebuilds `bin/halcyon` first,
+so it always runs the current code (it also registers an optional Graphify code-graph server). Slash
+commands in [`.claude/commands/`](.claude/commands) drive the workflows:
 
 | Command   | What it does |
 |-----------|--------------|
@@ -156,6 +183,8 @@ code. Slash commands in [`.claude/commands/`](.claude/commands) drive the workfl
 | `/sweep`  | Fetch new mail through the Gmail API and match it to applications for confirmation |
 | `/voice-compile` | Draft notes on how you write, from your own writing only, and rules from recurring feedback, for review in the Inbox |
 | `/re-extract` | Read a stored document (PDF or text) again and propose what it adds to the databank |
+| `/debug` | Pin down a bug's exact symptoms before reading code or proposing a fix |
+| `/opsx:*` | The OpenSpec workflow: `explore`, `propose`, `apply`, `sync`, `archive` (see [`openspec/README.md`](openspec/README.md)) |
 
 Guardrails are built into the commands and the services: nothing is submitted without a per-application
 approval, and the agent stops at passwords, account creation, CAPTCHAs, payments and unseen terms.
@@ -233,18 +262,24 @@ Deploying the Worker is in [`companion/README.md`](companion/README.md).
 | `internal/gmail/`, `internal/secrets/` | Gmail API client, OAuth, filters; secrets file |
 | `internal/batch/` | Batch runner, the scheduled jobs, the voice compile's checks |
 | `internal/mcp/` | MCP server (one tool per command) |
+| `internal/ui/`, `ui/` | The local web server and its JSON API; the front end (plain HTML, CSS and ES modules, embedded in the binary) |
+| `internal/push/` | Push to the companion: revision-based, files only when missing |
 | `companion/` | The read-only companion on Cloudflare Workers + KV, behind invite-made accounts; setup in [`companion/README.md`](companion/README.md) |
 | `internal/migrate/`, `internal/legacy/` | Importer from the legacy repositories |
 | `openspec/` | Specs, design and task list (planning artifacts are in Spanish) |
 | `site/` | Static homepage and privacy policy required by the Google OAuth consent screen |
+| `assets/icon/` | The kingfisher icon (SVG source and its PNG and favicon exports; `make icons`) |
+| `DESIGN.md`, `PRODUCT.md` | The web UI's design system and the product brief it serves |
+| `.claude/`, `scripts/`, `.githooks/` | Claude Code commands, skills and the push Stop hook; helper scripts; versioned git hooks |
 
 ## Development
 
 ```sh
-go vet ./...
-go test ./...
-(cd companion && npm install && npm run check)   # the companion Worker
-make schema   # after changing the dashboard projection: its JSON Schema and the companion's types
+make check             # gofmt check, go vet and the tests: run it before committing
+make companion-check   # the companion Worker's type check and tests (after `npm install` in companion/)
+make schema            # after changing the dashboard projection: its JSON Schema and the companion's types
+make icons             # after editing assets/icon/halcyon.svg (needs inkscape and ImageMagick)
+git config core.hooksPath .githooks   # optional: rebuild the Graphify code graph after each commit
 ```
 
 The work is planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): the change
