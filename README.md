@@ -9,10 +9,9 @@ It is designed to be driven by an AI agent (Claude Code, through MCP) for the ju
 researching, filling application forms — while halcyon stays the deterministic engine and the only door
 to the data. The agent proposes; the human decides; halcyon records.
 
-> **Status:** work in progress. Phases 0–5 (store, reconciliation, rendering, applications, MCP + Gmail,
-> the local web UI) are implemented and tested, and so are the batch jobs and the companion (phase 6).
-> Still open: the manual walkthrough against the legacy GUIs (Gate 5), the companion's first deploy and
-> Gate 6. See [`openspec/changes/add-halcyon-career-harness/tasks.md`](openspec/changes/add-halcyon-career-harness/tasks.md).
+> **Status:** work in progress. Phases 0–6 (store, reconciliation, rendering, applications, MCP + Gmail,
+> the local web UI, batch jobs and the companion) are implemented, tested and through their gates. Still
+> open: a check that the Gmail token outlives 7 days, and the final validation.
 
 ## Why
 
@@ -184,7 +183,7 @@ commands in [`.claude/commands/`](.claude/commands) drive the workflows:
 | `/voice-compile` | Draft notes on how you write, from your own writing only, and rules from recurring feedback, for review in the Inbox |
 | `/re-extract` | Read a stored document (PDF or text) again and propose what it adds to the databank |
 | `/debug` | Pin down a bug's exact symptoms before reading code or proposing a fix |
-| `/opsx:*` | The OpenSpec workflow: `explore`, `propose`, `apply`, `sync`, `archive` (see [`openspec/README.md`](openspec/README.md)) |
+| `/opsx:*` | The OpenSpec workflow: `explore`, `propose`, `apply`, `sync`, `archive` |
 
 Guardrails are built into the commands and the services: nothing is submitted without a per-application
 approval, and the agent stops at passwords, account creation, CAPTCHAs, payments and unseen terms.
@@ -266,7 +265,6 @@ Deploying the Worker is in [`companion/README.md`](companion/README.md).
 | `internal/push/` | Push to the companion: revision-based, files only when missing |
 | `companion/` | The read-only companion on Cloudflare Workers + KV, behind invite-made accounts; setup in [`companion/README.md`](companion/README.md) |
 | `internal/migrate/`, `internal/legacy/` | Importer from the legacy repositories |
-| `openspec/` | Specs, design and task list (planning artifacts are in Spanish) |
 | `site/` | Static homepage and privacy policy required by the Google OAuth consent screen |
 | `assets/icon/` | The kingfisher icon (SVG source and its PNG and favicon exports; `make icons`) |
 | `DESIGN.md`, `PRODUCT.md` | The web UI's design system and the product brief it serves |
@@ -282,11 +280,12 @@ make icons             # after editing assets/icon/halcyon.svg (needs inkscape a
 git config core.hooksPath .githooks   # optional: rebuild the Graphify code graph after each commit
 ```
 
-The work is planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec): the change
-`add-halcyon-career-harness` holds the proposal, the per-capability specs, the design decisions (D1–D24
-plus the ones recorded during implementation) and the phased task list, each phase closed by a gate.
+The work is planned with [OpenSpec](https://github.com/Fission-AI/OpenSpec) in a local `openspec/`
+folder (proposal, per-capability specs, design decisions, phased task list). It is not part of the
+repository: nothing in the build or the tests reads it. The `/opsx:*` commands and the agent commands'
+references to the specs assume a checkout that has it.
 
-Code and identifiers are in English; specs and planning documents are in Spanish.
+Code and identifiers are in English; the planning documents are in Spanish.
 
 ## License
 

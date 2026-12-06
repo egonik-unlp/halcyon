@@ -35,3 +35,6 @@ graphify-out/cache/
 .impeccable/mocks/
 .impeccable/review/
 .impeccable/questions/
+
+# Planning (OpenSpec): kept locally, not needed to build or run halcyon
+openspec/

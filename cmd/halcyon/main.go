@@ -1,5 +1,5 @@
 // Command halcyon is the owner's career harness: one binary with a CLI, an MCP server and a local web
-// UI over one SQLite store. See openspec/project.md.
+// UI over one SQLite store. See README.md.
 package main
 
 import (
