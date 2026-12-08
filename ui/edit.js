@@ -16,11 +16,6 @@ import { api, currentView, el, setState, state, t, toast, viewStructure } from "
 import { loadVoice, voiceBlock } from "./voice.js";
 import { icon } from "./icons.js";
 
-const LANGS = [
-  ["en", "English"],
-  ["es", "Español"],
-];
-
 let filter = "";
 /** Records opened in the sheet, as "collection/key". */
 const opened = new Set();
@@ -49,7 +44,7 @@ function humanize(name) {
 }
 
 /** A synthetic band for blocks that no section owns. */
-const band = (label) => ({ key: `__${label}`, label: { en: label, es: label } });
+const band = (label) => ({ key: `__${label}`, label });
 
 /**
  * The blocks of the sheet, in document order: masthead, then the CV's own
@@ -220,8 +215,7 @@ async function setCategoryShown(collection, shown) {
       key: `${currentView}-${collection}`,
       fields: {
         view: currentView,
-        "label.en": label,
-        "label.es": label,
+        ...Object.fromEntries((state.languages ?? []).map((code) => [`label.${code}`, label])),
         order: orders.length ? Math.max(...orders) + 1 : 1,
         contains: [collection],
         collapsed: false,
@@ -318,7 +312,7 @@ function field(spec, path, value, opts = {}) {
 function buildControl(spec, path, value, row) {
   switch (spec.kind) {
     case "bilingual":
-      return bilingualControl(path, value, row);
+      return bilingualControl(spec, path, value, row);
     case "period":
       return periodControl(path, value, row);
     case "chips":
@@ -409,18 +403,34 @@ function enumControl(spec, path, value, row) {
   return wrap;
 }
 
-/** Both languages side by side — the site needs both, so show both. */
-function bilingualControl(path, value, row) {
+/**
+ * One input per configured language, side by side and in the setting's order: every language is
+ * required, so every one is shown. Each is labelled with its code (none with a single language), named
+ * for screen readers as "Role, German", and an empty one says it is missing in words, not only colour.
+ */
+function bilingualControl(spec, path, value, row) {
   const box = el("div", "bilingual");
-  for (const [code, name] of LANGS) {
+  const langs = state.languages ?? [];
+  const fieldName = row.querySelector(".field-label")?.textContent ?? spec.name;
+  const anyText = langs.some((code) => (value?.[code] ?? "").trim());
+  for (const code of langs) {
+    const name = state.languageNames?.[code] ?? code;
     const cell = el("div", "bilingual-cell");
-    cell.append(el("span", "bilingual-tag", name));
+    if (langs.length > 1) cell.append(el("span", "bilingual-tag", code.toUpperCase()));
     const input = document.createElement("textarea");
     input.className = "input";
     const text = value?.[code] ?? "";
     input.rows = Math.min(6, Math.max(2, text.length / 60 + 1));
     input.value = text;
     input.lang = code;
+    input.setAttribute("aria-label", langs.length > 1 ? `${fieldName}, ${name}` : fieldName);
+    if (!text.trim() && (anyText || !spec.optional)) {
+      const note = el("span", "missing-mark", anyText ? "missing: needs translation" : "missing");
+      note.id = `missing-${path.replaceAll("/", "-")}-${code}`;
+      note.prepend(icon("alert", { cls: "icon-sm" }));
+      input.setAttribute("aria-describedby", note.id);
+      cell.append(note);
+    }
     // Each language is its own path, so one can be edited without the other.
     commitOn(input, () => input.value.trim(), (v) => saveField(`${path}.${code}`, v, row));
     cell.append(input);

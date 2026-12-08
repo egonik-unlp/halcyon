@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -11,50 +12,40 @@ import (
 
 	"halcyon/internal/canonical"
 	"halcyon/internal/domain"
+	"halcyon/internal/lang"
 	"halcyon/internal/projection"
 	"halcyon/templates"
 )
 
-var months = map[string][]string{
-	"en": {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
-	"es": {"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"},
-}
-
-var wordsFor = map[string]map[string]string{
-	"en": {"present": "present", "submitted": "submitted", "accepted": "accepted", "inProgress": "in progress",
-		"advisors": "Advisors", "advisor": "Advisor", "grade": "Grade", "entries": "entries",
-		"onRequest": "full list available on request", "liveDemo": "live demo", "journal": "journal publications",
-		"congress": "congress presentations", "teaching": "years teaching", "research": "years in research", "hours": "h"},
-	"es": {"present": "actualidad", "submitted": "enviado", "accepted": "aceptado", "inProgress": "en curso",
-		"advisors": "Directores", "advisor": "Director", "grade": "Calificación", "entries": "entradas",
-		"onRequest": "listado completo a pedido", "liveDemo": "demo en vivo", "journal": "publicaciones en revistas",
-		"congress": "presentaciones en congresos", "teaching": "años de docencia", "research": "años de investigación", "hours": "h"},
-}
-
-// LanguageOf is the language a view is set in when the caller does not say.
-func LanguageOf(v domain.View) string {
-	if v.Language == "es" {
-		return "es"
+// LanguageOf is the language a view is set in when the caller does not say: its own, or the store's
+// main language (main) for a view set to all of them.
+func LanguageOf(v domain.View, main string) string {
+	if v.Language != "" && v.Language != "both" {
+		return v.Language
 	}
-	return "en"
+	if main == "" {
+		return "en"
+	}
+	return main
 }
 
-// Languages are the documents a view produces: one per language for a `both` view.
-func Languages(v domain.View) []string {
-	if v.Language == "both" {
-		return []string{"en", "es"}
+// Languages are the documents a view produces among the store's languages (langs, main first): one
+// per language for a `both` view, which means all of them.
+func Languages(v domain.View, langs []string) []string {
+	if v.Language == "both" && len(langs) > 0 {
+		return append([]string{}, langs...)
 	}
-	return []string{LanguageOf(v)}
+	return []string{LanguageOf(v, lang.Main(langs))}
 }
+
+// wordsIn are the renderer's fixed words in a language.
+func wordsIn(code string) map[string]string { return lang.Must(code).Words }
 
 func pick(b *domain.Bilingual, lang string) string {
 	if b == nil {
 		return ""
 	}
-	if lang == "es" {
-		return b.Es
-	}
-	return b.En
+	return (*b)[lang]
 }
 
 func deref(s *string) string {
@@ -117,7 +108,7 @@ func (r *renderer) date(d string) string {
 	if err != nil || m < 1 || m > 12 {
 		return "undefined " + year
 	}
-	return months[r.lang][m-1] + " " + year
+	return lang.Must(r.lang).Months[m-1] + " " + year
 }
 
 // period is LaTeX: the dash is named (a literal en dash disappears under a Unicode engine) and the
@@ -207,18 +198,6 @@ func (r *renderer) collection(name string) (lines []string, count int, present b
 			lines = append(lines, Tex(pick(&b.Text, lang)), `\par\vspace{4pt}`)
 		}
 		return lines, len(items), true
-	case "metrics":
-		if cv.Metrics == nil {
-			return nil, 0, false
-		}
-		m := cv.Metrics
-		cells := []string{
-			`\cvstat{` + num(m.JournalPublications) + `}{` + Tex(w["journal"]) + `}`,
-			`\cvstat{` + num(m.CongressPresentations) + `}{` + Tex(w["congress"]) + `}`,
-			`\cvstat{` + num(m.TeachingYears) + `}{` + Tex(w["teaching"]) + `}`,
-			`\cvstat{` + num(m.ResearchYears) + `}{` + Tex(w["research"]) + `}`,
-		}
-		return []string{`\vspace{2pt}`, `\noindent ` + strings.Join(cells, `\hfill{}`) + `\par`, `\vspace{2pt}`}, 1, true
 	case "positions":
 		// A position carries the contributions this view selected for it, as bullets.
 		return r.entries(len(cv.Positions), func(i int) []string {
@@ -539,11 +518,46 @@ func (r *renderer) masthead() []string {
 }
 
 // section is one section: heading, optional lede, and its collections in order.
+// metrics is a metrics section's block: the counts its `include` names, in that order, or without one
+// the declared default counts (domain.DefaultMetrics); a count with no value is left out (design M3).
+func (r *renderer) metrics(sec domain.Section) (lines []string, count int, present bool) {
+	if r.cv.Metrics == nil {
+		return nil, 0, false
+	}
+	m := *r.cv.Metrics
+	names := domain.DefaultMetrics
+	if sec.Include != nil && len(*sec.Include) > 0 {
+		names = *sec.Include
+	}
+	var cells []string
+	for _, n := range names {
+		v, ok := m[n]
+		if !ok || (sec.Exclude != nil && slices.Contains(*sec.Exclude, n)) {
+			continue
+		}
+		label, ok := lang.Must(r.lang).MetricLabel(n)
+		if !ok {
+			label = n
+		}
+		cells = append(cells, `\cvstat{`+num(v)+`}{`+Tex(label)+`}`)
+	}
+	if sec.Limit != nil && float64(len(cells)) > *sec.Limit {
+		cells = cells[:int(max(*sec.Limit, 0))]
+	}
+	if len(cells) == 0 {
+		return nil, 0, false
+	}
+	return []string{`\vspace{2pt}`, `\noindent ` + strings.Join(cells, `\hfill{}`) + `\par`, `\vspace{2pt}`}, 1, true
+}
+
 func (r *renderer) section(sec domain.Section) []string {
 	var body []string
 	count := 0
 	for _, name := range sec.Contains {
 		lines, n, present := r.collection(name)
+		if name == "metrics" {
+			lines, n, present = r.metrics(sec)
+		}
 		if !present || len(lines) == 0 {
 			continue
 		}
@@ -576,9 +590,12 @@ var viewTemplate = template.Must(template.New("view.tex").Delims("[[", "]]").Fun
 
 // View turns one view export into a complete LaTeX document in the given language. The walk is the
 // one the preview does: ungrouped sections first, then each group band with its own.
-func View(cv *domain.ViewExport, lang string) (string, error) {
+func View(cv *domain.ViewExport, code string) (string, error) {
+	if !lang.Known(code) {
+		return "", fmt.Errorf("%q is not a language halcyon can typeset (supported: %s)", code, strings.Join(lang.Codes(), ", "))
+	}
 	style := StyleFor(cv.Style, cv.View.Key)
-	r := &renderer{style: style, lang: lang, w: wordsFor[lang], cv: cv}
+	r := &renderer{style: style, lang: code, w: wordsIn(code), cv: cv}
 
 	sections := append([]domain.Section{}, cv.Sections...)
 	sort.SliceStable(sections, func(i, j int) bool { return sections[i].Order < sections[j].Order })
@@ -604,7 +621,7 @@ func View(cv *domain.ViewExport, lang string) (string, error) {
 			body = append(body, `\clearpage`)
 		}
 		if style.ShowGroupBands {
-			body = append(body, `\cvband{`+Tex(pick(&g.Label, lang))+`}`)
+			body = append(body, `\cvband{`+Tex(pick(&g.Label, code))+`}`)
 		}
 		body = append(body, inner...)
 	}
@@ -613,10 +630,7 @@ func View(cv *domain.ViewExport, lang string) (string, error) {
 	if style.Paper == "letter" {
 		paper = "letterpaper"
 	}
-	babel := "english"
-	if lang == "es" {
-		babel = "spanish,es-noshorthands,es-nolists"
-	}
+	babel := lang.Must(code).Babel
 	headingColor := "ink"
 	if style.ColorHeadings {
 		headingColor = "accent"

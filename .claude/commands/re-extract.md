@@ -56,8 +56,8 @@ A proposal file in the databank source format (as `/letter` step 7 drafts one):
 - A record describes one entity. For an entity the databank already has, reuse its collection and key; make
   up a short lowercase key only for a new one.
 - Include only the fields the document states, and only when they add to the databank or differ from it.
-- Follow each field's kind: bilingual fields as `{"en": …}` or `{"es": …}` in the document's language
-  unless it states both; dates as the databank writes them; enums only from their options.
+- Follow each field's kind: text fields as `{"<code>": …}` in the document's language (e.g. `{"en": …}`),
+  with more languages only when the document states them; dates as the databank writes them; enums only from their options.
 - `"flags": {"field": "why"}` marks a value you read but are unsure of; `"note"` gives a reviewer context.
 - `questions` holds what only the user can answer; `schemaGaps` holds facts no field can hold.
 - `lang` is the document's language; `priority` is 1. Where the proposal disagrees with the databank,

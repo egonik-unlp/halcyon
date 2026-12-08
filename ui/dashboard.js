@@ -490,7 +490,15 @@ function renderListing(spec, r) {
 // ---------- applications ----------
 
 const STAGE_ORDER = [...PIPELINE, ...CLOSED, ...NOT_SENT];
-const LANG_NAMES = { en: "English", es: "Spanish" };
+// The languages halcyon can write in; the store's own, main first, come in the manifest (`languages`).
+const LANG_NAMES = { en: "English", es: "Spanish", de: "German", fr: "French", pt: "Portuguese", it: "Italian" };
+const storeLanguages = () => ui.data?.languages ?? [];
+/** Codes in the store's order, then any other. */
+const byStoreOrder = (codes) => {
+  const order = storeLanguages();
+  const rank = (c) => (order.includes(c) ? order.indexOf(c) : order.length);
+  return [...codes].sort((x, y) => rank(x) - rank(y) || x.localeCompare(y));
+};
 
 const APPLICATIONS = {
   view: "applications",
@@ -504,8 +512,8 @@ const APPLICATIONS = {
     { key: "channel", label: "Channel", values: (a) => [a.channel ?? "not recorded"] },
     { key: "sent", label: "Sent", values: (a) => [bucketDays(a.appliedOn, [[7, "this week"], [30, "8–30 days ago"], [Infinity, "older"]])], order: ["this week", "8–30 days ago", "older"] },
     { key: "activity", label: "Last news", values: (a) => [daysSince(a.lastEventDate ?? a.appliedOn) > 14 ? "quiet 14+ days" : "within 14 days"], order: ["within 14 days", "quiet 14+ days"] },
-    { key: "letter", label: "Letter", values: (a) => (Object.keys(a.letters).length ? Object.keys(a.letters) : ["none"]), names: { ...LANG_NAMES, none: "No letter" }, order: ["en", "es", "none"] },
-    { key: "cv", label: "Tailored CV", values: (a) => (Object.keys(a.cv).length ? Object.keys(a.cv) : ["none"]), names: { ...LANG_NAMES, none: "No CV" }, order: ["en", "es", "none"] },
+    { key: "letter", label: "Letter", values: (a) => (Object.keys(a.letters).length ? Object.keys(a.letters) : ["none"]), names: { ...LANG_NAMES, none: "No letter" }, get order() { return [...storeLanguages(), "none"]; } },
+    { key: "cv", label: "Tailored CV", values: (a) => (Object.keys(a.cv).length ? Object.keys(a.cv) : ["none"]), names: { ...LANG_NAMES, none: "No CV" }, get order() { return [...storeLanguages(), "none"]; } },
     { key: "emails", label: "Emails", values: (a) => [a.emails.length ? "some" : "none"], names: { some: "With emails", none: "No emails" } },
   ],
   sorts: [
@@ -608,7 +616,7 @@ function renderPackage(a) {
   const terms = a.events.flatMap((e) => e.agreements ?? []);
   const link = (tab, text) => h("a", { href: `#/app/${encodeURIComponent(a.id)}/${tab}` }, text);
   const draw = (local) => {
-    const langs = [...new Set([...Object.keys(a.letters), ...Object.keys(a.cv), ...(local?.answers ?? []).map((x) => x.lang)])].sort();
+    const langs = byStoreOrder(new Set([...Object.keys(a.letters), ...Object.keys(a.cv), ...(local?.answers ?? []).map((x) => x.lang)]));
     const checkOf = (kind, lang) => local?.checks?.find((c) => c.kind === kind && c.lang === lang);
     const review = [];
     if (a.approved) review.push(h("span", { class: "chip v-ok" }, icon("check", { cls: "icon-sm" }), "approved by you"));
@@ -787,11 +795,17 @@ function addEventForm(a) {
   return form;
 }
 
+// One button per language the package has, in the store's order. A store with one language shows no
+// switch at all: there is nothing to choose and nothing to tell apart.
 function langSwitch(langs, onPick, extra) {
+  const single = langs.length === 1 && storeLanguages().length <= 1;
   return h("div", { class: "lang-switch" },
-    langs.length > 1
-      ? langs.map((l) => h("button", { type: "button", "aria-pressed": String(l === ui.lang), onclick: () => { ui.lang = l; onPick(); } }, l.toUpperCase()))
-      : h("span", { class: "chip" }, langs[0].toUpperCase()),
+    single
+      ? null
+      : langs.length > 1
+        ? h("span", { role: "group", "aria-label": "Content language", class: "lang-buttons" },
+            langs.map((l) => h("button", { type: "button", "aria-pressed": String(l === ui.lang), title: LANG_NAMES[l] ?? l, onclick: () => { ui.lang = l; onPick(); } }, l.toUpperCase())))
+        : h("span", { class: "chip", title: LANG_NAMES[langs[0]] ?? langs[0] }, langs[0].toUpperCase()),
     h("span", { class: "spacer" }),
     extra);
 }
@@ -802,7 +816,7 @@ function pickLang(langs) {
 }
 
 function renderLetter(a) {
-  const langs = Object.keys(a.letters);
+  const langs = byStoreOrder(Object.keys(a.letters));
   if (!langs.length) return h("p", { class: "placeholder" }, "No letter: CV-only form, or none written yet.");
   const box = h("div");
   const draw = () => {
@@ -833,7 +847,7 @@ function citations(a, lang) {
 }
 
 function renderCv(a) {
-  const langs = Object.keys(a.cv);
+  const langs = byStoreOrder(Object.keys(a.cv));
   if (!langs.length) return h("p", { class: "placeholder" }, "No tailored CV yet.");
   const box = h("div");
   const draw = () => {

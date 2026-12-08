@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"halcyon/internal/lang"
 	"io"
 	"io/fs"
 	"os"
@@ -117,6 +118,15 @@ func Import(s *store.Store, o Options) (*Report, error) {
 	r := &Report{}
 	err := s.Write(contextBackground(), store.ActorMigration, "migrate.import", func(tx *store.Tx) error {
 		im := &importer{tx: tx, p: o.Paths, now: o.Now, r: r, sourceIDs: map[string]string{}}
+		// The legacy repositories are written in English and Spanish, English the source of truth
+		// (design L9). First, so that the letters and answers imported below are in store languages.
+		if v, _, err := store.Setting(tx, lang.SettingKey); err != nil {
+			return err
+		} else if v != "en,es" {
+			if err := store.SetSetting(tx, lang.SettingKey, "en,es"); err != nil {
+				return err
+			}
+		}
 		steps := []func() error{
 			im.importSources, im.importDecisions, im.importProposals,
 			im.importHints, im.importVoice, im.importProfile,

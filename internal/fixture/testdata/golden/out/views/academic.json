@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-03T12:00:00.000Z",
+  "view": {
+    "key": "academic",
+    "label": {
+      "en": "Academic",
+      "es": "Académico"
+    },
+    "order": 2,
+    "language": "both",
+    "isDefault": false
+  },
+  "profile": {
+    "givenName": "Ada",
+    "familyName": "Example",
+    "fullName": "Ada Example",
+    "headline": {
+      "en": "Data engineer",
+      "es": "Ingeniera de datos"
+    }
+  },
+  "contact": [
+    {
+      "key": "email",
+      "kind": "email",
+      "label": "Email",
+      "value": "ada@example.org",
+      "visibility": "public"
+    }
+  ],
+  "links": [
+    {
+      "platform": "GitHub",
+      "url": "https://example.org/ada"
+    }
+  ],
+  "groups": [],
+  "sections": [
+    {
+      "key": "stats",
+      "view": "academic",
+      "label": {
+        "en": "In numbers",
+        "es": "En números"
+      },
+      "order": 0,
+      "contains": [
+        "metrics"
+      ],
+      "collapsed": false,
+      "visibility": "public"
+    },
+    {
+      "key": "acad-projects",
+      "view": "academic",
+      "label": {
+        "en": "Projects",
+        "es": "Proyectos"
+      },
+      "order": 1,
+      "contains": [
+        "projects"
+      ],
+      "collapsed": false,
+      "visibility": "public"
+    }
+  ],
+  "summary": [],
+  "positions": [],
+  "contributions": [],
+  "appointments": [],
+  "education": [],
+  "theses": [],
+  "fellowships": [],
+  "stays": [],
+  "courses": [],
+  "certifications": [],
+  "publications": [],
+  "conferences": [],
+  "awards": [],
+  "supervision": [],
+  "projects": [
+    {
+      "key": "halo",
+      "name": "Halo",
+      "summary": {
+        "en": "A tracer.",
+        "es": "Un trazador."
+      },
+      "repository": "https://example.org/halo",
+      "languages": [
+        "Go"
+      ],
+      "role": "creator",
+      "status": "active",
+      "confidence": "confirmed"
+    },
+    {
+      "key": "nimbus",
+      "name": "Nimbus",
+      "summary": {
+        "en": "A scheduler.",
+        "es": "Un planificador."
+      },
+      "repository": "https://example.org/nimbus",
+      "languages": [
+        "Rust"
+      ],
+      "role": "creator",
+      "status": "paused",
+      "confidence": "single-source"
+    }
+  ],
+  "skills": [],
+  "metrics": {
+    "journalPublications": 0,
+    "congressPresentations": 0,
+    "grantsAsParticipant": 0,
+    "grantsAsLead": 2,
+    "teachingYears": 4.5,
+    "researchYears": 0
+  }
+}

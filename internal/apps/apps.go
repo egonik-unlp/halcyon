@@ -335,8 +335,8 @@ func Edit(tx *store.Tx, id string, u Update) (*Application, error) {
 		a.Channel = strings.TrimSpace(*u.Channel)
 	}
 	for _, l := range u.Languages {
-		if l != "en" && l != "es" {
-			return nil, fmt.Errorf("language is en or es, got %q", l)
+		if err := checkLang(tx, l); err != nil {
+			return nil, err
 		}
 	}
 	if u.Languages != nil {

@@ -3,11 +3,14 @@ package reconcile
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"halcyon/internal/canonical"
 	"halcyon/internal/domain"
+	"halcyon/internal/lang"
 	"halcyon/internal/views"
 	"halcyon/internal/words"
 )
@@ -18,41 +21,38 @@ import (
 
 var spacesRe = regexp.MustCompile(`\s+`)
 
-// textsOf collects every string inside a value (Bilingual objects, arrays of them). Object members
-// are read en, es, then the rest in key order.
-func textsOf(v any) []string {
+// textsOf collects every string inside a value (text objects, arrays of them). Object members are read
+// in the configured languages' order, then the rest in key order.
+func textsOf(v any, langs []string) []string {
 	switch x := v.(type) {
 	case string:
 		return []string{x}
 	case []any:
 		var out []string
 		for _, e := range x {
-			out = append(out, textsOf(e)...)
+			out = append(out, textsOf(e, langs)...)
 		}
 		return out
 	case map[string]any:
 		var out []string
-		for _, k := range langFirstKeys(x) {
-			out = append(out, textsOf(x[k])...)
+		for _, k := range langFirstKeys(x, langs) {
+			out = append(out, textsOf(x[k], langs)...)
 		}
 		return out
 	}
 	return nil
 }
 
-func langFirstKeys(m map[string]any) []string {
+func langFirstKeys(m map[string]any, langs []string) []string {
 	keys := make([]string, 0, len(m))
 	for k := range m {
 		keys = append(keys, k)
 	}
 	rank := func(k string) int {
-		switch k {
-		case "en":
-			return 0
-		case "es":
-			return 1
+		if i := slices.Index(langs, k); i >= 0 {
+			return i
 		}
-		return 2
+		return len(langs)
 	}
 	sort.Slice(keys, func(i, j int) bool {
 		if rank(keys[i]) != rank(keys[j]) {
@@ -95,8 +95,9 @@ func jsString(v any) string {
 func objOf(v any) map[string]any { m, _ := v.(map[string]any); return m }
 func listOf(v any) []any         { l, _ := v.([]any); return l }
 
-// RunChecks runs every consistency check over the assembled databank. today is YYYY-MM-DD.
-func RunChecks(cv Raw, cs *Claims, sources []Source, today string) []Warning {
+// RunChecks runs every consistency check over the assembled databank. today is YYYY-MM-DD; langs are
+// the store's languages, main first.
+func RunChecks(cv Raw, cs *Claims, sources []Source, today string, langs []string) []Warning {
 	var w []Warning
 	add := func(sev, code, path, msg string) {
 		w = append(w, Warning{Severity: sev, Code: code, Path: path, Message: msg})
@@ -162,7 +163,7 @@ func RunChecks(cv Raw, cs *Claims, sources []Source, today string) []Warning {
 					clientNames = append(clientNames, n)
 				}
 			}
-			privateText := strings.Join(textsOf([]any{orUndef(c, "summary"), orUndef(c, "outcomes"), orUndef(c, "evidence")}), " \n ")
+			privateText := strings.Join(textsOf([]any{orUndef(c, "summary"), orUndef(c, "outcomes"), orUndef(c, "evidence")}, langs), " \n ")
 			specific := words.SpecificTokens(privateText)
 			sensitive := map[string]bool{}
 			for _, s := range words.Shingles(privateText, 5) {
@@ -175,7 +176,7 @@ func RunChecks(cv Raw, cs *Claims, sources []Source, today string) []Warning {
 			}
 			for _, field := range []string{"title", "bullet"} {
 				text := objOf(c[field])
-				for _, lang := range Langs {
+				for _, lang := range langs {
 					value, _ := text[lang].(string)
 					if value == "" {
 						continue
@@ -217,7 +218,7 @@ func RunChecks(cv Raw, cs *Claims, sources []Source, today string) []Warning {
 		}
 		for _, field := range []string{"title", "bullet"} {
 			text := objOf(c[field])
-			for _, lang := range Langs {
+			for _, lang := range langs {
 				value, _ := text[lang].(string)
 				value = strings.ToLower(value)
 				for _, n := range names {
@@ -333,8 +334,9 @@ func RunChecks(cv Raw, cs *Claims, sources []Source, today string) []Warning {
 	w = append(w, views.Checks(cv)...)
 
 	/* ---- untranslated text ---- */
-	// Text is { en, es } with no fallback, so a field carrying only one language is something the
-	// site cannot render: an error, not a note.
+	// Text carries every configured language with no fallback, so a field missing one is something the
+	// site cannot render: an error, not a note. A language the store does not use is left out of every
+	// output, which is worth knowing. Without languages set, the build reports that once instead.
 	var walk func(node any, path string)
 	walk = func(node any, path string) {
 		switch x := node.(type) {
@@ -347,35 +349,49 @@ func RunChecks(cv Raw, cs *Claims, sources []Source, today string) []Warning {
 				}
 			}
 		case map[string]any:
-			bilingual := len(x) > 0
-			for k, v := range x {
-				if _, isStr := v.(string); !isStr || (k != "en" && k != "es") {
-					bilingual = false
-					break
+			if IsBilingual(x) {
+				at := strings.TrimPrefix(path, "/")
+				var have, missing []string
+				for _, l := range langs {
+					if _, ok := x[l]; ok {
+						have = append(have, l)
+					} else {
+						missing = append(missing, l)
+					}
 				}
-			}
-			if bilingual {
-				if len(x) == 1 {
-					have := "en"
-					if _, ok := x["es"]; ok {
-						have = "es"
+				if len(missing) > 0 {
+					shown := "Nothing in a configured language is present"
+					if len(have) > 0 {
+						shown = "Only " + quoted(have) + " is present"
 					}
-					missing := "es"
-					if have == "es" {
-						missing = "en"
+					add("error", "untranslated", at, fmt.Sprintf("%s. The site needs every configured language — fill in %s with `halcyon reconcile`.", shown, quoted(missing)))
+				}
+				for _, k := range langFirstKeys(x, langs) {
+					if !slices.Contains(langs, k) {
+						add("warn", "unconfigured-language", at+"."+k, fmt.Sprintf(`%s text is here, but %s is not one of this store's languages (%s): no output carries it.`,
+							lang.Name(k), strconv.Quote(k), strings.Join(langs, ", ")))
 					}
-					add("error", "untranslated", strings.TrimPrefix(path, "/"),
-						fmt.Sprintf(`Only "%s" is present. The site needs both — fill in "%s" with `+"`halcyon reconcile`.", have, missing))
 				}
 				return
 			}
-			for _, k := range langFirstKeys(x) {
+			for _, k := range langFirstKeys(x, langs) {
 				walk(x[k], path+"/"+k)
 			}
 		}
 	}
+	if len(langs) == 0 {
+		return w
+	}
 	walk(map[string]any(cv), "")
 	return w
+}
+
+func quoted(xs []string) string {
+	q := make([]string, len(xs))
+	for i, x := range xs {
+		q[i] = strconv.Quote(x)
+	}
+	return strings.Join(q, ", ")
 }
 
 func orUndef(m map[string]any, k string) any {

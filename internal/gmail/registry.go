@@ -65,36 +65,13 @@ func notReceipt() string {
 	return strings.Join(append(parts, `-subject:"completa tu aplicación"`), " ")
 }
 
-type override struct{ query, skip string }
+// A company whose plain sender match would catch unrelated mail (a common word, a brand that also sends
+// receipts) gets a narrower query or a skip reason in the owner's own registry (SetCompany, `gmail set`),
+// never in this file: halcyon ships no companies.
 
-// overrides are company names that would match unrelated mail as a plain sender match, with the query
-// used instead; keys are normalised names. A skip leaves the company to the platform and subject rules.
-var overrides = map[string]override{
-	"mercado libre":      {query: `from:("MELI People" OR "Mercado Libre Careers" OR mercadolibre.eightfold.ai)`},
-	"google":             {query: `subject:("applying to Google")`},
-	"fever":              {query: "from:feverup.com"},
-	"pedidosya":          {query: "from:pedidosya (postulación OR application OR candidatura OR entrevista OR interview)"},
-	"rappi":              {query: "from:rappi (postulación OR application OR candidatura OR entrevista OR interview)"},
-	"despegar":           {query: "from:despegar (postulación OR application OR candidatura OR entrevista OR interview)"},
-	"la caja":            {query: `from:"La Caja" (postulación OR application OR candidatura OR entrevista OR interview)`},
-	"jpmorganchase":      {query: `from:(jpmorgan OR jpmchase OR "JPMorgan Chase")`},
-	"ey":                 {query: "from:ey.com"},
-	"pwc":                {query: "from:pwc.com"},
-	"dept":               {query: "from:deptagency.com"},
-	"félix":              {query: `from:("Félix People" OR "Félix Technologies")`},
-	"bm global services": {query: `from:(bakermckenzie OR "Baker McKenzie")`},
-	"rehire":             {query: "from:(rehire OR engradar)"},
-	"ready":              {skip: "a common word; the platform and subject rules still apply"},
-	"commit":             {skip: "a common word; the platform and subject rules still apply"},
-	"perform":            {skip: "a common word; the platform and subject rules still apply"},
-	"seeds":              {skip: "a common word; the platform and subject rules still apply"},
-	"confidencial":       {skip: "the employer's name is hidden"},
-	"confidential":       {skip: "the employer's name is hidden"},
-}
-
-// DefaultSince is the registry's `since` when none is set (the owner, 2026-11-28: nothing before
-// September 2026). Every filter also requires `after:<since>`.
-const DefaultSince = "2026/09/01"
+// The registry's `since` is the `gmail.since` setting. Unset, it is the day of the store's first
+// application, the first mail halcyon has anything to match; a store with no application has no limit.
+// Every filter carries `after:<since>` when there is one.
 
 // Entry is one company of the registry.
 type Entry struct {
@@ -147,7 +124,7 @@ func (e Entry) GmailQuery() string {
 
 // LoadRegistry reads the registry, companies in the order legacy kept them (JavaScript localeCompare).
 func LoadRegistry(q store.Queryer) (*Registry, error) {
-	r := &Registry{Companies: []Entry{}, Since: DefaultSince, Imported: map[string]string{}}
+	r := &Registry{Companies: []Entry{}, Imported: map[string]string{}}
 	rows, err := q.Query(`SELECT company, query, skip, review, added_from, added_at FROM companies_registry`)
 	if err != nil {
 		return nil, err
@@ -169,6 +146,14 @@ func LoadRegistry(q store.Queryer) (*Registry, error) {
 		r.Since = since
 	} else if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
+	} else {
+		var first sql.NullString
+		if err := q.QueryRow(`SELECT min(created_at) FROM applications`).Scan(&first); err != nil {
+			return nil, err
+		}
+		if len(first.String) >= 10 {
+			r.Since = strings.ReplaceAll(first.String[:10], "-", "/")
+		}
 	}
 	rows, err = q.Query(`SELECT key, filters_hash FROM gmail_inboxes WHERE filters_hash != ''`)
 	if err != nil {
@@ -215,13 +200,7 @@ func newEntry(company, appID, date string, review bool) Entry {
 	if name == "" {
 		name = strings.TrimSpace(company)
 	}
-	e := Entry{Name: name, AddedFrom: appID, AddedAt: date}
-	if o, ok := overrides[strings.ToLower(name)]; ok {
-		e.Query, e.Skip = o.query, o.skip
-	} else if review {
-		e.Review = true
-	}
-	return e
+	return Entry{Name: name, AddedFrom: appID, AddedAt: date, Review: review}
 }
 
 func find(tx store.Queryer, company string) (*Entry, error) {
@@ -382,6 +361,9 @@ func BuildFilters(reg *Registry) []Filter {
 	}
 	for _, g := range chunk(custom) {
 		fs = append(fs, Filter{HasTheWord: strings.Join(g, " OR "), Label: Labels.Applications})
+	}
+	if reg.Since == "" {
+		return fs
 	}
 	since := "after:" + reg.Since
 	for i := range fs {

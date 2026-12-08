@@ -40,7 +40,8 @@ type PublicSet struct {
 	GeneratedAt string
 	Databank    *domain.PublicDatabank
 	Views       []View
-	DefaultView string // key of the default view ("" when there are no views)
+	DefaultView string   // key of the default view ("" when there are no views)
+	Languages   []string // the store's languages, main first
 }
 
 // Default is the default view's export, or nil.
@@ -80,7 +81,7 @@ func FromStore(q store.Queryer, now time.Time) (*PublicSet, *WorkingSet, *reconc
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	b := reconcile.Build(l.Sources, l.PerSource, l.Decisions, now, reconcile.Options{})
+	b := reconcile.Build(l.Sources, l.PerSource, l.Decisions, now, l.Options(reconcile.Options{}))
 	pub, err := PublicFrom(b)
 	return pub, WorkingFrom(b), b, err
 }
@@ -98,13 +99,16 @@ func PublicFrom(b *reconcile.Built) (*PublicSet, error) {
 		gaps := 0
 		for _, i := range b.Issues {
 			issues = append(issues, i.Path+": "+i.Message)
-			if strings.HasSuffix(i.Path, ".en") || strings.HasSuffix(i.Path, ".es") {
+			if dot := strings.LastIndex(i.Path, "."); dot >= 0 && slices.Contains(b.Languages, i.Path[dot+1:]) {
 				gaps++
 			}
 		}
 		reason := "the reconciled data does not satisfy the schema"
+		if len(b.Languages) == 0 {
+			reason = "the store has no languages yet: set them with `halcyon config languages <codes>`, main language first"
+		}
 		if gaps > 0 {
-			reason += fmt.Sprintf(" (%d missing translation(s): both languages are required; fill them with `halcyon reconcile`)", gaps)
+			reason += fmt.Sprintf(" (%d missing translation(s): every configured language is required; fill them with `halcyon reconcile`)", gaps)
 		}
 		return nil, &BuildError{Reason: reason, Issues: issues}
 	}
@@ -120,15 +124,15 @@ func PublicFrom(b *reconcile.Built) (*PublicSet, error) {
 
 	full := domain.ToGeneric(b.Data).(map[string]any)
 	pub := StripPrivate(full)
-	db, issues := domain.Decode[domain.PublicDatabank](pub)
+	db, issues := domain.Decode[domain.PublicDatabank](pub, b.Languages)
 	if len(issues) > 0 {
 		return nil, &BuildError{Reason: "the public databank does not satisfy its schema", Issues: issueLines(issues)}
 	}
-	out := &PublicSet{GeneratedAt: b.GeneratedAt, Databank: db}
+	out := &PublicSet{GeneratedAt: b.GeneratedAt, Databank: db, Languages: b.Languages}
 	for _, v := range views.Of(full) {
 		key, _ := v["key"].(string)
 		projected := views.Project(pub, key, false)
-		ve, issues := domain.Decode[domain.ViewExport](projected)
+		ve, issues := domain.Decode[domain.ViewExport](projected, b.Languages)
 		if len(issues) > 0 {
 			return nil, &BuildError{Reason: fmt.Sprintf("view %q does not satisfy ViewExport", key), Issues: issueLines(issues)}
 		}

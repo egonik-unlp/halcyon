@@ -15,7 +15,7 @@ func init() {
 	Register(&Command{Name: "init", Summary: "create the store (.halcyon/halcyon.db)", Usage: "init", Run: runInit})
 	Register(&Command{Name: "revision", Summary: "print the store revision", Usage: "revision", Run: runRevision})
 	Register(&Command{Name: "log", Summary: "operations since a time", Usage: "log [--since yesterday|24h|7d|2026-12-01]", Run: runLog})
-	Register(&Command{Name: "ingest", Summary: "store a raw document (idempotent)", Usage: "ingest <file> --kind KIND [--authorship self|ai-assisted|other] [--lang en|es] [--label TEXT]", Run: runIngest})
+	Register(&Command{Name: "ingest", Summary: "store a raw document (idempotent)", Usage: "ingest <file> --kind KIND [--authorship self|ai-assisted|other] [--lang LANG] [--label TEXT]", Run: runIngest})
 	Register(&Command{Name: "doc", Summary: "list, show or re-attribute documents", Usage: "doc list [--kind KIND] | doc show <id> | doc cat <id> [--out FILE] | doc authorship <id> <self|ai-assisted|other>", Run: runDoc})
 	Register(&Command{Name: "dump", Summary: "write the store as sorted text files", Usage: "dump [--out dump]", Run: runDump})
 	Register(&Command{Name: "restore", Summary: "rebuild an empty store from a dump", Usage: "restore [--from dump]", Run: runRestore})

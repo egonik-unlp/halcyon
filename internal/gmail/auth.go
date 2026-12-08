@@ -216,7 +216,7 @@ func (fl *Flow) Authorize(ctx context.Context, inbox, wantAddress string) (*Acco
 		return nil, err
 	}
 	if tok.RefreshToken == "" {
-		return nil, errors.New("Google returned no refresh token; revoke halcyon's access in the Google account and authorize again")
+		return nil, errors.New("no refresh token from Google; revoke halcyon's access in the Google account and authorize again")
 	}
 	base := fl.Base
 	if base == "" {

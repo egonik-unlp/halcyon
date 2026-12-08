@@ -1,0 +1,1719 @@
+{
+  "$id": "urn:halcyon:Databank.schema.json",
+  "title": "Databank",
+  "description": "Every CV record, in no particular arrangement.",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "generatedAt": {
+      "type": "string"
+    },
+    "profile": {
+      "$ref": "#/$defs/Profile"
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/View"
+      }
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SectionGroup"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Section"
+      }
+    },
+    "styles": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Style"
+      }
+    },
+    "summary": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SummaryBlock"
+      }
+    },
+    "contact": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ContactPoint"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Link"
+      }
+    },
+    "positions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Position"
+      }
+    },
+    "contributions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/PublicContribution"
+      }
+    },
+    "appointments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AcademicAppointment"
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Education"
+      }
+    },
+    "theses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Thesis"
+      }
+    },
+    "fellowships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Fellowship"
+      }
+    },
+    "stays": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Stay"
+      }
+    },
+    "courses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Course"
+      }
+    },
+    "certifications": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Certification"
+      }
+    },
+    "publications": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Publication"
+      }
+    },
+    "conferences": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ConferenceItem"
+      }
+    },
+    "awards": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Award"
+      }
+    },
+    "supervision": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Supervision"
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Project"
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SkillGroup"
+      }
+    },
+    "metrics": {
+      "$ref": "#/$defs/Metrics"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "profile",
+    "views",
+    "groups",
+    "sections",
+    "styles",
+    "summary",
+    "contact",
+    "links",
+    "positions",
+    "contributions",
+    "appointments",
+    "education",
+    "theses",
+    "fellowships",
+    "stays",
+    "courses",
+    "certifications",
+    "publications",
+    "conferences",
+    "awards",
+    "supervision",
+    "projects",
+    "skills",
+    "metrics"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "givenName": {
+          "type": "string"
+        },
+        "familyName": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "headline": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "birthDate": {
+          "$ref": "#/$defs/PartialDate"
+        },
+        "birthPlace": {
+          "type": "string"
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string"
+            },
+            "province": {
+              "type": "string"
+            },
+            "country": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "city",
+            "country"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "givenName",
+        "familyName",
+        "fullName",
+        "headline"
+      ],
+      "additionalProperties": false,
+      "title": "Profile",
+      "description": "Who the CV is about."
+    },
+    "Bilingual": {
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "es": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "en",
+        "es"
+      ],
+      "additionalProperties": false,
+      "title": "Bilingual",
+      "description": "Text in both site languages; both are always present."
+    },
+    "PartialDate": {
+      "type": "string",
+      "pattern": "^\\d{4}(-\\d{2}(-\\d{2})?)?$",
+      "title": "PartialDate",
+      "description": "Year, year-month or full date: \"2016\", \"2016-07\", \"2016-07-01\"."
+    },
+    "View": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "description": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "en",
+            "es",
+            "both"
+          ]
+        },
+        "isDefault": {
+          "type": "boolean"
+        },
+        "hideContact": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "order",
+        "language",
+        "isDefault"
+      ],
+      "additionalProperties": false,
+      "title": "View",
+      "description": "One arrangement of the databank."
+    },
+    "SectionGroup": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "key",
+        "view",
+        "label",
+        "order"
+      ],
+      "additionalProperties": false,
+      "title": "SectionGroup",
+      "description": "A band of one view."
+    },
+    "Section": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "group": {
+          "type": "string"
+        },
+        "contains": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "include": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "note": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "collapsed": {
+          "type": "boolean"
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility"
+        }
+      },
+      "required": [
+        "key",
+        "view",
+        "label",
+        "order",
+        "contains",
+        "collapsed",
+        "visibility"
+      ],
+      "additionalProperties": false,
+      "title": "Section",
+      "description": "A titled block of one view, and the records it draws."
+    },
+    "Visibility": {
+      "type": "string",
+      "enum": [
+        "public",
+        "private"
+      ],
+      "title": "Visibility",
+      "description": "Whether something reaches the public export."
+    },
+    "Style": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "view": {
+          "type": "string"
+        },
+        "paper": {
+          "type": "string",
+          "enum": [
+            "a4",
+            "letter"
+          ]
+        },
+        "margin": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 45
+        },
+        "baseFontSize": {
+          "type": "string",
+          "enum": [
+            "10pt",
+            "11pt",
+            "12pt"
+          ]
+        },
+        "typeface": {
+          "type": "string",
+          "enum": [
+            "latin-modern",
+            "palatino",
+            "times",
+            "charter",
+            "libertine",
+            "source-sans",
+            "helvetica"
+          ]
+        },
+        "headingTypeface": {
+          "type": "string",
+          "enum": [
+            "match",
+            "sans",
+            "serif"
+          ]
+        },
+        "density": {
+          "type": "string",
+          "enum": [
+            "compact",
+            "normal",
+            "airy"
+          ]
+        },
+        "justify": {
+          "type": "boolean"
+        },
+        "pageNumbers": {
+          "type": "string",
+          "enum": [
+            "none",
+            "plain",
+            "with-name"
+          ]
+        },
+        "footerNote": {
+          "type": "string"
+        },
+        "accentColor": {
+          "$ref": "#/$defs/HexColor"
+        },
+        "inkColor": {
+          "$ref": "#/$defs/HexColor"
+        },
+        "colorHeadings": {
+          "type": "boolean"
+        },
+        "colorLinks": {
+          "type": "boolean"
+        },
+        "mastheadAlign": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center"
+          ]
+        },
+        "nameCase": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "smallcaps",
+            "uppercase"
+          ]
+        },
+        "nameSize": {
+          "type": "string",
+          "enum": [
+            "modest",
+            "large",
+            "display"
+          ]
+        },
+        "showHeadline": {
+          "type": "boolean"
+        },
+        "contactLayout": {
+          "type": "string",
+          "enum": [
+            "inline",
+            "stacked",
+            "two-column"
+          ]
+        },
+        "mastheadRule": {
+          "type": "string",
+          "enum": [
+            "none",
+            "thin",
+            "thick",
+            "accent"
+          ]
+        },
+        "sectionCase": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "smallcaps",
+            "uppercase"
+          ]
+        },
+        "sectionRule": {
+          "type": "string",
+          "enum": [
+            "none",
+            "underline",
+            "rule",
+            "band"
+          ]
+        },
+        "sectionAlign": {
+          "type": "string",
+          "enum": [
+            "left",
+            "center"
+          ]
+        },
+        "showGroupBands": {
+          "type": "boolean"
+        },
+        "pageBreakBeforeGroups": {
+          "type": "boolean"
+        },
+        "entryLayout": {
+          "type": "string",
+          "enum": [
+            "date-column",
+            "date-right",
+            "date-inline"
+          ]
+        },
+        "dateColumnWidth": {
+          "type": "number",
+          "minimum": 14,
+          "maximum": 50
+        },
+        "dateFormat": {
+          "type": "string",
+          "enum": [
+            "month-year",
+            "year",
+            "numeric"
+          ]
+        },
+        "entryTitleStyle": {
+          "type": "string",
+          "enum": [
+            "bold",
+            "smallcaps",
+            "italic",
+            "plain"
+          ]
+        },
+        "entryBullets": {
+          "type": "string",
+          "enum": [
+            "none",
+            "dot",
+            "dash",
+            "rule"
+          ]
+        },
+        "technologies": {
+          "type": "string",
+          "enum": [
+            "inline",
+            "tagged",
+            "hidden"
+          ]
+        },
+        "publicationOrder": {
+          "type": "string",
+          "enum": [
+            "as-arranged",
+            "newest-first",
+            "oldest-first"
+          ]
+        },
+        "publicationNumbering": {
+          "type": "string",
+          "enum": [
+            "none",
+            "numbered",
+            "reverse-numbered"
+          ]
+        },
+        "emphasizeSelf": {
+          "type": "boolean"
+        },
+        "publicationTitleStyle": {
+          "type": "string",
+          "enum": [
+            "italic",
+            "quoted",
+            "plain"
+          ]
+        },
+        "skillsLayout": {
+          "type": "string",
+          "enum": [
+            "inline",
+            "columns",
+            "table"
+          ]
+        },
+        "collapsedSections": {
+          "type": "string",
+          "enum": [
+            "expand",
+            "summarize",
+            "omit"
+          ]
+        },
+        "sectionNotes": {
+          "type": "string",
+          "enum": [
+            "print",
+            "omit"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "view",
+        "paper",
+        "margin",
+        "baseFontSize",
+        "typeface",
+        "headingTypeface",
+        "density",
+        "justify",
+        "pageNumbers",
+        "accentColor",
+        "inkColor",
+        "colorHeadings",
+        "colorLinks",
+        "mastheadAlign",
+        "nameCase",
+        "nameSize",
+        "showHeadline",
+        "contactLayout",
+        "mastheadRule",
+        "sectionCase",
+        "sectionRule",
+        "sectionAlign",
+        "showGroupBands",
+        "pageBreakBeforeGroups",
+        "entryLayout",
+        "dateColumnWidth",
+        "dateFormat",
+        "entryTitleStyle",
+        "entryBullets",
+        "technologies",
+        "publicationOrder",
+        "publicationNumbering",
+        "emphasizeSelf",
+        "publicationTitleStyle",
+        "skillsLayout",
+        "collapsedSections",
+        "sectionNotes"
+      ],
+      "additionalProperties": false,
+      "title": "Style",
+      "description": "How one view is typeset."
+    },
+    "HexColor": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$",
+      "title": "HexColor",
+      "description": "A colour as a six-digit hex triplet, e.g. \"#b03052\"."
+    },
+    "SummaryBlock": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "text": {
+          "$ref": "#/$defs/Bilingual"
+        }
+      },
+      "required": [
+        "key",
+        "order",
+        "text"
+      ],
+      "additionalProperties": false,
+      "title": "SummaryBlock",
+      "description": "One paragraph of the personal statement."
+    },
+    "ContactPoint": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "email",
+            "phone",
+            "address",
+            "national-id",
+            "website"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility"
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "label",
+        "value",
+        "visibility"
+      ],
+      "additionalProperties": false,
+      "title": "ContactPoint",
+      "description": "One way of reaching the person."
+    },
+    "Link": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "platform",
+        "url"
+      ],
+      "additionalProperties": false,
+      "title": "Link",
+      "description": "An external profile."
+    },
+    "Position": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "organization": {
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "industry",
+            "academic",
+            "volunteer"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "description": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "technologies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "organization",
+        "role",
+        "kind",
+        "period",
+        "technologies",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Position",
+      "description": "A job or engagement."
+    },
+    "Period": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/PartialDate"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PartialDate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ongoing": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "ongoing"
+      ],
+      "additionalProperties": false,
+      "title": "Period",
+      "description": "A span of time. `end: null` with `ongoing: true` means \"present\"."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "single-source",
+        "disputed"
+      ],
+      "title": "Confidence",
+      "description": "How far the source documents agree about a record."
+    },
+    "PublicContribution": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "position": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "summary": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "bullet": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "client": {
+          "type": "string"
+        },
+        "clientVisibility": {
+          "$ref": "#/$defs/Visibility"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "sole-author",
+            "lead",
+            "contributor"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Bilingual"
+          }
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "technologies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disclosure": {
+          "type": "string",
+          "enum": [
+            "full",
+            "anonymized",
+            "generic-only"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "position",
+        "title",
+        "clientVisibility",
+        "role",
+        "period",
+        "methods",
+        "technologies",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "PublicContribution",
+      "description": "A contribution as a public export carries it."
+    },
+    "AcademicAppointment": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "dedication": {
+          "type": "string",
+          "enum": [
+            "simple",
+            "semi-exclusive",
+            "exclusive"
+          ]
+        },
+        "character": {
+          "type": "string",
+          "enum": [
+            "interino",
+            "ordinario",
+            "transitorio",
+            "ad-honorem"
+          ]
+        },
+        "resolution": {
+          "type": "object",
+          "properties": {
+            "number": {
+              "type": "string"
+            },
+            "date": {
+              "$ref": "#/$defs/PartialDate"
+            }
+          },
+          "required": [
+            "number",
+            "date"
+          ],
+          "additionalProperties": false
+        },
+        "chair": {
+          "type": "string"
+        },
+        "institution": {
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "notes": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "dedication",
+        "character",
+        "institution",
+        "period",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "AcademicAppointment",
+      "description": "A formal university appointment."
+    },
+    "Education": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "degree": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "technical",
+            "undergraduate",
+            "doctorate",
+            "postgraduate-course"
+          ]
+        },
+        "institution": {
+          "type": "string"
+        },
+        "faculty": {
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "in-progress"
+          ]
+        },
+        "gradeAverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "gradeAverageBasis": {
+          "type": "string"
+        },
+        "note": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "degree",
+        "level",
+        "institution",
+        "period",
+        "status",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Education",
+      "description": "A degree or course of study."
+    },
+    "Thesis": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "undergraduate",
+            "doctorate"
+          ]
+        },
+        "title": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "institution": {
+          "type": "string"
+        },
+        "advisors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "in-progress"
+          ]
+        },
+        "grade": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "level",
+        "title",
+        "institution",
+        "status",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Thesis",
+      "description": "An undergraduate or doctoral thesis."
+    },
+    "Fellowship": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "grantor": {
+          "type": "string"
+        },
+        "host": {
+          "type": "string"
+        },
+        "byCompetition": {
+          "type": "boolean"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "grantor",
+        "host",
+        "byCompetition",
+        "period",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Fellowship",
+      "description": "A funded research position."
+    },
+    "Stay": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "host": {
+          "type": "string"
+        },
+        "department": {
+          "type": "string"
+        },
+        "supervisor": {
+          "type": "string"
+        },
+        "programme": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "grantor": {
+              "type": "string"
+            },
+            "grant": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "activity": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "techniques": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "byCompetition": {
+          "type": "boolean"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "host",
+        "period",
+        "activity",
+        "techniques",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Stay",
+      "description": "A research stay away from the home institution."
+    },
+    "Course": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "institution": {
+          "type": "string"
+        },
+        "instructor": {
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "hours": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "grade": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "outcome": {
+          "type": "string",
+          "enum": [
+            "passed",
+            "attended"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "title",
+        "institution",
+        "period",
+        "outcome",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Course",
+      "description": "A course taken."
+    },
+    "Certification": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "issuer": {
+          "type": "string"
+        },
+        "grade": {
+          "type": "string"
+        },
+        "cefrLevel": {
+          "type": "string",
+          "enum": [
+            "A1",
+            "A2",
+            "B1",
+            "B2",
+            "C1",
+            "C2"
+          ]
+        },
+        "date": {
+          "$ref": "#/$defs/PartialDate"
+        },
+        "credentialId": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "issuer",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Certification",
+      "description": "An external certification."
+    },
+    "Publication": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "journal-article",
+            "review",
+            "book-chapter",
+            "proceedings"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "venue": {
+          "type": "string"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "volume": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "string"
+        },
+        "place": {
+          "type": "string"
+        },
+        "peerReviewed": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "published",
+            "accepted",
+            "submitted"
+          ]
+        },
+        "doi": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "type",
+        "title",
+        "authors",
+        "venue",
+        "peerReviewed",
+        "status",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Publication",
+      "description": "A published or submitted work."
+    },
+    "ConferenceItem": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "event": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "poster-presenter",
+            "co-author",
+            "speaker",
+            "attendee"
+          ]
+        },
+        "contribution": {
+          "type": "string"
+        },
+        "coAuthors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "place": {
+          "type": "string"
+        },
+        "period": {
+          "$ref": "#/$defs/Period"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "event",
+        "role",
+        "coAuthors",
+        "place",
+        "period",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "ConferenceItem",
+      "description": "A congress, workshop or symposium."
+    },
+    "Award": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "placement": {
+          "type": "string"
+        },
+        "organizer": {
+          "type": "string"
+        },
+        "date": {
+          "$ref": "#/$defs/PartialDate"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "organizer",
+        "date",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Award",
+      "description": "A distinction."
+    },
+    "Supervision": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "undergraduate-thesis",
+            "student-fellowship"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "director",
+            "co-director"
+          ]
+        },
+        "student": {
+          "type": "string"
+        },
+        "topic": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "institution": {
+          "type": "string"
+        },
+        "year": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "grade": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "role",
+        "student",
+        "institution",
+        "year",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Supervision",
+      "description": "A student directed or co-directed."
+    },
+    "Project": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "demo": {
+          "type": "string",
+          "format": "uri"
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "creator",
+            "contributor",
+            "port-author",
+            "reproduction"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "paused",
+            "completed"
+          ]
+        },
+        "maturity": {
+          "type": "string",
+          "enum": [
+            "experimental",
+            "prototype",
+            "usable"
+          ]
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "summary",
+        "repository",
+        "languages",
+        "role",
+        "status",
+        "confidence"
+      ],
+      "additionalProperties": false,
+      "title": "Project",
+      "description": "A software project, as the personal site describes it."
+    },
+    "SkillGroup": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Bilingual"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "level": {
+                "type": "string",
+                "enum": [
+                  "primary",
+                  "working",
+                  "familiar"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "level"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "items"
+      ],
+      "additionalProperties": false,
+      "title": "SkillGroup",
+      "description": "A named group of technologies."
+    },
+    "Metrics": {
+      "type": "object",
+      "properties": {
+        "journalPublications": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "congressPresentations": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "grantsAsParticipant": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "grantsAsLead": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "teachingYears": {
+          "type": "number"
+        },
+        "researchYears": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Metrics",
+      "description": "Aggregate counts."
+    }
+  }
+}

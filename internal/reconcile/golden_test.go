@@ -102,7 +102,7 @@ func TestLegacyFingerprints(t *testing.T) {
 			drafts[s.ID] = true
 		}
 	}
-	all := Questions(cs, Decisions{}, QuestionOptions{IncludeTranslations: true, IncludeDrafts: true, DraftSources: drafts, ResolvedValues: res.Values})
+	all := Questions(cs, Decisions{}, QuestionOptions{IncludeTranslations: true, IncludeDrafts: true, DraftSources: drafts, ResolvedValues: res.Values, Languages: []string{"en", "es"}})
 	if len(all) != len(g.Questions) {
 		t.Errorf("questions: got %d want %d", len(all), len(g.Questions))
 	}
@@ -115,7 +115,7 @@ func TestLegacyFingerprints(t *testing.T) {
 			t.Errorf("question %d: got %s %s %s want %s %s %s", i, q.Kind, q.Path, q.Fingerprint, w.Kind, w.Path, w.Fingerprint)
 		}
 	}
-	open := Questions(cs, decisions, QuestionOptions{IncludeTranslations: true, DraftSources: drafts, ResolvedValues: res.Values})
+	open := Questions(cs, decisions, QuestionOptions{IncludeTranslations: true, DraftSources: drafts, ResolvedValues: res.Values, Languages: []string{"en", "es"}})
 	if len(open) != len(g.OpenQuestions) {
 		t.Errorf("open questions: got %d want %d", len(open), len(g.OpenQuestions))
 	}

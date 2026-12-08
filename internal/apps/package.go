@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"halcyon/internal/databank"
 	"regexp"
 	"slices"
 	"strings"
@@ -224,9 +225,14 @@ func mustDecode(s string) any {
 	return v
 }
 
-func checkLang(lang string) error {
-	if lang != "en" && lang != "es" {
-		return fmt.Errorf("language is en or es, got %q", lang)
+// checkLang accepts one of the store's languages: an artifact is written in a language its CVs are.
+func checkLang(q store.Queryer, lang string) error {
+	langs := databank.Languages(q)
+	if !slices.Contains(langs, lang) {
+		if len(langs) == 0 {
+			return errors.New("the store has no languages yet: set them with `halcyon config languages <codes>`")
+		}
+		return fmt.Errorf("language is one of this store's languages (%s), got %q", strings.Join(langs, ", "), lang)
 	}
 	return nil
 }
@@ -281,7 +287,7 @@ func putArtifact(tx *store.Tx, a Artifact) (*Artifact, error) {
 // PutLetter writes a letter in one language with its claims (every first-person sentence a claim with
 // citations, or declared framing; internal/check verifies them).
 func PutLetter(tx *store.Tx, appID, lang, body string, cs []Claim) (*Artifact, error) {
-	if err := checkLang(lang); err != nil {
+	if err := checkLang(tx, lang); err != nil {
 		return nil, err
 	}
 	if strings.TrimSpace(body) == "" {
@@ -350,7 +356,7 @@ func claimsEqual(a, b []Claim) bool {
 // PutCV writes a tailored CV's selection in one language (design D17). The selection must parse;
 // whether it fits the databank is the renderer's check.
 func PutCV(tx *store.Tx, appID, lang string, selection []byte) (*Artifact, error) {
-	if err := checkLang(lang); err != nil {
+	if err := checkLang(tx, lang); err != nil {
 		return nil, err
 	}
 	sel, err := views.ParseSelection(selection)
@@ -373,7 +379,7 @@ func PutAnswers(tx *store.Tx, appID, stage, lang, body string, cs []Claim) (*Art
 	if stage != "draft" && stage != "sent" {
 		return nil, fmt.Errorf("answers are draft or sent, got %q", stage)
 	}
-	if err := checkLang(lang); err != nil {
+	if err := checkLang(tx, lang); err != nil {
 		return nil, err
 	}
 	return putWithClaims(tx, Artifact{ID: appID + "/answers-" + stage, Application: appID, Kind: "answers", Lang: lang, Body: body}, cs)

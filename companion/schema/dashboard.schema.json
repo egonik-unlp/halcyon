@@ -11,6 +11,12 @@
     "editable": {
       "type": "boolean"
     },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "stages": {
       "type": "object",
       "additionalProperties": {
@@ -42,6 +48,7 @@
   "required": [
     "generatedAt",
     "editable",
+    "languages",
     "stages",
     "eventTypes",
     "applications",

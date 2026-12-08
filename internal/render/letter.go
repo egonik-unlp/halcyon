@@ -3,12 +3,12 @@ package render
 import (
 	"fmt"
 	"regexp"
-	"slices"
 	"strings"
 	"text/template"
 	"time"
 
 	"halcyon/internal/domain"
+	"halcyon/internal/lang"
 	"halcyon/templates"
 )
 
@@ -95,19 +95,8 @@ func MarkdownBody(md string) string {
 	return strings.Join(paras, "\n\n")
 }
 
-var letterMonths = map[string][]string{
-	"en": {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
-	"es": {"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"},
-}
-
-// LetterDate is a letter's date line ("3 December 2026", "3 de diciembre de 2026").
-func LetterDate(t time.Time, lang string) string {
-	m := letterMonths[lang][t.Month()-1]
-	if lang == "es" {
-		return fmt.Sprintf("%d de %s de %d", t.Day(), m, t.Year())
-	}
-	return fmt.Sprintf("%d %s %d", t.Day(), m, t.Year())
-}
+// LetterDate is a letter's date line in its language ("3 December 2026", "3 de diciembre de 2026").
+func LetterDate(t time.Time, code string) string { return lang.Must(code).LetterDate(t) }
 
 // Letter is one cover letter to typeset.
 type Letter struct {
@@ -122,13 +111,11 @@ var letterTemplate = template.Must(template.New("letter.tex").Delims("[[", "]]")
 
 // LetterTex is a letter's complete LaTeX document.
 func LetterTex(l Letter) (string, error) {
-	if !slices.Contains([]string{"en", "es"}, l.Lang) {
-		return "", fmt.Errorf("a letter's language is en or es, got %q", l.Lang)
+	entry, ok := lang.Get(l.Lang)
+	if !ok {
+		return "", fmt.Errorf("%q is not a language halcyon can typeset (supported: %s)", l.Lang, strings.Join(lang.Codes(), ", "))
 	}
-	babel, pdfLang := "english", "en-GB"
-	if l.Lang == "es" {
-		babel, pdfLang = "spanish,es-noshorthands,es-nolists", "es-AR"
-	}
+	babel, pdfLang := entry.Babel, entry.PDF
 	var b strings.Builder
 	err := letterTemplate.Execute(&b, map[string]any{
 		"BabelOptions": "[" + babel + "]",

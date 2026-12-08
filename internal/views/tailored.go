@@ -22,24 +22,37 @@ type Problem struct {
 	Message string `json:"message"`
 }
 
-var sectionTitles = map[string][2]string{
-	"experience":     {"Experience", "Experiencia"},
-	"projects":       {"Selected projects", "Proyectos seleccionados"},
-	"skills":         {"Stack", "Herramientas"},
-	"education":      {"Education", "Formación"},
-	"publications":   {"Selected publications", "Publicaciones seleccionadas"},
-	"certifications": {"Certifications", "Certificaciones"},
-	"research":       {"Research stays", "Estancias de investigación"},
-	"talks":          {"Talks", "Charlas"},
-	"fellowships":    {"Fellowships", "Becas"},
-	"courses":        {"Selected courses", "Cursos seleccionados"},
-	"supervision":    {"Supervision", "Formación de recursos humanos"},
+// sectionTitles are a tailored CV's section headings by language; a language without its own falls back
+// to English.
+var sectionTitles = map[string]map[string]string{
+	"summary":        {"en": "Profile", "es": "Perfil", "de": "Profil", "fr": "Profil", "pt": "Perfil", "it": "Profilo"},
+	"experience":     {"en": "Experience", "es": "Experiencia", "de": "Berufserfahrung", "fr": "Expérience", "pt": "Experiência", "it": "Esperienza"},
+	"projects":       {"en": "Selected projects", "es": "Proyectos seleccionados", "de": "Ausgewählte Projekte", "fr": "Projets choisis", "pt": "Projetos selecionados", "it": "Progetti selezionati"},
+	"skills":         {"en": "Stack", "es": "Herramientas", "de": "Werkzeuge", "fr": "Outils", "pt": "Ferramentas", "it": "Strumenti"},
+	"education":      {"en": "Education", "es": "Formación", "de": "Ausbildung", "fr": "Formation", "pt": "Formação", "it": "Formazione"},
+	"publications":   {"en": "Selected publications", "es": "Publicaciones seleccionadas", "de": "Ausgewählte Publikationen", "fr": "Publications choisies", "pt": "Publicações selecionadas", "it": "Pubblicazioni selezionate"},
+	"certifications": {"en": "Certifications", "es": "Certificaciones", "de": "Zertifikate", "fr": "Certifications", "pt": "Certificações", "it": "Certificazioni"},
+	"research":       {"en": "Research stays", "es": "Estancias de investigación", "de": "Forschungsaufenthalte", "fr": "Séjours de recherche", "pt": "Estágios de pesquisa", "it": "Soggiorni di ricerca"},
+	"talks":          {"en": "Talks", "es": "Charlas", "de": "Vorträge", "fr": "Conférences", "pt": "Palestras", "it": "Interventi"},
+	"fellowships":    {"en": "Fellowships", "es": "Becas", "de": "Stipendien", "fr": "Bourses", "pt": "Bolsas", "it": "Borse"},
+	"courses":        {"en": "Selected courses", "es": "Cursos seleccionados", "de": "Ausgewählte Kurse", "fr": "Cours choisis", "pt": "Cursos selecionados", "it": "Corsi selezionati"},
+	"supervision":    {"en": "Supervision", "es": "Formación de recursos humanos", "de": "Betreuung", "fr": "Encadrement", "pt": "Orientação", "it": "Supervisione"},
 }
 
-var supervisionRoles = map[string][2]string{"director": {"Director", "Director"}, "co-director": {"Co-director", "Codirector"}}
-var supervisionKinds = map[string][2]string{
-	"undergraduate-thesis": {"an undergraduate thesis", "tesina de grado"},
-	"student-fellowship":   {"a student research fellowship", "beca de investigación para estudiantes"},
+// supervisionRoles and supervisionKinds word a grouped supervision line, English by default.
+var supervisionRoles = map[string]map[string]string{"director": {"en": "Director", "es": "Director"}, "co-director": {"en": "Co-director", "es": "Codirector"}}
+var supervisionKinds = map[string]map[string]string{
+	"undergraduate-thesis": {"en": "an undergraduate thesis", "es": "tesina de grado"},
+	"student-fellowship":   {"en": "a student research fellowship", "es": "beca de investigación para estudiantes"},
+}
+var supervisionJoins = map[string][2]string{"en": {" and ", " of "}, "es": {" y ", " de "}}
+
+// inLang is a word in a language, or its English when the table has none for it.
+func inLang(t map[string]string, lang string) string {
+	if s, ok := t[lang]; ok {
+		return s
+	}
+	return t["en"]
 }
 
 // ParseSelection reads a selection strictly: unknown members are an error, as in project-cover-letter.
@@ -102,11 +115,11 @@ func textsOf(v any) []string {
 
 // SelectionProblems checks a selection against a databank: every key exists, comes from an allowed
 // collection and fits where it is used, and an adjusted summary names nothing its cited records lack.
-func SelectionProblems(sel *domain.Selection, data Data) []Problem {
+func SelectionProblems(sel *domain.Selection, data Data, langs []string) []Problem {
 	var ps []Problem
 	add := func(rule, format string, args ...any) { ps = append(ps, Problem{rule, fmt.Sprintf(format, args...)}) }
-	if sel.Lang != "en" && sel.Lang != "es" {
-		add("selection-invalid", "lang must be en or es, got %q", sel.Lang)
+	if !slices.Contains(langs, sel.Lang) {
+		add("selection-invalid", "lang must be one of this store's languages (%s), got %q", strings.Join(langs, ", "), sel.Lang)
 	}
 	if len(sel.Sections) == 0 {
 		add("selection-invalid", "a selection needs at least one section")
@@ -216,9 +229,10 @@ func SelectionProblems(sel *domain.Selection, data Data) []Problem {
 
 // Tailored builds the derived view of a selection over a (public) databank: the base view's style and
 // masthead, the selection's sections, and only the selected records, in the selection's order. It
-// returns nil and the problems when the selection does not fit the databank.
-func Tailored(data Data, baseView, key string, sel *domain.Selection) (Data, []Problem) {
-	if ps := SelectionProblems(sel, data); len(ps) > 0 {
+// returns nil and the problems when the selection does not fit the databank. langs are the store's
+// languages: its text carries each of them, though only the selection's own is printed.
+func Tailored(data Data, baseView, key string, sel *domain.Selection, langs []string) (Data, []Problem) {
+	if ps := SelectionProblems(sel, data, langs); len(ps) > 0 {
 		return nil, ps
 	}
 	base := Project(data, baseView, false)
@@ -240,24 +254,32 @@ func Tailored(data Data, baseView, key string, sel *domain.Selection) (Data, []P
 	}
 	var sections []any
 	order := 0
-	addSection := func(name string, label [2]string, contains []string) {
+	// every is one text in all of the store's languages.
+	every := func(text func(lang string) string) Data {
+		out := Data{}
+		for _, l := range langs {
+			out[l] = text(l)
+		}
+		return out
+	}
+	addSection := func(name string, label Data, contains []string) {
 		order++
 		cs := make([]any, len(contains))
 		for i, c := range contains {
 			cs[i] = c
 		}
 		sections = append(sections, Data{"key": fmt.Sprintf("%s-%d", name, order), "view": key,
-			"label": Data{"en": label[0], "es": label[1]}, "order": float64(order), "contains": cs,
+			"label": label, "order": float64(order), "contains": cs,
 			"collapsed": false, "visibility": "public"})
 	}
 	push := func(collection string, r any) { out[collection] = append(out[collection].([]any), r) }
 
 	if s := sel.Summary; s != nil {
-		label := [2]string{"Profile", "Perfil"}
+		label := every(func(l string) string { return inLang(sectionTitles["summary"], l) })
 		for _, sec := range list(base["sections"]) {
 			if slices.Contains(strs(obj(sec)["contains"]), "summary") {
 				l := obj(obj(sec)["label"])
-				label = [2]string{str(l["en"]), str(l["es"])}
+				label = every(func(lang string) string { return str(l[lang]) })
 				break
 			}
 		}
@@ -266,7 +288,7 @@ func Tailored(data Data, baseView, key string, sel *domain.Selection) (Data, []P
 			block["order"] = float64(0)
 			push("summary", block)
 		} else {
-			push("summary", Data{"key": "tailored", "order": float64(0), "text": Data{"en": s.Text, "es": s.Text}})
+			push("summary", Data{"key": "tailored", "order": float64(0), "text": every(func(string) string { return s.Text })})
 		}
 		addSection("summary", label, []string{"summary"})
 	}
@@ -302,13 +324,15 @@ func Tailored(data Data, baseView, key string, sel *domain.Selection) (Data, []P
 			}
 			push(collection, r)
 		}
-		label, ok := sectionTitles[section.Section]
-		if !ok {
+		var label Data
+		if t, ok := sectionTitles[section.Section]; ok && section.Section != "summary" {
+			label = every(func(l string) string { return inLang(t, l) })
+		} else {
 			t := strings.ToUpper(section.Section[:1]) + section.Section[1:]
-			label = [2]string{t, t}
+			label = every(func(string) string { return t })
 		}
 		if section.Title != nil {
-			label = [2]string{*section.Title, *section.Title}
+			label = every(func(string) string { return *section.Title })
 		}
 		addSection(section.Section, label, contains)
 	}
@@ -321,11 +345,11 @@ func Tailored(data Data, baseView, key string, sel *domain.Selection) (Data, []P
 // The student's name stays out: a tailored CV goes to third parties. It runs on a validated view, as a
 // grouped line has no single role or kind.
 func GroupSupervision(v *domain.ViewExport, lang string) {
-	idx := 0
-	and, of := " and ", " of "
-	if lang == "es" {
-		idx, and, of = 1, " y ", " de "
+	joins, ok := supervisionJoins[lang]
+	if !ok {
+		joins = supervisionJoins["en"]
 	}
+	and, of := joins[0], joins[1]
 	var order []string
 	groups := map[string][]domain.Supervision{}
 	for _, r := range v.Supervision {
@@ -341,14 +365,14 @@ func GroupSupervision(v *domain.ViewExport, lang string) {
 		g := rs[0]
 		role := g.Role
 		if t, ok := supervisionRoles[role]; ok {
-			role = t[idx]
+			role = inLang(t, lang)
 		}
 		var kinds, institutions []string
 		g.Topic = nil
 		for _, r := range rs {
 			k := r.Kind
 			if t, ok := supervisionKinds[k]; ok {
-				k = t[idx]
+				k = inLang(t, lang)
 			}
 			if k != "" {
 				kinds = append(kinds, k)

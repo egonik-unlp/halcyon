@@ -73,7 +73,7 @@ func TestMissingTranslationFailsPublicBuild(t *testing.T) {
 func TestDisclosureForRender(t *testing.T) {
 	client := "Globex"
 	full := domain.PublicContribution{Key: "k", Client: &client, ClientVisibility: "public", Methods: []string{"m"}, Technologies: []string{"t"},
-		Summary: &domain.Bilingual{En: "364 sensors", Es: "364 sensores"}}
+		Summary: &domain.Bilingual{"en": "364 sensors", "es": "364 sensores"}}
 	if got := projection.ForRender(full); got.Client == nil {
 		t.Fatal("full disclosure lost the client")
 	}

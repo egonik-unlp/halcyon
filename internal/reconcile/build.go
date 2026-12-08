@@ -10,12 +10,19 @@ import (
 	"halcyon/internal/domain"
 )
 
-// Options tune a build. The zero value is the default: translation questions are asked (Text needs
-// both languages, so a gap blocks the build), draft-only values are not.
+// Options tune a build. Languages are the store's `languages` setting, main first: text is required in
+// each of them, and with none the build reports that the setting is missing. Translation questions are
+// asked unless NoTranslations (text has no fallback, so a gap blocks the build); draft-only values only
+// with IncludeDrafts.
 type Options struct {
+	Languages      []string
 	NoTranslations bool
 	IncludeDrafts  bool
 }
+
+// LanguagesNotSet is the one issue a build reports while the store has no `languages` setting, instead
+// of one per text field.
+var LanguagesNotSet = domain.Issue{Path: "languages", Message: "languages not set: choose the languages your CVs are written in with `halcyon config languages en` (main language first)"}
 
 // Built is one run of the whole reconciliation pipeline (pipeline.ts::runPipeline). The CLI report,
 // the interactive reconcile, the exports and the UI all go through it, so what is asked, what is
@@ -27,6 +34,10 @@ type Built struct {
 	Decisions   Decisions
 	Questions   []Question
 	Resolution  *Resolution
+	// Languages are the store's languages, main first (empty while not set).
+	Languages []string
+	// Derived are every count the records support, chosen or not: what a metrics section can include.
+	Derived []Derived
 	// Raw is the assembled databank before validation: always present.
 	Raw Raw
 	// Data is the validated databank, or nil when Raw does not satisfy the schema.
@@ -44,8 +55,12 @@ func Build(sources []Source, perSource [][]Claim, decisions Decisions, now time.
 	cs := CollectClaims(perSource, decisions, now)
 	res := Resolve(cs, decisions, sources)
 	raw := Assemble(cs, res, generatedAt)
-	b := &Built{GeneratedAt: generatedAt, Sources: sources, Claims: cs, Decisions: decisions, Resolution: res, Raw: raw}
-	b.Data, b.Issues = domain.Decode[domain.CV](map[string]any(raw))
+	b := &Built{GeneratedAt: generatedAt, Sources: sources, Claims: cs, Decisions: decisions, Resolution: res, Raw: raw, Languages: o.Languages,
+		Derived: DerivedValues(cs, decisions, now)}
+	b.Data, b.Issues = domain.Decode[domain.CV](map[string]any(raw), nilIfEmpty(o.Languages))
+	if len(o.Languages) == 0 {
+		b.Data, b.Issues = nil, append([]domain.Issue{LanguagesNotSet}, b.Issues...)
+	}
 
 	drafts := map[string]bool{}
 	for _, s := range sources {
@@ -58,11 +73,19 @@ func Build(sources []Source, perSource [][]Claim, decisions Decisions, now time.
 		IncludeDrafts:       o.IncludeDrafts,
 		DraftSources:        drafts,
 		ResolvedValues:      res.Values,
+		Languages:           o.Languages,
 	})
 	b.Warnings = append(b.Warnings, res.Warnings...)
-	b.Warnings = append(b.Warnings, RunChecks(raw, cs, sources, generatedAt[:10])...)
+	b.Warnings = append(b.Warnings, RunChecks(raw, cs, sources, generatedAt[:10], o.Languages)...)
 	b.Warnings = append(b.Warnings, draftWarnings(drafts, res)...)
 	return b
+}
+
+func nilIfEmpty(l []string) []string {
+	if len(l) == 0 {
+		return nil
+	}
+	return l
 }
 
 // OK reports whether the databank validated.
@@ -79,7 +102,7 @@ func (b *Built) Errors() []Warning {
 	return out
 }
 
-// draftWarnings surfaces anything that came from a source marked draft: both languages are
+// draftWarnings surfaces anything that came from a source marked draft: every configured language is
 // mandatory, so drafted text is content the site will render.
 func draftWarnings(drafts map[string]bool, res *Resolution) []Warning {
 	var paths []string

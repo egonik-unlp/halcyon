@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"halcyon/internal/lang"
 	"regexp"
 	"strings"
 	"time"
@@ -65,8 +66,8 @@ func PutStandingAnswer(tx *store.Tx, a StandingAnswer) (StandingAnswer, error) {
 	if a.Context == "" {
 		return a, errors.New("a standing answer needs the context it was agreed in (which form, which question)")
 	}
-	if a.Lang != "" && a.Lang != "en" && a.Lang != "es" {
-		return a, fmt.Errorf("language is en or es, got %q", a.Lang)
+	if a.Lang != "" && !lang.Known(a.Lang) {
+		return a, fmt.Errorf("language %q is not supported (supported: %s)", a.Lang, strings.Join(lang.Codes(), ", "))
 	}
 	if a.Key == "" {
 		a.Key = strings.Trim(keyRe.ReplaceAllString(fold(a.Question), "-"), "-")

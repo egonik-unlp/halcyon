@@ -116,7 +116,7 @@ type FitInput struct {
 // Flag is one reason a posting waits for the owner's decision.
 type Flag struct {
 	Code string `json:"code"` // sector | stack | location | relocation | seniority
-	Note string `json:"note"` // a few words: "sector: crypto", "Rails", "hybrid in Rosario", "too junior"
+	Note string `json:"note"` // a few words: "sector: crypto", "PHP", "hybrid in <city>", "too junior"
 }
 
 func fold(s string) string {

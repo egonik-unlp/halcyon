@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -16,7 +17,7 @@ import (
 
 func init() {
 	Register(&Command{Name: "letter", Summary: "typeset cover letters on the letterhead from the databank, within one page",
-		Usage: "letter render (--artifact APP/letter.LANG | --all | --file LETTER.md --recipient COMPANY --lang en|es [--application APP]) [--date YYYY-MM-DD] [--base VIEW] [--no-compile] [--record] [--out .halcyon/working/letters]",
+		Usage: "letter render (--artifact APP/letter.LANG | --all | --file LETTER.md --recipient COMPANY --lang LANG [--application APP]) [--date YYYY-MM-DD] [--base VIEW] [--no-compile] [--record] [--out .halcyon/working/letters]",
 		Run:   runLetter})
 }
 
@@ -98,8 +99,8 @@ func runLetter(env *Env, args []string) error {
 
 	var jobs []letterJob
 	if *file != "" {
-		if *recipient == "" || (*lang != "en" && *lang != "es") {
-			return UsageError{"--file needs --recipient and --lang en|es"}
+		if *recipient == "" || !slices.Contains(pub.Languages, *lang) {
+			return UsageError{fmt.Sprintf("--file needs --recipient and --lang, one of this store's languages (%s)", strings.Join(pub.Languages, ", "))}
 		}
 		body, err := os.ReadFile(*file)
 		if err != nil {

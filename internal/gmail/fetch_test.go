@@ -22,6 +22,7 @@ func api(base string) *gmail.API { return &gmail.API{Base: base, HTTP: http.Defa
 // nothing new; an expired history falls back to the search and stores nothing twice.
 func TestFetchIsIncremental(t *testing.T) {
 	s := fixture.Store(t, t.TempDir())
+	write(t, s, func(tx *store.Tx) error { return store.SetSetting(tx, "gmail.since", "2026/09/01") })
 	f, srv := newFake(t)
 	f.messages["m1"] = mailRaw("Acme Talent <jobs@acme.example>", "Thanks for applying", "Tue, 02 Dec 2026 10:00:00 -0300", "We got it.")
 	f.messages["m2"] = mailRaw("=?UTF-8?Q?F=C3=A9lix_People?= <people@felix.example>", "Entrevista", "Wed, 03 Dec 2026 09:00:00 -0300", "Agendemos.")
@@ -36,8 +37,9 @@ func TestFetchIsIncremental(t *testing.T) {
 	if r.Mode != "search" || r.New != 2 || r.HistoryID != "500" || r.LastSwept != "2026-12-03" {
 		t.Fatalf("%+v", r)
 	}
+	reg, _ := gmail.LoadRegistry(s.R())
 	for _, q := range f.searches {
-		if !strings.HasSuffix(q, "after:"+gmail.DefaultSince) {
+		if reg.Since == "" || !strings.HasSuffix(q, "after:"+reg.Since) {
 			t.Fatalf("first search not from the registry's since: %q", q)
 		}
 	}

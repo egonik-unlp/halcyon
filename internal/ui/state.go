@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"halcyon/internal/lang"
 	"sort"
 	"time"
 
@@ -40,6 +41,18 @@ type cvState struct {
 	Engines      []string                         `json:"engines"`
 	Hidden       []string                         `json:"hidden"`
 	Notes        map[string]string                `json:"notes"`
+	// Languages are the store's languages, main first (empty while not set): the Edit tab shows one
+	// input per language and the content-language switches one segment each.
+	Languages []string `json:"languages"`
+	// LanguageNames are their English names, for accessible labels ("Role, German").
+	LanguageNames map[string]string `json:"languageNames"`
+	// Words are, per configured language, what the paper preview prints: short month names, the
+	// renderer's fixed words, and the label of every count a metrics section can show.
+	Words map[string]paperWords `json:"words"`
+	// Metrics are every count a metrics section can include, in catalog order, and Derived the value
+	// the records give each one (absent when they give none): what the Design picker offers.
+	Metrics []string            `json:"metrics"`
+	Derived []reconcile.Derived `json:"derived"`
 }
 
 type sourceInfo struct {
@@ -62,6 +75,12 @@ type decisionInfo struct {
 	Note        string `json:"note,omitempty"`
 }
 
+type paperWords struct {
+	Months  [12]string        `json:"months"`
+	Words   map[string]string `json:"words"`
+	Metrics map[string]string `json:"metrics"`
+}
+
 type typefaceInfo struct {
 	Label string `json:"label"`
 	CSS   string `json:"css"`
@@ -73,7 +92,7 @@ func build(q store.Queryer, now time.Time) (*reconcile.Built, error) {
 	if err != nil {
 		return nil, err
 	}
-	return reconcile.Build(l.Sources, l.PerSource, l.Decisions, now, reconcile.Options{IncludeDrafts: true}), nil
+	return reconcile.Build(l.Sources, l.PerSource, l.Decisions, now, l.Options(reconcile.Options{IncludeDrafts: true})), nil
 }
 
 func readCVState(q store.Queryer, rev int64, now time.Time) (*cvState, error) {
@@ -92,10 +111,27 @@ func readCVState(q store.Queryer, rev int64, now time.Time) (*cvState, error) {
 		Issues:      b.Issues,
 		Warnings:    b.Warnings,
 		Provenance:  b.Resolution.Provenance,
-		Spec:        domain.DescribeMap(),
+		Spec:        domain.DescribeMap(b.Languages),
 		Typefaces:   map[string]typefaceInfo{},
 		Engines:     render.Available(),
 		Notes:       map[string]string{},
+	}
+	st.Languages, st.LanguageNames, st.Words = []string{}, map[string]string{}, map[string]paperWords{}
+	st.Metrics, st.Derived = domain.MetricNames(), b.Derived
+	if st.Derived == nil {
+		st.Derived = []reconcile.Derived{}
+	}
+	for _, code := range b.Languages {
+		st.Languages = append(st.Languages, code)
+		st.LanguageNames[code] = lang.Name(code)
+		l := lang.Must(code)
+		w := paperWords{Months: l.Months, Words: l.Words, Metrics: map[string]string{}}
+		for _, m := range st.Metrics {
+			if label, ok := l.MetricLabel(m); ok {
+				w.Metrics[m] = label
+			}
+		}
+		st.Words[code] = w
 	}
 	if st.Questions == nil {
 		st.Questions = []reconcile.Question{}

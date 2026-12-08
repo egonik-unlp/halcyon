@@ -148,6 +148,15 @@ func Checks(cv Data) []domain.Warning {
 				for _, r := range list(cv[name]) {
 					present[str(obj(r)["key"])] = true
 				}
+				if name == "metrics" {
+					// A metrics section names counts, not records.
+					for _, n := range domain.MetricNames() {
+						present[n] = true
+					}
+					for k := range obj(cv["metrics"]) {
+						present[k] = true
+					}
+				}
 			}
 			quoted := make([]string, len(contains))
 			for i, n := range contains {
@@ -177,6 +186,8 @@ func Checks(cv Data) []domain.Warning {
 		count := 1
 		if l, ok := cv[name].([]any); ok {
 			count = len(l)
+		} else if m, ok := cv[name].(map[string]any); ok && len(m) == 0 {
+			count = 0 // no counts at all: nothing to show
 		}
 		if count == 0 {
 			continue

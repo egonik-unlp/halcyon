@@ -22,7 +22,6 @@ const STAGE_NAMES = {
   rejected: "Rejected", "no-reply": "No reply", withdrawn: "Withdrawn", draft: "Draft", "submit-blocked": "Submit blocked",
   approved: "Approved",
 };
-const LANG = { en: "EN", es: "ES" };
 
 let dashboard = null;
 let summary = null;
@@ -89,8 +88,8 @@ function waits() {
     .sort((x, y) => (y.createdAt ?? "").localeCompare(x.createdAt ?? ""));
   for (const a of ready.slice(0, 3)) {
     const parts = [];
-    const letters = Object.keys(a.letters ?? {}).map((l) => LANG[l] ?? l);
-    const cvs = Object.keys(a.cv ?? {}).map((l) => LANG[l] ?? l);
+    const letters = Object.keys(a.letters ?? {}).map((l) => l.toUpperCase());
+    const cvs = Object.keys(a.cv ?? {}).map((l) => l.toUpperCase());
     if (letters.length) parts.push(`letter ${letters.join(" + ")}`);
     if (cvs.length) parts.push(`CV ${cvs.join(" + ")}`);
     const when = daysAgo(a.createdAt);

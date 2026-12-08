@@ -1,0 +1,122 @@
+{"collection":"profile","document_id":"d-bdf7a6e5fa3ef6ec","field":"familyName","flag":"","key":"main","note":"","ord":0,"value_json":"\"Example\""}
+{"collection":"profile","document_id":"d-bdf7a6e5fa3ef6ec","field":"fullName","flag":"","key":"main","note":"","ord":1,"value_json":"\"Ada Example\""}
+{"collection":"profile","document_id":"d-bdf7a6e5fa3ef6ec","field":"givenName","flag":"","key":"main","note":"","ord":2,"value_json":"\"Ada\""}
+{"collection":"profile","document_id":"d-bdf7a6e5fa3ef6ec","field":"headline.en","flag":"","key":"main","note":"","ord":3,"value_json":"\"Data engineer\""}
+{"collection":"profile","document_id":"d-bdf7a6e5fa3ef6ec","field":"headline.es","flag":"","key":"main","note":"","ord":4,"value_json":"\"Ingeniera de datos\""}
+{"collection":"metrics","document_id":"d-bdf7a6e5fa3ef6ec","field":"congressPresentations","flag":"","key":"main","note":"","ord":5,"value_json":"0"}
+{"collection":"metrics","document_id":"d-bdf7a6e5fa3ef6ec","field":"grantsAsLead","flag":"","key":"main","note":"","ord":6,"value_json":"2"}
+{"collection":"metrics","document_id":"d-bdf7a6e5fa3ef6ec","field":"grantsAsParticipant","flag":"","key":"main","note":"","ord":7,"value_json":"0"}
+{"collection":"metrics","document_id":"d-bdf7a6e5fa3ef6ec","field":"journalPublications","flag":"","key":"main","note":"","ord":8,"value_json":"0"}
+{"collection":"metrics","document_id":"d-bdf7a6e5fa3ef6ec","field":"researchYears","flag":"","key":"main","note":"","ord":9,"value_json":"0"}
+{"collection":"metrics","document_id":"d-bdf7a6e5fa3ef6ec","field":"teachingYears","flag":"","key":"main","note":"","ord":10,"value_json":"4.5"}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"isDefault","flag":"","key":"industry","note":"","ord":11,"value_json":"true"}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.en","flag":"","key":"industry","note":"","ord":12,"value_json":"\"Industry\""}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.es","flag":"","key":"industry","note":"","ord":13,"value_json":"\"Industria\""}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"language","flag":"","key":"industry","note":"","ord":14,"value_json":"\"en\""}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"order","flag":"","key":"industry","note":"","ord":15,"value_json":"1"}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"isDefault","flag":"","key":"academic","note":"","ord":16,"value_json":"false"}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.en","flag":"","key":"academic","note":"","ord":17,"value_json":"\"Academic\""}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.es","flag":"","key":"academic","note":"","ord":18,"value_json":"\"Académico\""}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"language","flag":"","key":"academic","note":"","ord":19,"value_json":"\"both\""}
+{"collection":"views","document_id":"d-bdf7a6e5fa3ef6ec","field":"order","flag":"","key":"academic","note":"","ord":20,"value_json":"2"}
+{"collection":"groups","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.en","flag":"","key":"main","note":"","ord":21,"value_json":"\"Main\""}
+{"collection":"groups","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.es","flag":"","key":"main","note":"","ord":22,"value_json":"\"Principal\""}
+{"collection":"groups","document_id":"d-bdf7a6e5fa3ef6ec","field":"order","flag":"","key":"main","note":"","ord":23,"value_json":"1"}
+{"collection":"groups","document_id":"d-bdf7a6e5fa3ef6ec","field":"view","flag":"","key":"main","note":"","ord":24,"value_json":"\"industry\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"collapsed","flag":"","key":"experience","note":"","ord":25,"value_json":"false"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"contains","flag":"","key":"experience","note":"","ord":26,"value_json":"[\"positions\",\"contributions\"]"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"group","flag":"","key":"experience","note":"","ord":27,"value_json":"\"main\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.en","flag":"","key":"experience","note":"","ord":28,"value_json":"\"Experience\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.es","flag":"","key":"experience","note":"","ord":29,"value_json":"\"Experiencia\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"order","flag":"","key":"experience","note":"","ord":30,"value_json":"1"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"view","flag":"","key":"experience","note":"","ord":31,"value_json":"\"industry\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"visibility","flag":"","key":"experience","note":"","ord":32,"value_json":"\"public\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"collapsed","flag":"","key":"projects","note":"","ord":33,"value_json":"false"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"contains","flag":"","key":"projects","note":"","ord":34,"value_json":"[\"projects\"]"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.en","flag":"","key":"projects","note":"","ord":35,"value_json":"\"Projects\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.es","flag":"","key":"projects","note":"","ord":36,"value_json":"\"Proyectos\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"order","flag":"","key":"projects","note":"","ord":37,"value_json":"2"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"view","flag":"","key":"projects","note":"","ord":38,"value_json":"\"industry\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"visibility","flag":"","key":"projects","note":"","ord":39,"value_json":"\"public\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"collapsed","flag":"","key":"acad-projects","note":"","ord":40,"value_json":"false"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"contains","flag":"","key":"acad-projects","note":"","ord":41,"value_json":"[\"projects\"]"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.en","flag":"","key":"acad-projects","note":"","ord":42,"value_json":"\"Projects\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.es","flag":"","key":"acad-projects","note":"","ord":43,"value_json":"\"Proyectos\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"order","flag":"","key":"acad-projects","note":"","ord":44,"value_json":"1"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"view","flag":"","key":"acad-projects","note":"","ord":45,"value_json":"\"academic\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"visibility","flag":"","key":"acad-projects","note":"","ord":46,"value_json":"\"public\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"kind","flag":"","key":"acme","note":"","ord":47,"value_json":"\"industry\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"organization","flag":"","key":"acme","note":"","ord":48,"value_json":"\"Acme\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"period","flag":"","key":"acme","note":"","ord":49,"value_json":"{\"end\":null,\"ongoing\":true,\"start\":\"2020-01\"}"}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"role.en","flag":"","key":"acme","note":"","ord":50,"value_json":"\"Engineer\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"role.es","flag":"","key":"acme","note":"","ord":51,"value_json":"\"Ingeniera\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"technologies","flag":"","key":"acme","note":"","ord":52,"value_json":"[\"Go\"]"}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"kind","flag":"","key":"initech","note":"","ord":53,"value_json":"\"industry\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"organization","flag":"","key":"initech","note":"","ord":54,"value_json":"\"Initech\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"period","flag":"","key":"initech","note":"","ord":55,"value_json":"{\"end\":\"2019-12\",\"ongoing\":false,\"start\":\"2017-03\"}"}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"role.en","flag":"","key":"initech","note":"","ord":56,"value_json":"\"Analyst\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"role.es","flag":"","key":"initech","note":"","ord":57,"value_json":"\"Analista\""}
+{"collection":"positions","document_id":"d-bdf7a6e5fa3ef6ec","field":"technologies","flag":"","key":"initech","note":"","ord":58,"value_json":"[\"SQL\"]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"bullet.en","flag":"","key":"search-tool","note":"","ord":59,"value_json":"\"Built search evaluation tools.\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"bullet.es","flag":"","key":"search-tool","note":"","ord":60,"value_json":"\"Construí herramientas de evaluación.\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"clientVisibility","flag":"","key":"search-tool","note":"","ord":61,"value_json":"\"public\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"evidence","flag":"","key":"search-tool","note":"","ord":62,"value_json":"[]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"methods","flag":"","key":"search-tool","note":"","ord":63,"value_json":"[\"evaluation\"]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"outcomes","flag":"","key":"search-tool","note":"","ord":64,"value_json":"[]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"period","flag":"","key":"search-tool","note":"","ord":65,"value_json":"{\"end\":\"2021-06\",\"ongoing\":false,\"start\":\"2021-02\"}"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"position","flag":"","key":"search-tool","note":"","ord":66,"value_json":"\"acme\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"role","flag":"","key":"search-tool","note":"","ord":67,"value_json":"\"lead\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"summary.en","flag":"","key":"search-tool","note":"","ord":68,"value_json":"\"Measured what search returned.\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"summary.es","flag":"","key":"search-tool","note":"","ord":69,"value_json":"\"Medí qué devolvía la búsqueda.\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"technologies","flag":"","key":"search-tool","note":"","ord":70,"value_json":"[\"Python\"]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"title.en","flag":"","key":"search-tool","note":"","ord":71,"value_json":"\"Search evaluation\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"title.es","flag":"","key":"search-tool","note":"","ord":72,"value_json":"\"Evaluación de búsqueda\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"bullet.en","flag":"","key":"data-platform","note":"","ord":73,"value_json":"\"Built a sensor data platform.\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"bullet.es","flag":"","key":"data-platform","note":"","ord":74,"value_json":"\"Construí una plataforma de datos de sensores.\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"client","flag":"","key":"data-platform","note":"","ord":75,"value_json":"\"Globex\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"clientVisibility","flag":"","key":"data-platform","note":"","ord":76,"value_json":"\"private\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"evidence","flag":"","key":"data-platform","note":"","ord":77,"value_json":"[\"report.pdf\"]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"methods","flag":"","key":"data-platform","note":"","ord":78,"value_json":"[\"streaming\"]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"outcomes","flag":"","key":"data-platform","note":"","ord":79,"value_json":"[{\"en\":\"Cut latency in half.\",\"es\":\"Reduje la latencia a la mitad.\"}]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"period","flag":"","key":"data-platform","note":"","ord":80,"value_json":"{\"end\":\"2022-09\",\"ongoing\":false,\"start\":\"2022-01\"}"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"position","flag":"","key":"data-platform","note":"","ord":81,"value_json":"\"acme\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"role","flag":"","key":"data-platform","note":"","ord":82,"value_json":"\"sole-author\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"summary.en","flag":"","key":"data-platform","note":"","ord":83,"value_json":"\"Built the Globex ingestion pipeline for 364 sensors.\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"summary.es","flag":"","key":"data-platform","note":"","ord":84,"value_json":"\"Construí el pipeline de ingesta de Globex para 364 sensores.\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"technologies","flag":"","key":"data-platform","note":"","ord":85,"value_json":"[\"Kafka\"]"}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"title.en","flag":"","key":"data-platform","note":"","ord":86,"value_json":"\"Data platform\""}
+{"collection":"contributions","document_id":"d-bdf7a6e5fa3ef6ec","field":"title.es","flag":"","key":"data-platform","note":"","ord":87,"value_json":"\"Plataforma de datos\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"languages","flag":"","key":"halo","note":"","ord":88,"value_json":"[\"Go\"]"}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"name","flag":"","key":"halo","note":"","ord":89,"value_json":"\"Halo\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"repository","flag":"","key":"halo","note":"","ord":90,"value_json":"\"https://example.org/halo\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"role","flag":"","key":"halo","note":"","ord":91,"value_json":"\"creator\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"status","flag":"","key":"halo","note":"","ord":92,"value_json":"\"active\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"summary.en","flag":"","key":"halo","note":"","ord":93,"value_json":"\"A tracer.\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"summary.es","flag":"","key":"halo","note":"","ord":94,"value_json":"\"Un trazador.\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"languages","flag":"","key":"nimbus","note":"","ord":95,"value_json":"[\"Rust\"]"}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"name","flag":"","key":"nimbus","note":"","ord":96,"value_json":"\"Nimbus\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"repository","flag":"","key":"nimbus","note":"","ord":97,"value_json":"\"https://example.org/nimbus\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"role","flag":"","key":"nimbus","note":"","ord":98,"value_json":"\"creator\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"status","flag":"","key":"nimbus","note":"","ord":99,"value_json":"\"paused\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"summary.en","flag":"","key":"nimbus","note":"","ord":100,"value_json":"\"A scheduler.\""}
+{"collection":"projects","document_id":"d-bdf7a6e5fa3ef6ec","field":"summary.es","flag":"","key":"nimbus","note":"","ord":101,"value_json":"\"Un planificador.\""}
+{"collection":"contact","document_id":"d-bdf7a6e5fa3ef6ec","field":"kind","flag":"","key":"email","note":"","ord":102,"value_json":"\"email\""}
+{"collection":"contact","document_id":"d-bdf7a6e5fa3ef6ec","field":"label","flag":"","key":"email","note":"","ord":103,"value_json":"\"Email\""}
+{"collection":"contact","document_id":"d-bdf7a6e5fa3ef6ec","field":"value","flag":"","key":"email","note":"","ord":104,"value_json":"\"ada@example.org\""}
+{"collection":"contact","document_id":"d-bdf7a6e5fa3ef6ec","field":"visibility","flag":"","key":"email","note":"","ord":105,"value_json":"\"public\""}
+{"collection":"contact","document_id":"d-bdf7a6e5fa3ef6ec","field":"kind","flag":"","key":"phone","note":"","ord":106,"value_json":"\"phone\""}
+{"collection":"contact","document_id":"d-bdf7a6e5fa3ef6ec","field":"label","flag":"","key":"phone","note":"","ord":107,"value_json":"\"Phone\""}
+{"collection":"contact","document_id":"d-bdf7a6e5fa3ef6ec","field":"value","flag":"","key":"phone","note":"","ord":108,"value_json":"\"+00 555 0100\""}
+{"collection":"contact","document_id":"d-bdf7a6e5fa3ef6ec","field":"visibility","flag":"","key":"phone","note":"","ord":109,"value_json":"\"private\""}
+{"collection":"links","document_id":"d-bdf7a6e5fa3ef6ec","field":"platform","flag":"","key":"gh","note":"","ord":110,"value_json":"\"GitHub\""}
+{"collection":"links","document_id":"d-bdf7a6e5fa3ef6ec","field":"url","flag":"","key":"gh","note":"","ord":111,"value_json":"\"https://example.org/ada\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"collapsed","flag":"","key":"stats","note":"","ord":112,"value_json":"false"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"contains","flag":"","key":"stats","note":"","ord":113,"value_json":"[\"metrics\"]"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.en","flag":"","key":"stats","note":"","ord":114,"value_json":"\"In numbers\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"label.es","flag":"","key":"stats","note":"","ord":115,"value_json":"\"En números\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"order","flag":"","key":"stats","note":"","ord":116,"value_json":"0"}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"view","flag":"","key":"stats","note":"","ord":117,"value_json":"\"academic\""}
+{"collection":"sections","document_id":"d-bdf7a6e5fa3ef6ec","field":"visibility","flag":"","key":"stats","note":"","ord":118,"value_json":"\"public\""}
+{"collection":"positions","document_id":"d-efd841c49020afa8","field":"organization","flag":"","key":"acme","note":"","ord":0,"value_json":"\"Acme\""}
+{"collection":"positions","document_id":"d-efd841c49020afa8","field":"role.en","flag":"","key":"acme","note":"","ord":1,"value_json":"\"Senior engineer\""}
+{"collection":"projects","document_id":"d-efd841c49020afa8","field":"name","flag":"","key":"halo","note":"","ord":2,"value_json":"\"Halo\""}

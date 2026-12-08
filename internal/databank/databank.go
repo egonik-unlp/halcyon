@@ -9,6 +9,7 @@ import (
 	"fmt"
 
 	"halcyon/internal/canonical"
+	"halcyon/internal/lang"
 	"halcyon/internal/reconcile"
 	"halcyon/internal/store"
 )
@@ -18,6 +19,27 @@ type Loaded struct {
 	Sources   []reconcile.Source  // metadata only (Records is empty): claims come from the claims table
 	PerSource [][]reconcile.Claim // claims of each source's current document, in source and claim order
 	Decisions reconcile.Decisions
+	Languages []string // the `languages` setting, main first; empty while not set
+}
+
+// Options are the build options this store's state calls for (its languages), plus o's own.
+func (l *Loaded) Options(o reconcile.Options) reconcile.Options {
+	o.Languages = l.Languages
+	return o
+}
+
+// Languages reads the store's `languages` setting, main first: nil while it is not set (or holds a
+// code the catalog no longer has, which `config` never writes).
+func Languages(q store.Queryer) []string {
+	v, ok, err := store.Setting(q, lang.SettingKey)
+	if err != nil || !ok {
+		return nil
+	}
+	langs, err := lang.Parse(v)
+	if err != nil {
+		return nil
+	}
+	return langs
 }
 
 // Load reads the active sources, their claims and every decision.
@@ -87,6 +109,7 @@ func Load(q store.Queryer) (*Loaded, error) {
 		return nil, err
 	}
 	l.Decisions = ds
+	l.Languages = Languages(q)
 	return l, nil
 }
 

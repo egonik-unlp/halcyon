@@ -20,6 +20,7 @@ func newStore(t *testing.T) *store.Store {
 	}
 	t.Cleanup(func() { s.Close() })
 	s.Now = func() time.Time { return now }
+	write(t, s, func(tx *store.Tx) error { return store.SetSetting(tx, "languages", "en,es") })
 	return s
 }
 

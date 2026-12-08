@@ -36,7 +36,7 @@ func industry(t *testing.T, edits ...fixture.Edit) *domain.ViewExport {
 
 func TestLanguages(t *testing.T) {
 	v := industry(t)
-	if got := render.Languages(domain.View{Language: "both"}); len(got) != 2 {
+	if got := render.Languages(domain.View{Language: "both"}, fixture.Langs); len(got) != 2 {
 		t.Fatalf("both: %v", got)
 	}
 	en, _ := render.View(v, "en")

@@ -1528,7 +1528,7 @@
    {
     "name": "journalPublications",
     "kind": "number",
-    "optional": false,
+    "optional": true,
     "nullable": false,
     "integer": true,
     "min": -9007199254740991,
@@ -1537,7 +1537,7 @@
    {
     "name": "congressPresentations",
     "kind": "number",
-    "optional": false,
+    "optional": true,
     "nullable": false,
     "integer": true,
     "min": -9007199254740991,
@@ -1546,7 +1546,7 @@
    {
     "name": "grantsAsParticipant",
     "kind": "number",
-    "optional": false,
+    "optional": true,
     "nullable": false,
     "integer": true,
     "min": -9007199254740991,
@@ -1555,7 +1555,7 @@
    {
     "name": "grantsAsLead",
     "kind": "number",
-    "optional": false,
+    "optional": true,
     "nullable": false,
     "integer": true,
     "min": -9007199254740991,
@@ -1564,13 +1564,13 @@
    {
     "name": "teachingYears",
     "kind": "number",
-    "optional": false,
+    "optional": true,
     "nullable": false
    },
    {
     "name": "researchYears",
     "kind": "number",
-    "optional": false,
+    "optional": true,
     "nullable": false
    }
   ]

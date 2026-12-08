@@ -102,7 +102,7 @@ func TestDashboardMatchesItsSchema(t *testing.T) {
 func TestDashboardSchemaIsStrict(t *testing.T) {
 	rs := resolved(t)
 	base := func() map[string]any {
-		return map[string]any{"generatedAt": "2026-12-04T00:00:00.000Z", "editable": false, "stages": map[string]any{},
+		return map[string]any{"generatedAt": "2026-12-04T00:00:00.000Z", "editable": false, "languages": []any{"en"}, "stages": map[string]any{},
 			"eventTypes": []any{}, "applications": []any{}, "candidates": []any{},
 			"sweep": map[string]any{"pending": []any{}, "lastSwept": map[string]any{}}}
 	}

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
+	"strings"
 	"time"
 
 	"halcyon/internal/projection"
@@ -12,16 +14,16 @@ import (
 
 func init() {
 	Register(&Command{Name: "pdf", Summary: "typeset views as LaTeX and compile them (tectonic → latexmk → pdflatex → xelatex → lualatex)",
-		Usage: "pdf [--view KEY] [--lang en|es] [--budget PAGES] [--no-compile] [--out out/latex]", Run: runPDF})
+		Usage: "pdf [--view KEY] [--lang LANG] [--budget PAGES] [--no-compile] [--out out/latex]", Run: runPDF})
 }
 
-// viewDocuments are the documents of one view: one per language for a `both` view (named
+// viewDocuments are the documents of one view: one per configured language for a `both` view (named
 // <key>.<lang>), or one named <key>; an explicit language always names <key>.<lang>.
-func viewDocuments(v projection.View, lang string) [][2]string {
+func viewDocuments(v projection.View, lang string, configured []string) [][2]string {
 	if lang != "" {
 		return [][2]string{{v.Key + "." + lang, lang}}
 	}
-	langs := render.Languages(v.Export.View)
+	langs := render.Languages(v.Export.View, configured)
 	if len(langs) == 1 {
 		return [][2]string{{v.Key, langs[0]}}
 	}
@@ -42,9 +44,6 @@ func runPDF(env *Env, args []string) error {
 	if _, err := parse(fs, args); err != nil {
 		return err
 	}
-	if *lang != "" && *lang != "en" && *lang != "es" {
-		return UsageError{"--lang is en or es"}
-	}
 	dir := *out
 	if !filepath.IsAbs(dir) {
 		dir = filepath.Join(env.Root, dir)
@@ -57,6 +56,9 @@ func runPDF(env *Env, args []string) error {
 	if err != nil {
 		return err
 	}
+	if *lang != "" && !slices.Contains(pub.Languages, *lang) {
+		return UsageError{fmt.Sprintf("--lang is one of this store's languages (%s)", strings.Join(pub.Languages, ", "))}
+	}
 	var results []*render.Result
 	found := false
 	for _, v := range pub.Views {
@@ -64,7 +66,7 @@ func runPDF(env *Env, args []string) error {
 			continue
 		}
 		found = true
-		for _, doc := range viewDocuments(v, *lang) {
+		for _, doc := range viewDocuments(v, *lang, pub.Languages) {
 			src, err := render.View(v.Export, doc[1])
 			if err != nil {
 				return err
@@ -73,7 +75,7 @@ func runPDF(env *Env, args []string) error {
 			if err != nil {
 				return err
 			}
-			results = append(results, res)
+			results = append(results, res.InLanguage(doc[1]))
 		}
 	}
 	if !found {

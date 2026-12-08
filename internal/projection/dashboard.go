@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"halcyon/internal/databank"
 	"path"
 	"sort"
 	"strings"
@@ -157,8 +158,10 @@ type DashSweep struct {
 
 // Dashboard is the whole state.
 type Dashboard struct {
-	GeneratedAt  string            `json:"generatedAt"`
-	Editable     bool              `json:"editable"`
+	GeneratedAt string `json:"generatedAt"`
+	Editable    bool   `json:"editable"`
+	// Languages are the store's languages, main first: the page's language switch offers these.
+	Languages    []string          `json:"languages"`
 	Stages       map[string]int    `json:"stages"`
 	EventTypes   []string          `json:"eventTypes"`
 	Applications []DashApplication `json:"applications"`
@@ -214,6 +217,7 @@ func fileRef(q store.Queryer, doc, name string) (*FileRef, error) {
 // (the local server); the companion's copy is read-only.
 func DashboardFromStore(q store.Queryer, now time.Time, editable bool) (*Dashboard, error) {
 	d := &Dashboard{GeneratedAt: now.UTC().Format("2006-01-02T15:04:05.000Z"), Editable: editable, Stages: map[string]int{},
+		Languages:  orStrings(databank.Languages(q)),
 		EventTypes: apps.EventTypes, Applications: []DashApplication{}, Candidates: []DashCandidate{},
 		Sweep: DashSweep{Pending: []DashMatch{}, LastSwept: map[string]string{}}}
 	for _, k := range StageKeys() {

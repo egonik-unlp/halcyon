@@ -34,6 +34,10 @@
         "approved"
       ],
       "generatedAt": "2026-12-03T12:00:00.000Z",
+      "languages": [
+        "en",
+        "es"
+      ],
       "stages": {
         "acknowledged": 1,
         "assessment": 0,
@@ -81,6 +85,10 @@
   "dashboard": {
     "generatedAt": "2026-12-03T12:00:00.000Z",
     "editable": false,
+    "languages": [
+      "en",
+      "es"
+    ],
     "stages": {
       "acknowledged": 1,
       "assessment": 0,

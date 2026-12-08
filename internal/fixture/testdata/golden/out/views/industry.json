@@ -1,0 +1,224 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-03T12:00:00.000Z",
+  "view": {
+    "key": "industry",
+    "label": {
+      "en": "Industry",
+      "es": "Industria"
+    },
+    "order": 1,
+    "language": "en",
+    "isDefault": true
+  },
+  "profile": {
+    "givenName": "Ada",
+    "familyName": "Example",
+    "fullName": "Ada Example",
+    "headline": {
+      "en": "Data engineer",
+      "es": "Ingeniera de datos"
+    }
+  },
+  "contact": [
+    {
+      "key": "email",
+      "kind": "email",
+      "label": "Email",
+      "value": "ada@example.org",
+      "visibility": "public"
+    }
+  ],
+  "links": [
+    {
+      "platform": "GitHub",
+      "url": "https://example.org/ada"
+    }
+  ],
+  "groups": [
+    {
+      "key": "main",
+      "view": "industry",
+      "label": {
+        "en": "Main",
+        "es": "Principal"
+      },
+      "order": 1
+    }
+  ],
+  "sections": [
+    {
+      "key": "experience",
+      "view": "industry",
+      "label": {
+        "en": "Experience",
+        "es": "Experiencia"
+      },
+      "order": 1,
+      "group": "main",
+      "contains": [
+        "positions",
+        "contributions"
+      ],
+      "collapsed": false,
+      "visibility": "public"
+    },
+    {
+      "key": "projects",
+      "view": "industry",
+      "label": {
+        "en": "Projects",
+        "es": "Proyectos"
+      },
+      "order": 2,
+      "contains": [
+        "projects"
+      ],
+      "collapsed": false,
+      "visibility": "public"
+    }
+  ],
+  "summary": [],
+  "positions": [
+    {
+      "key": "acme",
+      "organization": "Acme",
+      "role": {
+        "en": "Engineer",
+        "es": "Ingeniera"
+      },
+      "kind": "industry",
+      "period": {
+        "start": "2020-01",
+        "end": null,
+        "ongoing": true
+      },
+      "technologies": [
+        "Go"
+      ],
+      "confidence": "disputed"
+    },
+    {
+      "key": "initech",
+      "organization": "Initech",
+      "role": {
+        "en": "Analyst",
+        "es": "Analista"
+      },
+      "kind": "industry",
+      "period": {
+        "start": "2017-03",
+        "end": "2019-12",
+        "ongoing": false
+      },
+      "technologies": [
+        "SQL"
+      ],
+      "confidence": "single-source"
+    }
+  ],
+  "contributions": [
+    {
+      "key": "data-platform",
+      "position": "acme",
+      "title": {
+        "en": "Data platform",
+        "es": "Plataforma de datos"
+      },
+      "bullet": {
+        "en": "Built a sensor data platform.",
+        "es": "Construí una plataforma de datos de sensores."
+      },
+      "clientVisibility": "private",
+      "role": "sole-author",
+      "period": {
+        "start": "2022-01",
+        "end": "2022-09",
+        "ongoing": false
+      },
+      "methods": [
+        "streaming"
+      ],
+      "technologies": [
+        "Kafka"
+      ],
+      "confidence": "single-source"
+    },
+    {
+      "key": "search-tool",
+      "position": "acme",
+      "title": {
+        "en": "Search evaluation",
+        "es": "Evaluación de búsqueda"
+      },
+      "summary": {
+        "en": "Measured what search returned.",
+        "es": "Medí qué devolvía la búsqueda."
+      },
+      "bullet": {
+        "en": "Built search evaluation tools.",
+        "es": "Construí herramientas de evaluación."
+      },
+      "clientVisibility": "public",
+      "role": "lead",
+      "period": {
+        "start": "2021-02",
+        "end": "2021-06",
+        "ongoing": false
+      },
+      "outcomes": [],
+      "methods": [
+        "evaluation"
+      ],
+      "technologies": [
+        "Python"
+      ],
+      "evidence": [],
+      "confidence": "single-source"
+    }
+  ],
+  "appointments": [],
+  "education": [],
+  "theses": [],
+  "fellowships": [],
+  "stays": [],
+  "courses": [],
+  "certifications": [],
+  "publications": [],
+  "conferences": [],
+  "awards": [],
+  "supervision": [],
+  "projects": [
+    {
+      "key": "halo",
+      "name": "Halo",
+      "summary": {
+        "en": "A tracer.",
+        "es": "Un trazador."
+      },
+      "repository": "https://example.org/halo",
+      "languages": [
+        "Go"
+      ],
+      "role": "creator",
+      "status": "active",
+      "confidence": "confirmed"
+    },
+    {
+      "key": "nimbus",
+      "name": "Nimbus",
+      "summary": {
+        "en": "A scheduler.",
+        "es": "Un planificador."
+      },
+      "repository": "https://example.org/nimbus",
+      "languages": [
+        "Rust"
+      ],
+      "role": "creator",
+      "status": "paused",
+      "confidence": "single-source"
+    }
+  ],
+  "skills": []
+}

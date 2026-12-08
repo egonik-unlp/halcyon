@@ -131,7 +131,7 @@ func TestImportRealRepositories(t *testing.T) {
 			drafts[src.ID] = true
 		}
 	}
-	open := reconcile.Questions(cs, l.Decisions, reconcile.QuestionOptions{IncludeTranslations: true, DraftSources: drafts, ResolvedValues: res.Values})
+	open := reconcile.Questions(cs, l.Decisions, reconcile.QuestionOptions{IncludeTranslations: true, DraftSources: drafts, ResolvedValues: res.Values, Languages: []string{"en", "es"}})
 	var g struct {
 		OpenQuestions []struct {
 			Path        string `json:"path"`

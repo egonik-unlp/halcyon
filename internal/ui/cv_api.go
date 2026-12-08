@@ -4,10 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	langs "halcyon/internal/lang"
 	"net/http"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"halcyon/internal/cli"
@@ -311,12 +313,16 @@ func (s *Server) publicView(key string) (*projection.View, error) {
 	return nil, errf(http.StatusNotFound, "no view %q", key)
 }
 
-func viewLang(v *projection.View, lang string) string {
-	if lang == "en" || lang == "es" {
+// viewLang is the language asked for when the store has it, else the view's own.
+func viewLang(v *projection.View, lang string, configured []string) string {
+	if slices.Contains(configured, lang) {
 		return lang
 	}
-	return render.LanguageOf(v.Export.View)
+	return render.LanguageOf(v.Export.View, langs.Main(configured))
 }
+
+// languages are the store's languages, main first.
+func (s *Server) languages() []string { return databank.Languages(s.Store.R()) }
 
 // latexSource is the LaTeX of one view, from the same projection the Preview tab shows.
 func (s *Server) latexSource(r *http.Request) (any, error) {
@@ -325,7 +331,7 @@ func (s *Server) latexSource(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	lang := viewLang(v, r.URL.Query().Get("lang"))
+	lang := viewLang(v, r.URL.Query().Get("lang"), s.languages())
 	tex, err := render.View(v.Export, lang)
 	if err != nil {
 		return nil, err
@@ -357,7 +363,7 @@ func (s *Server) latexCompile(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	lang := viewLang(v, in.Lang)
+	lang := viewLang(v, in.Lang, s.languages())
 	src, err := render.View(v.Export, lang)
 	if err != nil {
 		return nil, err
@@ -366,6 +372,7 @@ func (s *Server) latexCompile(r *http.Request) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	res.InLanguage(lang)
 	return map[string]any{"ok": res.OK, "tex": res.Tex, "pdf": res.PDF, "engine": res.Engine, "pages": res.Pages,
 		"log": res.Log, "source": src}, nil
 }

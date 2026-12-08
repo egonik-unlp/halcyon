@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"halcyon/internal/lang"
 	"io"
 	"os"
 	"path/filepath"
@@ -14,6 +15,7 @@ import (
 
 	"halcyon/internal/canonical"
 	"halcyon/internal/databank"
+	"halcyon/internal/domain"
 	"halcyon/internal/export"
 	"halcyon/internal/projection"
 	"halcyon/internal/reconcile"
@@ -42,7 +44,7 @@ func load(env *Env, o reconcile.Options) (*store.Store, *reconcile.Built, error)
 	if err != nil {
 		return nil, nil, err
 	}
-	return s, reconcile.Build(l.Sources, l.PerSource, l.Decisions, s.Now(), o), nil
+	return s, reconcile.Build(l.Sources, l.PerSource, l.Decisions, s.Now(), l.Options(o)), nil
 }
 
 func openQuestions(env *Env, args []string, name string) (*store.Store, *reconcile.Built, []reconcile.Question, error) {
@@ -172,6 +174,9 @@ func runReport(env *Env, args []string) error {
 		Errors    int                  `json:"errors"`
 		Warnings  int                  `json:"warnings"`
 		Valid     bool                 `json:"valid"`
+		// Issues are what keeps the databank from validating (a required field missing, the languages
+		// not set): what /onboard reads to know which step comes next.
+		Issues []domain.Issue `json:"issues"`
 	}
 	warns := 0
 	for _, w := range b.Warnings {
@@ -179,7 +184,10 @@ func runReport(env *Env, args []string) error {
 			warns++
 		}
 	}
-	res := out{Questions: qs, Errors: len(b.Errors()), Warnings: warns, Valid: b.OK()}
+	res := out{Questions: qs, Errors: len(b.Errors()), Warnings: warns, Valid: b.OK(), Issues: b.Issues}
+	if res.Issues == nil {
+		res.Issues = []domain.Issue{}
+	}
 	return env.Print(res, func(w io.Writer) {
 		p := newPalette(w)
 		if len(qs) == 0 {
@@ -385,7 +393,7 @@ func runExport(env *Env, args []string) error {
 	}
 	// The LaTeX source of every view, as project-cv's build writes it (compiling is `halcyon pdf`).
 	for _, v := range pub.Views {
-		src, err := render.View(v.Export, render.LanguageOf(v.Export.View))
+		src, err := render.View(v.Export, render.LanguageOf(v.Export.View, lang.Main(pub.Languages)))
 		if err != nil {
 			return err
 		}

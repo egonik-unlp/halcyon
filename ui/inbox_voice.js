@@ -4,7 +4,7 @@
  * rules only when the owner accepts it, in their own wording if they rewrite it here.
  */
 
-import { el, toast } from "./app.js";
+import { el, state, toast } from "./app.js";
 
 let drafts = { observations: [], rules: [], cites: {}, runs: {} };
 let busy = false;
@@ -56,8 +56,14 @@ function provenance(runId) {
   return p;
 }
 
+/** The rule-language choices: every language, or one of the store's. */
+function languageOptions() {
+  const langs = state?.languages ?? [];
+  return [["", "All languages"], ...langs.map((code) => [code, state.languageNames?.[code] ?? code])];
+}
+
 function langAttr(node, lang) {
-  if (lang === "en" || lang === "es") node.lang = lang;
+  if (/^[a-z]{2}$/.test(lang ?? "")) node.lang = lang;
   return node;
 }
 
@@ -113,7 +119,7 @@ function ruleCard(rule, onChange) {
   const lang = el("select", "input");
   lang.id = `${id}-lang`;
   langLabel.htmlFor = lang.id;
-  for (const [value, label] of [["", "Both"], ["en", "English"], ["es", "Spanish"]]) {
+  for (const [value, label] of languageOptions()) {
     const o = el("option", "", label);
     o.value = value;
     lang.append(o);

@@ -381,6 +381,22 @@ CREATE TABLE settings (
   value TEXT NOT NULL
 ) STRICT;
 `,
+	// 4 — configurable languages (add-onboarding, design L9). A store that already holds text gets the
+	// `languages` setting from the language suffixes its claims use ("role.en"): English first when
+	// present, the rest in alphabetical order. The codes are the catalog's at the time (internal/lang);
+	// a suffix outside it is not a language and is ignored. An empty store gets nothing: its owner
+	// chooses.
+	`
+INSERT INTO settings (key, value)
+SELECT 'languages', langs FROM (
+  SELECT group_concat(code, ',') AS langs FROM (
+    SELECT DISTINCT substr(field, instr(field, '.') + 1) AS code FROM claims
+    WHERE instr(field, '.') > 0 AND substr(field, instr(field, '.') + 1) IN ('en', 'es', 'de', 'fr', 'pt', 'it')
+    ORDER BY code <> 'en', code
+  )
+)
+WHERE langs IS NOT NULL AND NOT EXISTS (SELECT 1 FROM settings WHERE key = 'languages');
+`,
 }
 
 // v1Tables are the state tables created by migration 1. Frozen: a later migration that adds a table

@@ -1,5 +1,11 @@
 package domain
 
+import (
+	"bytes"
+	"encoding/json"
+	"slices"
+)
+
 // The databank's types, ported from project-cv's src/schema.ts. Field order is export order.
 //
 // Conventions:
@@ -20,18 +26,21 @@ type Visibility string
 // Confidence is how far the source documents agree about a record.
 type Confidence string
 
-// Bilingual is free text in both languages; both are required, English first.
-type Bilingual struct {
-	En string `json:"en" cv:"minlen=1"`
-	Es string `json:"es" cv:"minlen=1"`
-}
+// Bilingual is free text in every language the store is configured with (its `languages` setting),
+// keyed by language code. It keeps its name: it is the title of the schema's $def, and code generated
+// from the schema (the personal site's types) is named after it. A map serializes with its keys sorted,
+// so an {en, es} text is byte for byte what the former two-field struct was (design L3).
+type Bilingual map[string]string
 
-// Get returns the text in lang ("en" or "es").
-func (b Bilingual) Get(lang string) string {
-	if lang == "es" {
-		return b.Es
+// Get returns the text in the first of langs that has some: Get(lang, main) falls back to the main
+// language.
+func (b Bilingual) Get(langs ...string) string {
+	for _, l := range langs {
+		if s := b[l]; s != "" {
+			return s
+		}
 	}
-	return b.En
+	return ""
 }
 
 // Period is a span of time; End null with Ongoing true means "present".
@@ -62,7 +71,7 @@ type View struct {
 	Label       Bilingual  `json:"label"`
 	Description *Bilingual `json:"description,omitempty"`
 	Order       float64    `json:"order" cv:"int"`
-	Language    string     `json:"language" cv:"enum=en|es|both"`
+	Language    string     `json:"language" cv:"langs"`
 	IsDefault   bool       `json:"isDefault"`
 	HideContact *[]string  `json:"hideContact,omitempty"`
 }
@@ -375,14 +384,10 @@ type SkillGroup struct {
 	Items []SkillItem `json:"items"`
 }
 
-type Metrics struct {
-	JournalPublications   float64 `json:"journalPublications" cv:"int"`
-	CongressPresentations float64 `json:"congressPresentations" cv:"int"`
-	GrantsAsParticipant   float64 `json:"grantsAsParticipant" cv:"int"`
-	GrantsAsLead          float64 `json:"grantsAsLead" cv:"int"`
-	TeachingYears         float64 `json:"teachingYears"`
-	ResearchYears         float64 `json:"researchYears"`
-}
+// Metrics are aggregate counts by name, none required (design M1). The six names a legacy academic CV
+// declares (journalPublications…) keep their types; any other name is a number, typically one of the
+// derived counts of MetricNames. A metrics section picks which ones it shows with its `include` list.
+type Metrics map[string]float64
 
 // CV is the whole databank (working audience: nothing stripped).
 type CV struct {
@@ -521,4 +526,54 @@ type SelectionItem struct {
 	Description   bool     `json:"description,omitempty"`
 	// Skills only: the item names to keep, in order.
 	Only []string `json:"only,omitempty"`
+}
+
+// MarshalJSON writes the legacy counts first, in their schema order, then any other count by name: the
+// order the former struct had, so exports of an existing store do not move.
+func (m Metrics) MarshalJSON() ([]byte, error) {
+	if m == nil {
+		return []byte("null"), nil
+	}
+	var b bytes.Buffer
+	b.WriteByte('{')
+	put := func(k string, v float64) error {
+		if b.Len() > 1 {
+			b.WriteByte(',')
+		}
+		kb, err := json.Marshal(k)
+		if err != nil {
+			return err
+		}
+		vb, err := json.Marshal(v)
+		if err != nil {
+			return err
+		}
+		b.Write(kb)
+		b.WriteByte(':')
+		b.Write(vb)
+		return nil
+	}
+	legacy := map[string]bool{}
+	for _, lm := range legacyMetrics {
+		legacy[lm.Name] = true
+		if v, ok := m[lm.Name]; ok {
+			if err := put(lm.Name, v); err != nil {
+				return nil, err
+			}
+		}
+	}
+	rest := make([]string, 0, len(m))
+	for k := range m {
+		if !legacy[k] {
+			rest = append(rest, k)
+		}
+	}
+	slices.Sort(rest)
+	for _, k := range rest {
+		if err := put(k, m[k]); err != nil {
+			return nil, err
+		}
+	}
+	b.WriteByte('}')
+	return b.Bytes(), nil
 }

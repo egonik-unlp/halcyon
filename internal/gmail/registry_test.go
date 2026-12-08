@@ -8,8 +8,10 @@ import (
 	"math/rand"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"halcyon/internal/apps"
 	"halcyon/internal/fixture"
 	"halcyon/internal/gmail"
 	"halcyon/internal/store"
@@ -92,8 +94,9 @@ func TestRegister(t *testing.T) {
 		if _, added, _ := gmail.Register(tx, "JOBGETHER", "x", "2026-12-04"); added {
 			t.Fatal("added twice")
 		}
-		if e, _, _ := gmail.Register(tx, "Mercado Libre", "y", "2026-12-03"); e.Query == "" || e.Review {
-			t.Fatalf("override: %+v", e)
+		// halcyon ships no companies: any name starts as a plain sender match waiting for review.
+		if e, _, _ := gmail.Register(tx, "Mercado Libre", "y", "2026-12-03"); e.Query != "" || e.Skip != "" || !e.Review {
+			t.Fatalf("a built-in query: %+v", e)
 		}
 		q := "from:jobgether.com"
 		e, err = gmail.SetCompany(tx, "jobgether", gmail.Change{Query: &q})
@@ -103,7 +106,35 @@ func TestRegister(t *testing.T) {
 		return nil
 	})
 	reg, _ := gmail.LoadRegistry(s.R())
-	if len(reg.Companies) != 2 || reg.Since != gmail.DefaultSince {
+	// No gmail.since and no application: no date limit.
+	if len(reg.Companies) != 2 || reg.Since != "" {
 		t.Fatalf("%+v", reg)
+	}
+}
+
+// Without a gmail.since setting, mail is read from the day of the store's first application; the
+// setting, once there, wins.
+func TestSinceDefaultsToTheFirstApplication(t *testing.T) {
+	s := fixture.Store(t, t.TempDir())
+	write(t, s, func(tx *store.Tx) error {
+		_, _, err := apps.Create(tx, apps.NewApplication{Company: "Acme", Role: "Engineer"})
+		return err
+	})
+	reg, err := gmail.LoadRegistry(s.R())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := fixture.Now.Format("2006/01/02")
+	if reg.Since != want {
+		t.Fatalf("since %q, want the first application's day %q", reg.Since, want)
+	}
+	for _, f := range gmail.BuildFilters(reg) {
+		if !strings.HasSuffix(f.HasTheWord, "after:"+want) {
+			t.Fatalf("a filter without the date: %+v", f)
+		}
+	}
+	write(t, s, func(tx *store.Tx) error { return store.SetSetting(tx, "gmail.since", "2026/01/15") })
+	if reg, _ := gmail.LoadRegistry(s.R()); reg.Since != "2026/01/15" {
+		t.Fatalf("the setting does not win: %q", reg.Since)
 	}
 }

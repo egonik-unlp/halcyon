@@ -7,6 +7,7 @@
 export interface Dashboard {
   generatedAt: string;
   editable: boolean;
+  languages: string[];
   stages: {
     [k: string]: number;
   };

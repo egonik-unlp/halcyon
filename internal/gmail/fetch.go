@@ -58,10 +58,13 @@ func SearchQueries(reg *Registry, after string) []string {
 		if f.Subject != "" {
 			parts = append(parts, "subject:("+f.Subject+")")
 		}
-		if w := strings.TrimSpace(strings.TrimSuffix(f.HasTheWord, since)); w != "" {
+		if w := strings.TrimSpace(strings.TrimSuffix(f.HasTheWord, since)); w != "" && w != strings.TrimSpace(since) {
 			parts = append(parts, w)
 		}
-		qs = append(qs, strings.Join(append(parts, "after:"+after), " "))
+		if after != "" {
+			parts = append(parts, "after:"+after)
+		}
+		qs = append(qs, strings.Join(parts, " "))
 	}
 	return qs
 }

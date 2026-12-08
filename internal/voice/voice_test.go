@@ -33,7 +33,7 @@ func TestVoicePage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, bad := range []voice.Feedback{{Draft: "x"}, {Comment: "y"}, {Draft: "x", Comment: "y", Lang: "fr"}, {Draft: "x", Comment: "y", Application: "nope"}} {
+	for _, bad := range []voice.Feedback{{Draft: "x"}, {Comment: "y"}, {Draft: "x", Comment: "y", Lang: "xx"}, {Draft: "x", Comment: "y", Application: "nope"}} {
 		if err := write(s, func(tx *store.Tx) error { _, err := voice.AddFeedback(tx, bad); return err }); err == nil {
 			t.Errorf("%+v was recorded", bad)
 		}

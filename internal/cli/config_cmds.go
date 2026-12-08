@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"halcyon/internal/lang"
 	"halcyon/internal/store"
 )
 
@@ -15,6 +16,8 @@ type configKey struct {
 	Help    string
 	Default string
 	Valid   func(string) error
+	// Canon, when set, checks a value and returns the form to store.
+	Canon func(string) (string, error)
 }
 
 var dateSlash = regexp.MustCompile(`^\d{4}/\d{2}/\d{2}$`)
@@ -22,6 +25,17 @@ var dateSlash = regexp.MustCompile(`^\d{4}/\d{2}/\d{2}$`)
 // configKeys are the store-wide settings a person sets for themselves. Nothing personal is baked into
 // the binary: who the owner is and which accounts must never be read live here, in their own store.
 var configKeys = map[string]configKey{
+	lang.SettingKey: {
+		Help: "the languages your CVs and letters are written in, comma-separated, main language first (en, or de,en); supported: " +
+			strings.Join(lang.Codes(), ", "),
+		Canon: func(v string) (string, error) {
+			langs, err := lang.Parse(v)
+			if err != nil {
+				return "", err
+			}
+			return strings.Join(langs, ","), nil
+		},
+	},
 	"owner.name": {
 		Help: `the name research pages use for you: what you said is an item marked "(NAME)", under a heading that names you`,
 	},
@@ -37,8 +51,7 @@ var configKeys = map[string]configKey{
 		},
 	},
 	"gmail.since": {
-		Help:    "YYYY/MM/DD: the Job Search filters and the first fetch ignore mail before it",
-		Default: "2026/09/01",
+		Help: "YYYY/MM/DD: the Job Search filters and the first fetch ignore mail before it (unset: the day of your first application)",
 		Valid: func(v string) error {
 			if !dateSlash.MatchString(v) {
 				return fmt.Errorf("gmail.since is YYYY/MM/DD, got %q", v)
@@ -53,7 +66,7 @@ var configKeys = map[string]configKey{
 }
 
 func init() {
-	Register(&Command{Name: "config", Summary: "store-wide settings: who the owner is, blocked mail domains, the mail cutoff date, the schema $id prefix",
+	Register(&Command{Name: "config", Summary: "store-wide settings: your languages, who the owner is, blocked mail domains, the mail cutoff date, the schema $id prefix",
 		Usage: "config [KEY [VALUE | --unset]]", Run: runConfig})
 }
 
@@ -129,6 +142,11 @@ func runConfig(env *Env, args []string) error {
 			}
 			if k.Valid != nil {
 				if err := k.Valid(value); err != nil {
+					return err
+				}
+			}
+			if k.Canon != nil {
+				if value, err = k.Canon(value); err != nil {
 					return err
 				}
 			}

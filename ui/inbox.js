@@ -351,11 +351,19 @@ function currentRecord(collection, key) {
   return coll.find((r) => r.key === key) ?? null;
 }
 
+/** A text value: an object keyed by language codes ({en: …}, {de: …, en: …}). */
+function isText(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const keys = Object.keys(value);
+  return keys.length > 0 && keys.every((k) => /^[a-z]{2}$/.test(k));
+}
+
 function fieldValue(value) {
-  if (value && typeof value === "object" && !Array.isArray(value) && ("en" in value || "es" in value)) {
+  if (isText(value)) {
     const wrap = el("div", "inbox-bilingual");
-    for (const code of ["en", "es"]) {
-      if (value[code] === undefined) continue;
+    const langs = state?.languages ?? [];
+    const codes = [...langs.filter((c) => c in value), ...Object.keys(value).filter((c) => !langs.includes(c)).sort()];
+    for (const code of codes) {
       const row = el("div", "inbox-bilingual-row");
       const text = el("span", "inbox-lang-value", String(value[code]));
       text.lang = code;

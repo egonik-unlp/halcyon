@@ -541,6 +541,7 @@ function arrangementPanel() {
   const rows = (within, siblings) => {
     for (const section of siblings) {
       list.append(sectionRow(section, siblings, doc));
+      if (section.contains?.includes("metrics")) list.append(metricsPicker(section, doc));
     }
     void within;
   };
@@ -640,6 +641,113 @@ function sectionRow(section, siblings, doc) {
 
   void shown;
   return row;
+}
+
+/** The counts a metrics section shows without an `include` (the LaTeX export does the same). */
+const DEFAULT_METRICS = ["journalPublications", "congressPresentations", "teachingYears", "researchYears"];
+
+/**
+ * A count's value and whether halcyon computed it: the databank's value when it has one (from a source,
+ * or computed, as its provenance says), else what the records would give if the section asked for it.
+ */
+function metricValue(name, doc) {
+  const derived = (state.derived ?? []).find((d) => d.name === name);
+  const own = doc.metrics?.[name];
+  if (typeof own === "number") {
+    return { value: own, derived: state.provenance?.[`metrics/main/${name}`] === "derived" };
+  }
+  return derived ? { value: derived.value, derived: true } : { value: null, derived: false };
+}
+
+function metricLabel(name) {
+  return state.words?.[lang]?.metrics?.[name] ?? humanize(name);
+}
+
+async function setInclude(section, names) {
+  const path = `sections/${section.key}/include`;
+  try {
+    setState(await api("/api/field", "PUT", names.length ? { path, value: names } : { path, omit: true }));
+    renderRail();
+    refreshPaper();
+    queueSource();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
+/**
+ * Which counts a metrics section shows, and in what order: its `include`, chosen like any section's.
+ * Each count says its value and, when halcyon computed it from the records, "derived" in words.
+ */
+function metricsPicker(section, doc) {
+  const box = el("div", "arrange-metrics");
+  const chosen = section.include ?? [];
+  box.append(el("span", "arrange-sub", "Counts shown"));
+
+  const describe = (name) => {
+    const { value, derived } = metricValue(name, doc);
+    const bits = [value === null ? "no value: not printed" : String(value)];
+    if (derived && value !== null) bits.push("derived");
+    return bits.join(" · ");
+  };
+
+  if (!chosen.length) {
+    const shown = DEFAULT_METRICS.filter((n) => metricValue(n, doc).value !== null && typeof doc.metrics?.[n] === "number");
+    box.append(
+      el(
+        "p",
+        "design-group-note",
+        "No counts chosen: this section prints the standard ones that have a value" +
+          (shown.length ? ` (${shown.map(metricLabel).join(", ")})` : " (none yet)") +
+          ". Add counts to choose which, and in what order.",
+      ),
+    );
+  }
+
+  const list = el("ol", "metrics-list");
+  chosen.forEach((name, i) => {
+    const item = el("li", "metrics-item");
+    const text = el("span", "metrics-text");
+    text.append(el("span", "arrange-title", metricLabel(name)), el("span", "arrange-sub", describe(name)));
+    item.append(text);
+    for (const [delta, glyph, title] of [
+      [-1, "up", "Move up"],
+      [1, "down", "Move down"],
+    ]) {
+      const btn = el("button", "arrange-btn");
+      btn.append(icon(glyph, { cls: "icon-sm" }));
+      btn.setAttribute("aria-label", `${title}: ${metricLabel(name)}`);
+      btn.title = title;
+      btn.disabled = delta === -1 ? i === 0 : i === chosen.length - 1;
+      btn.onclick = () => {
+        const next = [...chosen];
+        next.splice(i + delta, 0, ...next.splice(i, 1));
+        setInclude(section, next);
+      };
+      item.append(btn);
+    }
+    const remove = el("button", "arrange-btn");
+    remove.append(icon("x", { cls: "icon-sm" }));
+    remove.setAttribute("aria-label", `Remove ${metricLabel(name)}`);
+    remove.title = "Remove";
+    remove.onclick = () => setInclude(section, chosen.filter((n) => n !== name));
+    item.append(remove);
+    list.append(item);
+  });
+  if (chosen.length) box.append(list);
+
+  const left = (state.metrics ?? []).filter((n) => !chosen.includes(n));
+  if (left.length) {
+    const select = el("select", "input");
+    select.setAttribute("aria-label", "Add a count to this section");
+    select.append(new Option("Add a count…", ""));
+    for (const name of left) select.append(new Option(`${metricLabel(name)} (${describe(name)})`, name));
+    select.onchange = () => {
+      if (select.value) setInclude(section, [...chosen, select.value]);
+    };
+    box.append(select);
+  }
+  return box;
 }
 
 /* ---------------------------------------------------------------- the rail -- */

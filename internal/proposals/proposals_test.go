@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	"halcyon/internal/apps"
 	"halcyon/internal/databank"
@@ -29,7 +30,7 @@ func build(t *testing.T, s *store.Store) *reconcile.Built {
 	t.Helper()
 	l, err := databank.Load(s.R())
 	must(t, err)
-	return reconcile.Build(l.Sources, l.PerSource, l.Decisions, fixture.Now, reconcile.Options{})
+	return reconcile.Build(l.Sources, l.PerSource, l.Decisions, fixture.Now, l.Options(reconcile.Options{}))
 }
 
 func propose(t *testing.T, s *store.Store, raw, app string) *proposals.Proposal {
@@ -226,5 +227,57 @@ func TestUnreviewedAllowance(t *testing.T) {
 	}))
 	if !proposals.Allowed(s.R(), two, p.ID) {
 		t.Fatal("a file-id allowance does not resolve")
+	}
+}
+
+// emptyStore is a new store with only the languages set, as /onboard leaves it before the first
+// proposal.
+func emptyStore(t *testing.T) *store.Store {
+	t.Helper()
+	s, err := store.Init(t.TempDir() + "/halcyon.db")
+	must(t, err)
+	t.Cleanup(func() { s.Close() })
+	s.Now = func() time.Time { return fixture.Now }
+	must(t, write(s, func(tx *store.Tx) error { return store.SetSetting(tx, "languages", "en") }))
+	return s
+}
+
+func accept(s *store.Store, id string) error {
+	return write(s, func(tx *store.Tx) error { _, err := proposals.Accept(tx, id, nil); return err })
+}
+
+// The first proposal over an empty store is accepted although the databank does not validate yet:
+// what it lacks was lacking before. A later proposal that adds a problem of its own is still refused.
+func TestAcceptOverAnIncompleteDatabank(t *testing.T) {
+	s := emptyStore(t)
+	if b := build(t, s); b.Data != nil || len(b.Issues) == 0 {
+		t.Fatalf("an empty databank validates: %v", b.Issues)
+	}
+	profile := `{"id": "onboard-cv", "label": "CV", "document": "d-cv", "lang": "en", "priority": 1,
+	  "records": [{"collection": "profile", "key": "main", "fields": {"fullName": "Ada Example", "headline": {"en": "Backend engineer"}}}]}`
+	must(t, accept(s, propose(t, s, profile, "").ID))
+	before := build(t, s)
+	if before.Data != nil {
+		t.Fatal("the databank should still be incomplete")
+	}
+
+	breaks := `{"id": "onboard-bad-status", "label": "Bad status", "document": "d-cv", "lang": "en", "priority": 1,
+	  "records": [{"collection": "projects", "key": "lumen", "fields": {"name": "Lumen", "summary": {"en": "A demo."},
+	  "repository": "https://example.org/lumen", "languages": ["Go"], "role": "creator", "status": "no-such-status"}}]}`
+	o := propose(t, s, breaks, "")
+	err := accept(s, o.ID)
+	var refused *proposals.BuildRefused
+	if !errors.As(err, &refused) {
+		t.Fatalf("a proposal that adds an issue was accepted: %v", err)
+	}
+	for _, d := range refused.Details {
+		for _, i := range before.Issues {
+			if d == i.Path+": "+i.Message {
+				t.Errorf("an issue that was already there is reported: %s", d)
+			}
+		}
+	}
+	if len(refused.Details) != 1 || !strings.HasPrefix(refused.Details[0], "projects.0.status") {
+		t.Fatalf("the refusal should name the bad status only: %q", refused.Details)
 	}
 }

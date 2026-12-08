@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"halcyon/internal/lang"
 	"strings"
 
 	"halcyon/internal/pages"
@@ -112,8 +113,8 @@ func AddFeedback(tx *store.Tx, f Feedback) (*Feedback, error) {
 	if f.Draft == "" || f.Comment == "" {
 		return nil, fmt.Errorf("feedback needs the draft text and the owner's comment")
 	}
-	if f.Lang != "" && f.Lang != "en" && f.Lang != "es" {
-		return nil, fmt.Errorf("lang %q: want en or es", f.Lang)
+	if f.Lang != "" && !lang.Known(f.Lang) {
+		return nil, fmt.Errorf("lang %q: want one of %s", f.Lang, strings.Join(lang.Codes(), ", "))
 	}
 	if f.Application != "" {
 		var n int
@@ -143,13 +144,13 @@ func AddFeedback(tx *store.Tx, f Feedback) (*Feedback, error) {
 // OriginOwner marks a rule the owner wrote by hand (migrated rules keep the file they came from).
 const OriginOwner = "owner"
 
-func checkRule(text, lang string) (string, error) {
+func checkRule(text, code string) (string, error) {
 	text = strings.TrimSpace(text)
 	if text == "" {
 		return "", errors.New("a rule needs its text")
 	}
-	if lang != "" && lang != "en" && lang != "es" {
-		return "", fmt.Errorf("lang %q: want en, es or empty (both)", lang)
+	if code != "" && !lang.Known(code) {
+		return "", fmt.Errorf("lang %q: want one of %s, or empty (every language)", code, strings.Join(lang.Codes(), ", "))
 	}
 	return text, nil
 }

@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
 # graphify-mcp.sh — lanza el MCP stdio server de Graphify sirviendo el grafo del paquete.
 #
-# Lo invoca Claude Code vía .mcp.json:  bash scripts/graphify-mcp.sh [<path-a-graph.json>]
+# Lo registra `make dev-mcp` (scope local de Claude Code):  bash scripts/graphify-mcp.sh [<path-a-graph.json>]
 #   <path-a-graph.json>  default: graphify-out/graph.json (relativo al repo root).
 #
-# Por qué un wrapper y no "python3 -m graphify.serve" directo en el .mcp.json:
+# Por qué un wrapper y no "python3 -m graphify.serve" directo en la config del server:
 #   graphify suele vivir en un venv de pipx, así que "python3" del sistema NO puede importarlo.
 #   Este wrapper resuelve el intérprete en runtime (misma lógica que githooks/post-commit) → el
-#   .mcp.json queda portable y commiteable (sin paths absolutos ni "python3" hardcodeado), y cada
+#   comando queda portable (sin paths absolutos ni "python3" hardcodeado), y cada
 #   máquina resuelve su propio Python al lanzar el server.
 #
 # No bloqueante: si graphify no es importable o el grafo no existe, imprime una guía a stderr y sale
 # != 0. Claude Code marca el server como no disponible y el flujo /opsx cae al fallback GRAPH_REPORT.md.
 set -eu
 
-# --- ubicarse en el repo root (donde Claude Code lanza el server y donde vive el .mcp.json) ---
+# --- ubicarse en el repo root (donde Claude Code lanza el server) ---
 REPO_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
 cd "$REPO_ROOT" || exit 1
 

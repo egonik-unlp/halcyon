@@ -8,6 +8,8 @@ package mcp
 // store), and `reconcile`, which prompts the owner one question at a time; the agent lists the questions
 // with `report` and records their answers with the `edit_*` tools.
 
+import "halcyon/internal/lang"
+
 type kind int
 
 const (
@@ -43,7 +45,7 @@ const ownerOnly = " Records the user's decision: call it only after they gave it
 // Shared parameters.
 var (
 	pApp    = param{name: "id", kind: str, desc: "application id", req: true}
-	pLang   = param{name: "lang", kind: str, desc: "language", req: true, enum: []string{"en", "es"}}
+	pLang   = param{name: "lang", kind: str, desc: "language", req: true, enum: lang.Codes()}
 	pCand   = param{name: "id", kind: str, desc: "candidate id", req: true}
 	pPropID = param{name: "id", kind: str, desc: "proposal id (date-fileid, or the file id when unambiguous)", req: true}
 	pFile   = func(desc string, req bool) param {
@@ -108,7 +110,7 @@ var specs = []spec{
 		params: []param{{name: "path", kind: str, desc: "file to store (relative to the repository root, or absolute)", req: true},
 			{name: "kind", kind: str, flag: "kind", desc: "document kind", req: true},
 			{name: "authorship", kind: str, flag: "authorship", desc: "who wrote it (default other)", enum: []string{"self", "ai-assisted", "other"}},
-			{name: "lang", kind: str, flag: "lang", desc: "language", enum: []string{"en", "es"}},
+			{name: "lang", kind: str, flag: "lang", desc: "language", enum: lang.Codes()},
 			{name: "label", kind: str, flag: "label", desc: "short label"}}},
 	{name: "doc_authorship", cmd: []string{"doc", "authorship"}, owner: true, desc: "Re-attribute a document.",
 		params: []param{{name: "id", kind: str, desc: "document id", req: true},
@@ -208,7 +210,7 @@ var specs = []spec{
 			{name: "agreed", kind: str, flag: "agreed", desc: "YYYY-MM-DD the user agreed", req: true},
 			{name: "context", kind: str, flag: "context", desc: "what they agreed to and where", req: true},
 			{name: "key", kind: str, flag: "key", desc: "key"},
-			{name: "lang", kind: str, flag: "lang", desc: "language", enum: []string{"en", "es"}},
+			{name: "lang", kind: str, flag: "lang", desc: "language", enum: lang.Codes()},
 			{name: "section", kind: str, flag: "section", desc: "section"}}},
 	{name: "search_answers_delete", cmd: []string{"search", "answers", "delete"}, owner: true, desc: "Delete a standing answer.",
 		params: []param{{name: "key", kind: str, desc: "answer key", req: true}}},
@@ -278,7 +280,7 @@ var specs = []spec{
 		params: []param{{name: "key", kind: str, desc: "one setting"}}},
 	{name: "config_set", cmd: []string{"config"}, owner: true,
 		desc: "Set or clear a store-wide setting.",
-		params: []param{{name: "key", kind: str, desc: "setting", req: true, enum: []string{"owner.name", "gmail.blockedDomains", "gmail.since", "export.schemaBase"}},
+		params: []param{{name: "key", kind: str, desc: "setting", req: true, enum: []string{"languages", "owner.name", "gmail.blockedDomains", "gmail.since", "export.schemaBase"}},
 			{name: "value", kind: str, desc: "new value (omit with unset)"},
 			{name: "unset", kind: boolean, flag: "unset", desc: "clear the setting"}}},
 	{name: "voice_show", cmd: []string{"voice", "show"}, readOnly: true,
@@ -290,7 +292,7 @@ var specs = []spec{
 			{name: "comment", kind: str, flag: "comment", desc: "their comment, in their words", req: true},
 			{name: "edited", kind: str, flag: "edited", desc: "their edit, if any"},
 			{name: "application", kind: str, flag: "application", desc: "application id"},
-			{name: "lang", kind: str, flag: "lang", desc: "language", enum: []string{"en", "es"}}}},
+			{name: "lang", kind: str, flag: "lang", desc: "language", enum: lang.Codes()}}},
 
 	// Gmail and the sweep. `gmail auth` and `gmail client` have no tool: they open Google's consent
 	// page or take the OAuth client secret, both the owner's to do in the terminal.
@@ -342,7 +344,7 @@ var specs = []spec{
 			{name: "all", kind: boolean, flag: "all", desc: "every stored letter"},
 			pFile("letter markdown (with recipient and lang)", false),
 			{name: "recipient", kind: str, flag: "recipient", desc: "company"},
-			{name: "lang", kind: str, flag: "lang", desc: "language", enum: []string{"en", "es"}},
+			{name: "lang", kind: str, flag: "lang", desc: "language", enum: lang.Codes()},
 			{name: "application", kind: str, flag: "application", desc: "application id"},
 			{name: "date", kind: str, flag: "date", desc: "YYYY-MM-DD"},
 			{name: "base", kind: str, flag: "base", desc: "base view"},
@@ -360,7 +362,7 @@ var specs = []spec{
 			{name: "out", kind: str, flag: "out", desc: "output folder (default .halcyon/working/cv)"}}},
 	{name: "pdf", cmd: []string{"pdf"}, desc: "Typeset the views as LaTeX and compile them.",
 		params: []param{{name: "view", kind: str, flag: "view", desc: "only this view"},
-			{name: "lang", kind: str, flag: "lang", desc: "language", enum: []string{"en", "es"}},
+			{name: "lang", kind: str, flag: "lang", desc: "language", enum: lang.Codes()},
 			{name: "budget", kind: integer, flag: "budget", desc: "page budget"},
 			{name: "no_compile", kind: boolean, flag: "no-compile", desc: "write the .tex only"},
 			{name: "out", kind: str, flag: "out", desc: "output folder (default out/latex)"}}},

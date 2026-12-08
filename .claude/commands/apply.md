@@ -28,7 +28,8 @@ order given. Each gets its own review and its own submit. With no input, run `ca
 **Ground rules.** The specs `job-applications`, `job-search`, `agent-interface` and `cv-views` in
 `openspec/specs/` (until the change is archived: `openspec/changes/add-halcyon-career-harness/specs/`), plus the
 `/letter` rules for the letter.
-- Read `page_show profile/targets`, `search_targets` and `search_answers` at the start. Don't rely on memory
+- Read `page_show profile/targets`, `page_show profile/search`, `search_targets` and `search_answers` at
+  the start. Don't rely on memory
   for targets or answers. If a memory disagrees with the store, use the store and mention the mismatch.
 - Stop only for: a fit-gate flag, the review block, a form question the standing answers don't cover, and
   anything in the "Never" list above.
@@ -56,15 +57,16 @@ Run `search_fit` with the posting's `role`, `company`, `location` and `mode` (or
 ### 4. Record and history
 
 1. `app_new` with `company`, `role`, `url` and `posting_text`.
-2. List any `earlier` applications to the same company with their stages, before going on. With many
-   (Mercado Libre), list role and stage per line.
+2. List any `earlier` applications to the same company with their stages, before going on. With many,
+   list role and stage per line.
 3. If the posting came from a candidate: `cand_link` (`id`, `app`).
 
 ### 5. Look at the form first
 
 Open the application form in Chrome, without filling anything yet, and note:
-- **channel:** `linkedin-easy-apply`, `greenhouse`, `lever`, `eightfold`, `workable`, `hiringroom`,
-  `getonbrd`, `zonajobs`, `bumeran` or `company-site`;
+- **channel:** where the form lives, as a short lowercase name: one of the job sites in the search
+  profile's sources (`page_show profile/search`, read at the start), an applicant system such as
+  `greenhouse`, `lever`, `workable` or `eightfold`, `linkedin-easy-apply`, or `company-site`;
 - **sign-in:** whether it needs one, and with which of the user's accounts (`gmail_status` lists the inboxes;
   ask which one a site uses if it isn't obvious). If it needs an account that doesn't exist, stop and ask
   the user to create it.

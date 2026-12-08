@@ -29,14 +29,15 @@ func (a Authorship) Valid() bool {
 
 // Document kinds used across halcyon. The column is free text so new kinds need no migration.
 const (
-	KindSource   = "source"   // a reconciliation source (records → claims)
-	KindProposal = "proposal" // a proposed source or hint file in the review queue
-	KindPosting  = "posting"  // a job posting
-	KindEmail    = "email"    // a fetched mail
-	KindSample   = "sample"   // a writing sample (voice)
-	KindArtifact = "artifact" // a rendered letter / CV / answers file
-	KindFile     = "file"     // any other file belonging to an application
-	KindNote     = "note"     // free text (profile files, research, …)
+	KindSource    = "source"    // a reconciliation source (records → claims)
+	KindProposal  = "proposal"  // a proposed source or hint file in the review queue
+	KindPosting   = "posting"   // a job posting
+	KindEmail     = "email"     // a fetched mail
+	KindSample    = "sample"    // a writing sample (voice)
+	KindInterview = "interview" // an onboarding interview transcript: numbered question headings, the owner's answers verbatim
+	KindArtifact  = "artifact"  // a rendered letter / CV / answers file
+	KindFile      = "file"      // any other file belonging to an application
+	KindNote      = "note"      // free text (profile files, research, …)
 )
 
 // Document is a stored raw document.

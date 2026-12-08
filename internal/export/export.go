@@ -20,15 +20,16 @@ const DefaultSchemaBase = "urn:halcyon:"
 
 // ViewSchema and DatabankSchema are the published JSON Schemas (the ones a website can generate its
 // types from). base prefixes their $id: "https://example.org/cv/" gives
-// "https://example.org/cv/CvView.schema.json"; empty means DefaultSchemaBase.
-func ViewSchema(base string) *domain.OMap {
+// "https://example.org/cv/CvView.schema.json"; empty means DefaultSchemaBase. Text members are the
+// store's languages (langs, main first): for en, es the schemas are the ones project-cv published.
+func ViewSchema(base string, langs []string) *domain.OMap {
 	return domain.JSONSchema(domain.ViewExport{}, schemaID(base, "CvView"), "CvView",
-		"One CV: a view's structure plus only the records that view shows. Describes out/cv.json and every file in out/views/.")
+		"One CV: a view's structure plus only the records that view shows. Describes out/cv.json and every file in out/views/.", langs)
 }
 
-func DatabankSchema(base string) *domain.OMap {
+func DatabankSchema(base string, langs []string) *domain.OMap {
 	return domain.JSONSchema(domain.PublicDatabank{}, schemaID(base, "Databank"), "Databank",
-		"Every CV record, in no particular arrangement.")
+		"Every CV record, in no particular arrangement.", langs)
 }
 
 func schemaID(base, name string) string {
@@ -80,10 +81,10 @@ func Public(dir string, p *projection.PublicSet, schemaBase string) ([]string, e
 		written = append(written, name)
 		return nil
 	}
-	if err := write("databank.schema.json", DatabankSchema(schemaBase)); err != nil {
+	if err := write("databank.schema.json", DatabankSchema(schemaBase, p.Languages)); err != nil {
 		return written, err
 	}
-	if err := write("view.schema.json", ViewSchema(schemaBase)); err != nil {
+	if err := write("view.schema.json", ViewSchema(schemaBase, p.Languages)); err != nil {
 		return written, err
 	}
 	db, err := databankDocument(p.Databank)

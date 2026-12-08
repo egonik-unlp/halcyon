@@ -18,7 +18,7 @@ func TestDescribeMatchesProjectCV(t *testing.T) {
 	if err := json.Unmarshal(b, &want); err != nil {
 		t.Fatal(err)
 	}
-	gb, err := json.Marshal(DescribeMap())
+	gb, err := json.Marshal(DescribeMap([]string{"en", "es"}))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,0 +1,62 @@
+{
+  "id": "onboard-cv",
+  "label": "Tamsin's CV: profile, contact, positions, contributions, project, education, skills",
+  "document": "cv.md (the CV Tamsin gave at onboarding)",
+  "lang": "en",
+  "priority": 1,
+  "notes": "Everything here is stated in the CV. Skill levels follow its 'daily' and 'working' lists.",
+  "inbox": {"questions": [], "schemaGaps": []},
+  "records": [
+    {"collection": "profile", "key": "main", "fields": {
+      "givenName": "Tamsin", "familyName": "Okafor", "fullName": "Tamsin Okafor",
+      "headline": {"en": "Backend engineer"},
+      "location": {"city": "Wellington", "country": "New Zealand"}}},
+    {"collection": "contact", "key": "email", "fields": {
+      "kind": "email", "label": "Email", "value": "tamsin.okafor@example.org", "visibility": "public"}},
+    {"collection": "links", "key": "github", "fields": {"platform": "GitHub", "url": "https://example.org/tokafor-example"}},
+    {"collection": "positions", "key": "kereru", "fields": {
+      "organization": "Kererū Payments", "role": {"en": "Senior Backend Engineer"}, "kind": "industry",
+      "period": {"start": "2021-03", "end": null, "ongoing": true},
+      "technologies": ["Kotlin", "Kafka", "PostgreSQL"]}},
+    {"collection": "positions", "key": "harbour", "fields": {
+      "organization": "Harbour Freight Systems", "role": {"en": "Backend Developer"}, "kind": "industry",
+      "period": {"start": "2017-02", "end": "2021-02", "ongoing": false},
+      "technologies": ["Java", "Spring Boot", "PostgreSQL"]}},
+    {"collection": "contributions", "key": "settlement-stream", "fields": {
+      "position": "kereru", "title": {"en": "Event-driven card settlement"},
+      "summary": {"en": "Moved card settlement from a nightly batch to an event stream."},
+      "clientVisibility": "public", "role": "lead",
+      "period": {"start": "2021-03", "end": null, "ongoing": true},
+      "outcomes": [{"en": "Settlement lands in minutes instead of the next morning."}],
+      "methods": ["event streaming"], "technologies": ["Kotlin", "Kafka"], "evidence": []}},
+    {"collection": "contributions", "key": "pg-upgrade", "fields": {
+      "position": "kereru", "title": {"en": "PostgreSQL 11 to 15 upgrade"},
+      "summary": {"en": "Led the PostgreSQL upgrade across 14 services."},
+      "clientVisibility": "public", "role": "lead",
+      "period": {"start": "2021-03", "end": null, "ongoing": true},
+      "outcomes": [{"en": "No customer-facing downtime."}],
+      "methods": [], "technologies": ["PostgreSQL"], "evidence": []}},
+    {"collection": "contributions", "key": "booking-api", "fields": {
+      "position": "harbour", "title": {"en": "Container slot booking API"},
+      "summary": {"en": "Built the booking API for container slots."},
+      "clientVisibility": "public", "role": "contributor",
+      "period": {"start": "2017-02", "end": "2021-02", "ongoing": false},
+      "outcomes": [{"en": "Cut the nightly reconciliation job from four hours to 35 minutes."}],
+      "methods": [], "technologies": ["Java", "Spring Boot", "PostgreSQL"], "evidence": []}},
+    {"collection": "projects", "key": "pg-tidy", "fields": {
+      "name": "pg-tidy", "summary": {"en": "A command-line tool that finds unused PostgreSQL indexes."},
+      "repository": "https://example.org/tokafor/pg-tidy", "languages": ["Go"], "role": "creator", "status": "active"}},
+    {"collection": "education", "key": "vuw", "fields": {
+      "degree": {"en": "BE (Hons) in Software Engineering"}, "level": "undergraduate",
+      "institution": "Victoria University of Wellington",
+      "period": {"start": "2012", "end": "2016", "ongoing": false}, "status": "completed"}},
+    {"collection": "skills", "key": "backend", "fields": {
+      "label": {"en": "Backend"},
+      "items": [{"name": "Kotlin", "level": "primary"}, {"name": "Java", "level": "primary"},
+                {"name": "PostgreSQL", "level": "primary"}, {"name": "Kafka", "level": "primary"},
+                {"name": "Go", "level": "working"}]}},
+    {"collection": "skills", "key": "infrastructure", "fields": {
+      "label": {"en": "Infrastructure"},
+      "items": [{"name": "Terraform", "level": "working"}, {"name": "AWS", "level": "working"}]}}
+  ]
+}

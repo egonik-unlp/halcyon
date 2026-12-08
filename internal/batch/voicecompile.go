@@ -9,9 +9,11 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 
+	"halcyon/internal/lang"
 	"halcyon/internal/store"
 	"halcyon/internal/voice"
 )
@@ -57,8 +59,37 @@ type Evidence struct {
 	Pending      []voice.RuleProposal `json:"pendingRules"`
 }
 
+// questionHeading is how an interview transcript marks a question: a numbered heading, "## 3. …".
+var questionHeading = regexp.MustCompile(`^#{1,6}[ \t]+\d+[.)][ \t]`)
+
+// InterviewAnswers keeps only what the owner wrote in an interview transcript (design O4): the body
+// under each numbered question heading. The headings, and anything before the first one, are the
+// agent's words, so they are never evidence of how the owner writes.
+func InterviewAnswers(text string) string {
+	var answers []string
+	var cur []string
+	in := false
+	flush := func() {
+		if a := strings.TrimSpace(strings.Join(cur, "\n")); in && a != "" {
+			answers = append(answers, a)
+		}
+		cur = nil
+	}
+	for _, line := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
+		if questionHeading.MatchString(line) {
+			flush()
+			in = true
+			continue
+		}
+		cur = append(cur, line)
+	}
+	flush()
+	return strings.Join(answers, "\n\n")
+}
+
 // VoiceEvidence gathers the owner's own texts (documents with authorship self whose content is text),
-// the voice page and the rule proposals already waiting.
+// the voice page and the rule proposals already waiting. From an interview transcript it takes only
+// the answers.
 func VoiceEvidence(q store.Queryer) (*Evidence, error) {
 	docs, err := store.ListDocuments(q, "")
 	if err != nil {
@@ -78,8 +109,12 @@ func VoiceEvidence(q store.Queryer) (*Evidence, error) {
 		if err != nil {
 			return nil, err
 		}
-		total += len(b)
-		ev.Samples = append(ev.Samples, Sample{ID: d.ID, Label: d.Label, Lang: d.Lang, Text: string(b)})
+		text := string(b)
+		if d.Kind == store.KindInterview {
+			text = InterviewAnswers(text)
+		}
+		total += len(text)
+		ev.Samples = append(ev.Samples, Sample{ID: d.ID, Label: d.Label, Lang: d.Lang, Text: text})
 	}
 	if total > maxSampleChars {
 		return nil, fmt.Errorf("your samples add up to %d characters, more than one compile reads (%d): mark fewer documents as self", total, maxSampleChars)
@@ -196,7 +231,7 @@ func (j VoiceSubmit) Run(_ context.Context, r *Run) error {
 			r.Output(map[string]any{"dropped": "observation", "text": o.Text, "why": "cites none of your own writing"})
 			continue
 		}
-		if o.Lang != "en" && o.Lang != "es" {
+		if !lang.Known(o.Lang) {
 			o.Lang = ""
 		}
 		o.Cites = cites

@@ -206,8 +206,12 @@ func Project(data Data, viewKey string, keepEmpty bool) Data {
 			source, present := data[name]
 			records, isList := source.([]any)
 			if !isList {
-				// A singleton such as `metrics` is carried whole.
+				// A singleton such as `metrics` is carried whole, unless every metrics section of the
+				// view names its counts: then only those.
 				if present {
+					if name == "metrics" {
+						source = metricsFor(obj(source), sections)
+					}
 					out[name] = source
 					total++
 				}
@@ -266,4 +270,29 @@ func orEmpty(l []any) []any {
 		return []any{}
 	}
 	return l
+}
+
+// metricsFor is the part of the metrics a view's sections show: the counts their `include` lists name,
+// or all of them when a metrics section has no list (it shows the default counts, design M3).
+func metricsFor(m Data, sections []Data) Data {
+	named := map[string]bool{}
+	for _, s := range sections {
+		if !slices.Contains(strs(s["contains"]), "metrics") {
+			continue
+		}
+		include := strs(s["include"])
+		if len(include) == 0 {
+			return m
+		}
+		for _, n := range include {
+			named[n] = true
+		}
+	}
+	out := Data{}
+	for k, v := range m {
+		if named[k] {
+			out[k] = v
+		}
+	}
+	return out
 }

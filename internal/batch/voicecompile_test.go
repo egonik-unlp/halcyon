@@ -179,3 +179,45 @@ func TestVoiceSubmit(t *testing.T) {
 		t.Fatal("unknown field accepted")
 	}
 }
+
+const transcript = "# Onboarding interview, session 1\n\nNotes from the agent.\n\n" +
+	"## 1. What do you do now?\n\nI keep payment systems up.\nMostly Go.\n\n" +
+	"## 2. Which work are you proudest of?\n\n" +
+	"## 3) Anything else?\r\n\r\nNo. ## 4. is not a heading here.\n"
+
+func TestInterviewAnswers(t *testing.T) {
+	got := InterviewAnswers(transcript)
+	want := "I keep payment systems up.\nMostly Go.\n\nNo. ## 4. is not a heading here."
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+// From an interview, the compile sees what the owner answered and none of the agent's questions.
+func TestVoiceEvidenceFromAnInterview(t *testing.T) {
+	rn := newRunner(t)
+	var id string
+	if err := rn.Store.Write(context.Background(), store.ActorCLI, "seed", func(tx *store.Tx) error {
+		d, _, err := tx.Ingest(store.NewDocument{Kind: store.KindInterview, Bytes: []byte(transcript), Mime: "text/markdown; charset=utf-8", Authorship: store.AuthorSelf, Lang: "en"})
+		id = d.ID
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	ev, err := VoiceEvidence(rn.Store.R())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ev.Samples) != 1 || ev.Samples[0].ID != id {
+		t.Fatalf("samples: %+v", ev.Samples)
+	}
+	text := ev.Samples[0].Text
+	for _, q := range []string{"What do you do now", "proudest", "Anything else", "Notes from the agent", "Onboarding interview"} {
+		if strings.Contains(text, q) {
+			t.Errorf("the agent's words reached the evidence: %q in %q", q, text)
+		}
+	}
+	if !strings.Contains(text, "I keep payment systems up.") {
+		t.Errorf("an answer is missing: %q", text)
+	}
+}

@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"halcyon/internal/lang"
 	"slices"
 	"strings"
 	"time"
@@ -232,8 +233,8 @@ func Propose(tx *store.Tx, raw []byte, origin, appID string) (*Proposal, error) 
 	if err != nil {
 		return nil, err
 	}
-	if src.Label == "" || src.Document == "" || (src.Lang != "en" && src.Lang != "es") || len(src.Records) == 0 {
-		return nil, errors.New("a proposal needs a label, the document it comes from, lang en or es, and at least one record")
+	if src.Label == "" || src.Document == "" || !lang.Known(src.Lang) || len(src.Records) == 0 {
+		return nil, errors.New("a proposal needs a label, the document it comes from, a supported lang (the document's language), and at least one record")
 	}
 	if _, err := reconcile.ExtractClaims(src); err != nil {
 		return nil, fmt.Errorf("the proposal's records: %w", err)
@@ -411,12 +412,23 @@ func errorKeys(b *reconcile.Built) map[string]bool {
 	return out
 }
 
+// issueKeys are the schema issues a build already had, as "path: message". An accept is refused only for
+// issues it adds: a databank that does not validate yet (a first proposal over an empty store, say) can
+// still grow one source at a time.
+func issueKeys(b *reconcile.Built) map[string]bool {
+	out := map[string]bool{}
+	for _, i := range b.Issues {
+		out[i.Path+": "+i.Message] = true
+	}
+	return out
+}
+
 func build(q store.Queryer, now time.Time) (*reconcile.Built, error) {
 	l, err := databank.Load(q)
 	if err != nil {
 		return nil, err
 	}
-	return reconcile.Build(l.Sources, l.PerSource, l.Decisions, now, reconcile.Options{}), nil
+	return reconcile.Build(l.Sources, l.PerSource, l.Decisions, now, l.Options(reconcile.Options{})), nil
 }
 
 // AcceptResult is what accepting did.
@@ -434,8 +446,8 @@ func (e *BuildRefused) Error() string {
 }
 
 // Accept accepts a proposal. A hints proposal just becomes usable. A facts proposal becomes a source
-// (without the records left out) and is kept only if the data still validates and no new error
-// appears; its conflicts become reconciliation questions. Run it inside a write, which a refused
+// (without the records left out) and is kept only if it adds no schema issue and no error the build
+// did not already have; its conflicts become reconciliation questions. Run it inside a write, which a refused
 // accept rolls back.
 func Accept(tx *store.Tx, id string, exclude []string) (*AcceptResult, error) {
 	p, err := Get(tx, id)
@@ -512,16 +524,19 @@ func Accept(tx *store.Tx, id string, exclude []string) (*AcceptResult, error) {
 			return nil, err
 		}
 		was := errorKeys(before)
+		had := issueKeys(before)
 		var details []string
 		for _, i := range after.Issues {
-			details = append(details, i.Path+": "+i.Message)
+			if !had[i.Path+": "+i.Message] {
+				details = append(details, i.Path+": "+i.Message)
+			}
 		}
 		for _, w := range after.Warnings {
 			if w.Severity == "error" && !was[w.Code+" "+w.Path] && !reconcileCodes[w.Code] {
 				details = append(details, w.Path+": "+w.Message)
 			}
 		}
-		if after.Data == nil || len(details) > 0 {
+		if len(details) > 0 {
 			return nil, &BuildRefused{Details: details}
 		}
 		res.Source = src.ID

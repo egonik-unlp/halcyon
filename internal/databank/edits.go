@@ -130,7 +130,7 @@ func AddRecord(tx *store.Tx, collection, key string, fields map[string]any, orig
 	if _, err := DeleteDecision(tx, collection+"/"+key); err != nil {
 		return err
 	}
-	seed := domain.Seed(collection)
+	seed := domain.Seed(collection, Languages(tx))
 	for f, v := range fields {
 		seed[f] = v
 	}

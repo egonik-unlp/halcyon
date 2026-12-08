@@ -120,12 +120,3 @@ func (f *fakeGmail) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(404)
 	}
 }
-
-func (f *fakeGmail) labelID(name string) string {
-	for _, l := range f.labels {
-		if l["name"] == name {
-			return l["id"]
-		}
-	}
-	return ""
-}

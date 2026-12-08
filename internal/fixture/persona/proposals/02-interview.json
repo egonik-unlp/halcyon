@@ -1,0 +1,20 @@
+{
+  "id": "onboard-interview-1",
+  "label": "Interview, session 1: on-call runbooks, a summary",
+  "document": "interview-1.md (onboarding interview, session 1)",
+  "lang": "en",
+  "priority": 1,
+  "notes": "Answer 1: the on-call runbooks. Answers 1 and 2: the summary, in Tamsin's words. The payout-ticket figure in answer 2 is 'roughly half', so it stays out until a document states it.",
+  "inbox": {"questions": [], "schemaGaps": []},
+  "records": [
+    {"collection": "contributions", "key": "on-call-runbooks", "fields": {
+      "position": "kereru", "title": {"en": "On-call runbooks"},
+      "summary": {"en": "Wrote most of the settlement team's on-call runbooks."},
+      "clientVisibility": "public", "role": "lead",
+      "period": {"start": "2021-03", "end": null, "ongoing": true},
+      "outcomes": [], "methods": [], "technologies": [], "evidence": []}},
+    {"collection": "summary", "key": "main", "fields": {
+      "order": 1,
+      "text": {"en": "Backend engineer who looks after money in motion: Kotlin services on Kafka and PostgreSQL, and the runbooks that keep them up."}}}
+  ]
+}

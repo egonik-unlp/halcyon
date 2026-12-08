@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -118,7 +119,8 @@ func om(kv ...any) *OMap {
 }
 
 type schemaGen struct {
-	defs *OMap // name → body, in the order first met (depth-first, as zod registers them)
+	defs  *OMap    // name → body, in the order first met (depth-first, as zod registers them)
+	langs []string // the store's languages: one required member per language in every text
 }
 
 func (g *schemaGen) typeSchema(t reflect.Type, tags map[string]string) *OMap {
@@ -131,10 +133,18 @@ func (g *schemaGen) typeSchema(t reflect.Type, tags map[string]string) *OMap {
 				body = om("type", "string", "pattern", stringTypes[t]["pattern"])
 			case reflect.TypeFor[Visibility](), reflect.TypeFor[Confidence]():
 				body = om("type", "string", "enum", stringTypes[t]["enum"])
+			case reflect.TypeFor[Bilingual]():
+				body = g.textSchema()
+			case reflect.TypeFor[Metrics]():
+				body = g.metricsSchema()
 			default:
 				body = g.objectSchema(t)
 			}
-			body.Set("title", n[0]).Set("description", n[1])
+			desc := n[1]
+			if t == reflect.TypeFor[Bilingual]() {
+				desc = textDescription(len(g.langs))
+			}
+			body.Set("title", n[0]).Set("description", desc)
 			g.defs.Set(n[0], body)
 		}
 		return om("$ref", "#/$defs/"+n[0])
@@ -142,6 +152,9 @@ func (g *schemaGen) typeSchema(t reflect.Type, tags map[string]string) *OMap {
 	switch t.Kind() {
 	case reflect.String:
 		s := om("type", "string")
+		if _, ok := tags["langs"]; ok {
+			tags = withEnum(tags, langEnum(g.langs))
+		}
 		if e, ok := tags["enum"]; ok {
 			var vals []any
 			for _, v := range strings.Split(e, "|") {
@@ -212,10 +225,52 @@ func (g *schemaGen) objectSchema(t reflect.Type) *OMap {
 	return out.Set("additionalProperties", false)
 }
 
+// textSchema is Bilingual's body: one required, non-empty string per configured language, in the
+// setting's order, and nothing else.
+func (g *schemaGen) textSchema() *OMap {
+	props := &OMap{}
+	required := []any{}
+	for _, l := range g.langs {
+		props.Set(l, om("type", "string", "minLength", 1))
+		required = append(required, l)
+	}
+	out := om("type", "object", "properties", props)
+	if len(required) > 0 {
+		out.Set("required", required)
+	}
+	return out.Set("additionalProperties", false)
+}
+
+// metricsSchema is Metrics' body: the legacy counts as optional typed members, and any other count as
+// a number (design M1).
+func (g *schemaGen) metricsSchema() *OMap {
+	props := &OMap{}
+	for _, m := range legacyMetrics {
+		tags := map[string]string{}
+		if m.Integer {
+			tags["int"] = ""
+		}
+		props.Set(m.Name, g.typeSchema(reflect.TypeFor[float64](), tags))
+	}
+	return om("type", "object", "properties", props, "additionalProperties", om("type", "number"))
+}
+
+// textDescription is Bilingual's description for a number of languages.
+func textDescription(n int) string {
+	switch n {
+	case 1:
+		return "Text in the site language; it is always present."
+	case 2:
+		return "Text in both site languages; both are always present."
+	}
+	return "Text in every site language; all are always present."
+}
+
 // JSONSchema returns the draft 2020-12 JSON Schema of a root type (one of CV, PublicDatabank,
-// ViewExport), with every named type under $defs, member for member in zod's order.
-func JSONSchema(root any, id, title, description string) *OMap {
-	g := &schemaGen{defs: &OMap{}}
+// ViewExport), with every named type under $defs, member for member in zod's order. Text members are
+// the store's languages (langs, main first).
+func JSONSchema(root any, id, title, description string, langs []string) *OMap {
+	g := &schemaGen{defs: &OMap{}, langs: langs}
 	body := g.objectSchema(reflect.TypeOf(root))
 	out := om("$id", id, "title", title, "description", description, "$schema", "https://json-schema.org/draft/2020-12/schema")
 	for _, k := range body.Keys() {
@@ -233,11 +288,38 @@ type Issue struct {
 	Message string `json:"message"`
 }
 
-// Validate checks a generic JSON value (as canonical.Decode returns) against the schema of root.
-func Validate(v any, root any) []Issue {
+// Validate checks a generic JSON value (as canonical.Decode returns) against the schema of root, with
+// text required in every one of langs (the store's languages, main first). With no languages, text
+// is not checked for any: the build reports the missing setting once instead.
+func Validate(v any, root any, langs []string) []Issue {
 	var issues []Issue
-	validate(&issues, nil, v, reflect.TypeOf(root), nil)
+	validate(&issues, langs, nil, v, reflect.TypeOf(root), nil)
 	return issues
+}
+
+func sortedKeys(m map[string]any) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	return keys
+}
+
+// langEnum is the `language` enum of a view: the configured languages, then `both`, which means all of
+// them (design L6).
+func langEnum(langs []string) string {
+	return strings.Join(append(append([]string{}, langs...), "both"), "|")
+}
+
+func withEnum(tags map[string]string, enum string) map[string]string {
+	out := map[string]string{"enum": enum}
+	for k, v := range tags {
+		if k != "langs" {
+			out[k] = v
+		}
+	}
+	return out
 }
 
 func join(path []string) string {
@@ -265,13 +347,55 @@ func typeName(v any) string {
 	return fmt.Sprintf("%T", v)
 }
 
-func validate(issues *[]Issue, path []string, v any, t reflect.Type, tags map[string]string) {
+func validate(issues *[]Issue, langs []string, path []string, v any, t reflect.Type, tags map[string]string) {
 	add := func(msg string, args ...any) {
 		*issues = append(*issues, Issue{join(path), fmt.Sprintf(msg, args...)})
 	}
 	expect := func(want string) { add("Invalid input: expected %s, received %s", want, typeName(v)) }
 
 	switch t {
+	case reflect.TypeFor[Bilingual]():
+		m, ok := v.(map[string]any)
+		if !ok {
+			expect("object")
+			return
+		}
+		for _, l := range langs {
+			p := append(append([]string{}, path...), l)
+			x, present := m[l]
+			if !present {
+				*issues = append(*issues, Issue{join(p), "Invalid input: expected string, received undefined"})
+				continue
+			}
+			validate(issues, langs, p, x, reflect.TypeFor[string](), map[string]string{"minlen": "1"})
+		}
+		if langs == nil {
+			// Languages not set: the build reports that once instead of once per text.
+			for k, x := range m {
+				if _, isStr := x.(string); !isStr {
+					*issues = append(*issues, Issue{join(append(append([]string{}, path...), k)), "Invalid input: expected string, received " + typeName(x)})
+				}
+			}
+		}
+		return
+	case reflect.TypeFor[Metrics]():
+		m, ok := v.(map[string]any)
+		if !ok {
+			expect("object")
+			return
+		}
+		integer := map[string]bool{}
+		for _, lm := range legacyMetrics {
+			integer[lm.Name] = lm.Integer
+		}
+		for _, k := range sortedKeys(m) {
+			tags := map[string]string{}
+			if integer[k] {
+				tags["int"] = ""
+			}
+			validate(issues, langs, append(append([]string{}, path...), k), m[k], reflect.TypeFor[float64](), tags)
+		}
+		return
 	case reflect.TypeFor[PartialDate]():
 		s, ok := v.(string)
 		if !ok {
@@ -310,6 +434,9 @@ func validate(issues *[]Issue, path []string, v any, t reflect.Type, tags map[st
 		if !ok {
 			expect("string")
 			return
+		}
+		if _, ok := tags["langs"]; ok {
+			tags = withEnum(tags, langEnum(langs))
 		}
 		if e, ok := tags["enum"]; ok {
 			opts := strings.Split(e, "|")
@@ -380,7 +507,7 @@ func validate(issues *[]Issue, path []string, v any, t reflect.Type, tags map[st
 			}
 		}
 		for i, e := range list {
-			validate(issues, append(append([]string{}, path...), strconv.Itoa(i)), e, t.Elem(), nil)
+			validate(issues, langs, append(append([]string{}, path...), strconv.Itoa(i)), e, t.Elem(), nil)
 		}
 	case reflect.Struct:
 		m, ok := v.(map[string]any)
@@ -400,7 +527,7 @@ func validate(issues *[]Issue, path []string, v any, t reflect.Type, tags map[st
 			case fv == nil && f.nullable:
 				continue
 			}
-			validate(issues, p, fv, f.typ, f.tags)
+			validate(issues, langs, p, fv, f.typ, f.tags)
 		}
 	}
 }
@@ -442,17 +569,51 @@ func quoteAll(xs []string) []string {
 }
 
 // Decode validates a generic value against T and, when it is valid, decodes it into T (dropping any
-// member the schema does not know, as zod's parse does).
-func Decode[T any](v any) (*T, []Issue) {
+// member the schema does not know, as zod's parse does: text in a language that is not configured
+// included).
+func Decode[T any](v any, langs []string) (*T, []Issue) {
 	var zero T
-	if issues := Validate(v, zero); len(issues) > 0 {
+	if issues := Validate(v, zero, langs); len(issues) > 0 {
 		return nil, issues
 	}
 	out := new(T)
 	if err := json.Unmarshal(canonical.Marshal(v), out); err != nil {
 		return nil, []Issue{{"(root)", err.Error()}}
 	}
+	if langs != nil {
+		pruneLangs(reflect.ValueOf(out).Elem(), langs)
+	}
 	return out, nil
+}
+
+// pruneLangs drops, in place, every text's members outside langs.
+func pruneLangs(v reflect.Value, langs []string) {
+	switch v.Kind() {
+	case reflect.Pointer, reflect.Interface:
+		if !v.IsNil() {
+			pruneLangs(v.Elem(), langs)
+		}
+	case reflect.Struct:
+		for i := 0; i < v.NumField(); i++ {
+			if v.Type().Field(i).IsExported() {
+				pruneLangs(v.Field(i), langs)
+			}
+		}
+	case reflect.Slice:
+		for i := 0; i < v.Len(); i++ {
+			pruneLangs(v.Index(i), langs)
+		}
+	case reflect.Map:
+		if v.Type() != reflect.TypeFor[Bilingual]() || v.IsNil() {
+			return
+		}
+		b := v.Interface().(Bilingual)
+		for k := range b {
+			if !slices.Contains(langs, k) {
+				delete(b, k)
+			}
+		}
+	}
 }
 
 // ToGeneric turns a typed value back into the generic shapes canonical.Decode produces.

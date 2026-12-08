@@ -1,0 +1,42 @@
+{
+  "id": "onboard-views",
+  "label": "A first CV: one view with its sections and style",
+  "document": "onboarding: arranged from the accepted records",
+  "lang": "en",
+  "priority": 1,
+  "notes": "One industry view in English. Sections cover the collections the databank has; no metrics section, since Tamsin chose no counts.",
+  "inbox": {"questions": [], "schemaGaps": []},
+  "records": [
+    {"collection": "views", "key": "main", "fields": {
+      "label": {"en": "Backend"}, "order": 1, "language": "en", "isDefault": true}},
+    {"collection": "groups", "key": "main-body", "fields": {"view": "main", "label": {"en": "Main"}, "order": 1}},
+    {"collection": "sections", "key": "main-summary", "fields": {
+      "view": "main", "label": {"en": "Summary"}, "order": 1, "group": "main-body",
+      "contains": ["summary"], "collapsed": false, "visibility": "public"}},
+    {"collection": "sections", "key": "main-experience", "fields": {
+      "view": "main", "label": {"en": "Experience"}, "order": 2, "group": "main-body",
+      "contains": ["positions", "contributions"], "collapsed": false, "visibility": "public"}},
+    {"collection": "sections", "key": "main-projects", "fields": {
+      "view": "main", "label": {"en": "Projects"}, "order": 3, "group": "main-body",
+      "contains": ["projects"], "collapsed": false, "visibility": "public"}},
+    {"collection": "sections", "key": "main-education", "fields": {
+      "view": "main", "label": {"en": "Education"}, "order": 4, "group": "main-body",
+      "contains": ["education"], "collapsed": false, "visibility": "public"}},
+    {"collection": "sections", "key": "main-skills", "fields": {
+      "view": "main", "label": {"en": "Skills"}, "order": 5, "group": "main-body",
+      "contains": ["skills"], "collapsed": false, "visibility": "public"}},
+    {"collection": "styles", "key": "main-style", "fields": {
+      "view": "main",
+      "paper": "a4", "margin": 20, "baseFontSize": "11pt", "typeface": "source-sans", "headingTypeface": "match",
+      "density": "normal", "justify": false, "pageNumbers": "plain",
+      "accentColor": "#2f6f5e", "inkColor": "#1b1b19", "colorHeadings": true, "colorLinks": true,
+      "mastheadAlign": "left", "nameCase": "normal", "nameSize": "large", "showHeadline": true,
+      "contactLayout": "inline", "mastheadRule": "thin",
+      "sectionCase": "uppercase", "sectionRule": "rule", "sectionAlign": "left", "showGroupBands": false,
+      "pageBreakBeforeGroups": false,
+      "entryLayout": "date-right", "dateColumnWidth": 24, "dateFormat": "month-year", "entryTitleStyle": "bold",
+      "entryBullets": "dot", "technologies": "inline",
+      "publicationOrder": "as-arranged", "publicationNumbering": "none", "emphasizeSelf": false,
+      "publicationTitleStyle": "italic", "skillsLayout": "inline", "collapsedSections": "expand", "sectionNotes": "print"}}
+  ]
+}

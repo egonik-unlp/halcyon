@@ -54,7 +54,8 @@ applications to the same company, tell the user, with their stage, and read thei
 
 Always ask with AskUserQuestion, in one call with two questions:
 - **Format** (multi-select): Markdown draft, PDF.
-- **Language** (multi-select): English, Spanish. Suggest the posting's language first.
+- **Language** (multi-select): the languages in `config` (`languages`), by name. Suggest the posting's
+  language first. A posting in a language that isn't configured: say so, and offer the configured ones.
 
 Record the answer with `app_edit` (`formats`, `languages`).
 

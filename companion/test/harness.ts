@@ -63,6 +63,7 @@ export const pdfSha = createHash("sha256").update(pdf).digest("hex");
 export const state: Dashboard = {
   generatedAt: "2026-11-26T00:00:00.000Z",
   editable: false,
+  languages: ["en"],
   stages: { submitted: 1 },
   eventTypes: ["submitted"],
   applications: [

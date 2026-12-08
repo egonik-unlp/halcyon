@@ -16,7 +16,7 @@ func init() {
 		Usage: "search fit (--file POSTING.json | --role R [--company C] [--location L] [--mode remote|hybrid|onsite] [--text-file F])\n" +
 			"       search targets [--set TARGETS.json]   (set only after the owner agreed)\n" +
 			"       search answers [list]\n" +
-			"       search answers add --question Q --answer A --agreed YYYY-MM-DD --context C [--key K] [--lang en|es] [--section S]\n" +
+			"       search answers add --question Q --answer A --agreed YYYY-MM-DD --context C [--key K] [--lang LANG] [--section S]\n" +
 			"       search answers delete KEY",
 		Run: runSearch})
 }

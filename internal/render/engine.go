@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"halcyon/internal/lang"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -218,4 +219,18 @@ func OverBudget(what string, pages, budget int) string {
 		return ""
 	}
 	return fmt.Sprintf("%s runs to %d pages; its budget is %d. Cut content rather than shrinking the type.", what, pages, budget)
+}
+
+// InLanguage names the language of a document that did not compile (design L7): the .tex is written
+// either way, and a babel failure usually means the TeX setup lacks that language's support.
+func (r *Result) InLanguage(code string) *Result {
+	if r == nil || r.OK || r.Engine == "" {
+		return r
+	}
+	head := fmt.Sprintf("The %s (%s) document did not compile.", lang.Name(code), code)
+	if strings.Contains(strings.ToLower(r.Log), "babel") || strings.Contains(r.Log, "hyphenation") {
+		head += fmt.Sprintf(" The TeX setup seems to lack %s support (babel or its hyphenation patterns); install it, or use tectonic, which fetches it.", lang.Name(code))
+	}
+	r.Log = head + "\n\n" + r.Log
+	return r
 }

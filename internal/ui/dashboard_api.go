@@ -295,6 +295,7 @@ func (s *Server) localExtras(r *http.Request) (any, error) {
 // safe phrasing, a proposal's label, or a databank record's title.
 func (s *Server) citeLabels(q store.Queryer) func(string) *string {
 	var records map[string]any
+	var order []string
 	loaded := false
 	return func(ref string) *string {
 		switch {
@@ -313,6 +314,7 @@ func (s *Server) citeLabels(q store.Queryer) func(string) *string {
 			loaded = true
 			if b, err := build(q, s.Now()); err == nil && b.Data != nil {
 				records, _ = domain.ToGeneric(b.Data).(map[string]any)
+				order = b.Languages
 			}
 		}
 		collection, key, _ := strings.Cut(ref, "/")
@@ -335,7 +337,7 @@ func (s *Server) citeLabels(q store.Queryer) func(string) *string {
 					return &v
 				}
 			case map[string]any:
-				for _, l := range []string{"en", "es"} {
+				for _, l := range order {
 					if t, ok := v[l].(string); ok && strings.TrimSpace(t) != "" {
 						return &t
 					}

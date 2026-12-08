@@ -67,6 +67,7 @@ export async function api(path, method = "GET", body) {
 
 async function load() {
   state = await api("/api/state");
+  renderLanguageSwitches();
   if (!currentView || !state.views?.some((v) => v.key === currentView)) {
     currentView = (state.views?.find((v) => v.isDefault) ?? state.views?.[0])?.key ?? null;
   }
@@ -77,6 +78,17 @@ async function load() {
 }
 
 /* --------------------------------------------------------------- helpers -- */
+
+/** The language of a text field's path ("…/role.de" → "de"), when it ends in a configured one. */
+export function pathLang(path) {
+  const code = path.match(/\.([a-z]{2})$/)?.[1];
+  return code && (state?.languages ?? []).includes(code) ? code : null;
+}
+
+/** A language's English name, as the interface names it ("German"). */
+export function langName(code) {
+  return state?.languageNames?.[code] ?? code ?? "";
+}
 
 function visibleQuestions() {
   return state.questions.filter((q) => enabledKinds.has(q.kind) && !skipped.has(q.path));
@@ -119,13 +131,13 @@ function bucketFor(path, index) {
   const collection = path.slice(0, path.indexOf("/"));
 
   if (collection === "sections" || collection === "groups" || collection === "views") {
-    return { key: "__structure", label: { en: "Views & structure", es: "Vistas y estructura" }, rank: [98, 0] };
+    return { key: "__structure", label: "Views & structure", rank: [98, 0] };
   }
   const found = index.get(collection);
   if (found) return found;
   return {
     key: "__masthead",
-    label: { en: "Header & contact", es: "Encabezado y contacto" },
+    label: "Header & contact",
     rank: [99, 0],
   };
 }
@@ -221,9 +233,71 @@ export function render() {
   renderFilters();
   renderQueue();
   renderWork();
-  renderEdit();
-  renderPreview();
-  renderDesign();
+  const blank = renderEmptyStates();
+  if (!blank.edit) renderEdit();
+  if (!blank.preview) renderPreview();
+  if (!blank.design) renderDesign();
+}
+
+/**
+ * What Edit, Design and Preview say when there is nothing for them yet: no languages, a databank that
+ * does not validate, no CV view. Each names what is missing and points to /onboard in Claude Code;
+ * the UI never builds a databank itself (it runs no model). Returns which panels are blank.
+ */
+function renderEmptyStates() {
+  const doc = state.full ?? state.cv;
+  const hasRecords = Object.entries(doc ?? {}).some(
+    ([k, v]) => !["schemaVersion", "generatedAt"].includes(k) && (Array.isArray(v) ? v.length : v && Object.keys(v).length),
+  );
+  let reason = null;
+  if (!(state.languages ?? []).length) {
+    reason = {
+      title: "No languages chosen yet.",
+      body: "halcyon keeps every piece of CV text in each language you write in, so it needs to know them first.",
+    };
+  } else if (!hasRecords) {
+    reason = { title: "Your databank is empty.", body: "It is built from your own documents and answers." };
+  }
+  // A databank with records that does not validate yet stays editable: Edit is where the gaps get filled,
+  // and Preview lists them. Design and Preview still need a view to show.
+  const noViews = !(doc?.views ?? []).length;
+  const blank = {};
+  for (const page of ["edit", "design", "preview"]) {
+    const panel = document.querySelector(`#panel-${page}`);
+    if (!panel) continue;
+    let why = reason;
+    if (!why && noViews && page !== "edit") {
+      why = {
+        title: "There are no CV views yet.",
+        body:
+          "Views are built from your own records." +
+          (state.valid ? "" : ` Your databank does not validate yet: it still lacks ${state.issues.map((i) => i.path).join(", ")}.`),
+      };
+    }
+    blank[page] = Boolean(why);
+    panel.classList.toggle("is-blank", blank[page]);
+    let box = panel.querySelector(":scope > .empty-state");
+    if (!why) {
+      box?.remove();
+      continue;
+    }
+    if (!box) {
+      box = el("div", "empty-state");
+      panel.prepend(box);
+    }
+    const run = el("p", "");
+    run.append(
+      document.createTextNode("Run "),
+      el("code", "", "/onboard"),
+      document.createTextNode(
+        page === "edit"
+          ? " in Claude Code: it adds your career from your documents or a short interview."
+          : " in Claude Code to add your career and propose a first CV.",
+      ),
+    );
+    box.replaceChildren(el("h2", "empty-state-title", why.title), el("p", "", why.body), run);
+  }
+  return blank;
 }
 
 function renderStatus() {
@@ -380,12 +454,14 @@ function renderWork() {
 
     const body = el("div");
     const value = el("div", `cand-value${isTextual(c.value) ? "" : " mono"}`, show(c.value));
-    // A bilingual field's candidates are in its language; a translation shows the other one.
-    const fieldLang = q.path.match(/\.(en|es)$/)?.[1];
-    if (fieldLang) value.lang = readonly ? (fieldLang === "en" ? "es" : "en") : fieldLang;
+    // A text field's candidates are in its language; a translation shows the original it is made from.
+    const fieldLang = pathLang(q.path);
+    if (readonly && q.original) value.lang = q.original;
+    else if (fieldLang) value.lang = fieldLang;
     body.append(value);
 
     const src = el("div", "cand-src");
+    if (readonly && q.original) src.append(el("span", "tag", `${langName(q.original)} original · ${q.original.toUpperCase()}`));
     src.append(el("span", "tag", c.sourceId));
     src.append(document.createTextNode(sourceLabel(c.sourceId)));
     body.append(src);
@@ -412,13 +488,11 @@ function renderWork() {
     el(
       "h3",
       "",
-      q.kind === "translation"
-        ? `Write the ${q.path.endsWith(".es") ? "Spanish" : "English"} text`
-        : "Or write your own",
+      q.kind === "translation" ? `Write the ${langName(pathLang(q.path))} text` : "Or write your own",
     ),
   );
   const area = document.createElement("textarea");
-  const answerLang = q.path.match(/\.(en|es)$/)?.[1];
+  const answerLang = pathLang(q.path);
   if (answerLang) area.lang = answerLang;
   area.spellcheck = q.kind === "translation";
   area.value =
@@ -453,7 +527,7 @@ function renderWork() {
   };
   area.setAttribute(
     "aria-label",
-    q.kind === "translation" ? `${q.path.endsWith(".es") ? "Spanish" : "English"} text` : "Your own value",
+    q.kind === "translation" ? `${langName(pathLang(q.path))} text` : "Your own value",
   );
   area.onkeydown = (event) => {
     if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
@@ -540,25 +614,31 @@ async function decide(q, source, value) {
 
 /* --------------------------------------------------------------- preview -- */
 
+/** Text in the language on screen, else the main language, else whichever language has some. */
 export function t(value) {
   if (!value || typeof value !== "object") return value ?? "";
-  return value[lang] ?? value.en ?? value.es ?? "";
+  return value[lang] || value[state?.languages?.[0]] || Object.values(value).find((v) => v) || "";
 }
 
-const MONTHS = {
-  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  es: ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
-};
+/** The words the paper preview prints in the language on screen, from the server's catalog. */
+function words() {
+  return state?.words?.[lang] ?? state?.words?.[state?.languages?.[0]] ?? { months: [], words: {}, metrics: {} };
+}
+
+/** One of the renderer's fixed words ("present", "grade"…) in the language on screen. */
+function word(key) {
+  return words().words[key] ?? key;
+}
 
 function fmtDate(date) {
   if (!date) return "";
   const [y, m] = date.split("-");
-  return m ? `${MONTHS[lang][Number(m) - 1]} ${y}` : y;
+  return m ? `${words().months[Number(m) - 1] ?? m} ${y}` : y;
 }
 
 function fmtPeriod(period) {
   if (!period) return "";
-  const present = lang === "es" ? "actualidad" : "present";
+  const present = word("present");
   const end = period.ongoing || !period.end ? present : fmtDate(period.end);
   return `${fmtDate(period.start)} – ${end}`;
 }
@@ -568,36 +648,8 @@ function quality(item) {
   return el("span", `q-flag ${item.confidence}`, item.confidence.replace("-", " "));
 }
 
-const L = {
-  en: {
-    problems: "Problems in this data",
-    journal: "journal publications",
-    congress: "congress presentations",
-    teaching: "years teaching",
-    research: "years in research",
-    submitted: "submitted",
-    accepted: "accepted",
-    inProgress: "in progress",
-    advisors: "Advisors",
-    grade: "Grade",
-    entries: "entries",
-    liveDemo: "live demo",
-  },
-  es: {
-    problems: "Problemas en estos datos",
-    journal: "publicaciones",
-    congress: "presentaciones en congresos",
-    teaching: "años de docencia",
-    research: "años de investigación",
-    submitted: "enviado",
-    accepted: "aceptado",
-    inProgress: "en curso",
-    advisors: "Directores",
-    grade: "Calificación",
-    entries: "entradas",
-    liveDemo: "demo en vivo",
-  },
-};
+/** The counts a metrics section shows without an `include` (render.metrics does the same). */
+const DEFAULT_METRICS = ["journalPublications", "congressPresentations", "teachingYears", "researchYears"];
 
 function entry(item, { title, when, sub, body, bullets, tags }) {
   const node = el("div", `entry${item.confidence === "disputed" ? " is-disputed" : ""}`);
@@ -635,14 +687,14 @@ const RENDERERS = {
       .sort((a, b) => a.order - b.order)
       .map((block) => el("p", "cv-para", t(block.text))),
 
-  metrics: (m) => {
-    const w = L[lang];
-    const stats = [
-      [m.journalPublications, w.journal],
-      [m.congressPresentations, w.congress],
-      [m.teachingYears, w.teaching],
-      [m.researchYears, w.research],
-    ].filter(([n]) => typeof n === "number");
+  // The counts the section includes, in its order (or the default four), as the LaTeX export prints
+  // them: a count with no value, or one the section excludes, is left out.
+  metrics: (m, _source, section) => {
+    const exclude = new Set(section?.exclude ?? []);
+    let stats = (section?.include ?? DEFAULT_METRICS)
+      .filter((name) => typeof m[name] === "number" && !exclude.has(name))
+      .map((name) => [m[name], words().metrics[name] ?? name]);
+    if (section?.limit) stats = stats.slice(0, section.limit);
     if (!stats.length) return [];
     const box = el("div", "stats");
     for (const [n, label] of stats) {
@@ -688,8 +740,8 @@ const RENDERERS = {
         when: fmtPeriod(x.period),
         sub: [x.faculty, x.institution].filter(Boolean).join(" · "),
         body: [
-          x.status === "in-progress" ? L[lang].inProgress : null,
-          typeof x.gradeAverage === "number" ? `${L[lang].grade}: ${x.gradeAverage}` : null,
+          x.status === "in-progress" ? word("inProgress") : null,
+          typeof x.gradeAverage === "number" ? `${word("grade")}: ${x.gradeAverage}` : null,
           t(x.note) || null,
         ]
           .filter(Boolean)
@@ -701,9 +753,9 @@ const RENDERERS = {
     items.map((x) =>
       entry(x, {
         title: t(x.title),
-        when: x.status === "in-progress" ? L[lang].inProgress : "",
+        when: x.status === "in-progress" ? word("inProgress") : "",
         sub: x.institution,
-        body: x.advisors?.length ? `${L[lang].advisors}: ${x.advisors.join(", ")}` : "",
+        body: x.advisors?.length ? `${word("advisors")}: ${x.advisors.join(", ")}` : "",
       }),
     ),
 
@@ -716,7 +768,7 @@ const RENDERERS = {
       title.append(el("span", "pub-title-text", pub.title));
       // Publication status is content, not a data-quality note — always shown.
       if (pub.status !== "published") {
-        title.append(el("span", "status-flag", L[lang][pub.status] ?? pub.status));
+        title.append(el("span", "status-flag", words().words[pub.status] ?? pub.status));
       }
       const flag = quality(pub);
       if (flag) title.append(flag);
@@ -769,7 +821,7 @@ const RENDERERS = {
         sub: [x.institution, x.instructor].filter(Boolean).join(" · "),
         body: [
           x.hours ? `${x.hours} h` : null,
-          typeof x.grade === "number" ? `${L[lang].grade}: ${x.grade}` : null,
+          typeof x.grade === "number" ? `${word("grade")}: ${x.grade}` : null,
         ]
           .filter(Boolean)
           .join(" · "),
@@ -824,7 +876,7 @@ const RENDERERS = {
         links.append(a);
       };
       if (x.repository) add(x.repository, x.repository.replace(/^https?:\/\//, ""));
-      if (x.demo) add(x.demo, L[lang].liveDemo);
+      if (x.demo) add(x.demo, word("liveDemo"));
       // Under the title, where a subtitle would be.
       node.querySelector(".entry-head").after(links);
       return node;
@@ -853,7 +905,7 @@ function renderSection(section, source) {
   for (const name of section.contains) {
     const data = source[name];
     if (data === undefined) continue;
-    const rendered = RENDERERS[name]?.(data, source) ?? [];
+    const rendered = RENDERERS[name]?.(data, source, section) ?? [];
     count += Array.isArray(data) ? data.length : rendered.length;
     nodes.push(...rendered);
   }
@@ -867,7 +919,7 @@ function renderSection(section, source) {
     const details = document.createElement("details");
     const summary = document.createElement("summary");
     summary.append(heading);
-    summary.append(el("span", "cv-section-count", `${count} ${L[lang].entries}`));
+    summary.append(el("span", "cv-section-count", `${count} ${word("entries")}`));
     details.append(summary);
     if (section.note) details.append(el("p", "cv-section-note", t(section.note)));
     details.append(...nodes);
@@ -946,8 +998,6 @@ function renderPreview() {
   root.lang = lang;
   // A projection: the databank read through the selected view.
   const cv = state.projections?.[currentView] ?? state.cv;
-  const w = L[lang];
-
   const hint = $("#preview-hint");
   if (hint) {
     const view = state.views?.find((v) => v.key === currentView);
@@ -960,7 +1010,7 @@ function renderPreview() {
   const errors = state.warnings.filter((x) => x.severity === "error");
   if (errors.length || !state.valid) {
     const box = el("div", "problems");
-    box.append(el("h2", "", `${w.problems} — ${errors.length + state.issues.length}`));
+    box.append(el("h2", "", `Problems in this data — ${errors.length + state.issues.length}`));
     const ul = document.createElement("ul");
     for (const issue of state.issues) {
       const li = document.createElement("li");
@@ -1072,7 +1122,7 @@ function renderViewPicker() {
     select.append(new Option(`${t(view.label)}${view.isDefault ? " (default)" : ""}`, view.key));
   }
   select.value = currentView ?? "";
-  select.title = t(views.find((v) => v.key === currentView)?.description ?? { en: "", es: "" });
+  select.title = t(views.find((v) => v.key === currentView)?.description ?? "");
 }
 
 /**
@@ -1135,8 +1185,7 @@ newView.form.onsubmit = async (event) => {
         collection: "views",
         key,
         fields: {
-          "label.en": name,
-          "label.es": name,
+          ...Object.fromEntries((state.languages ?? []).map((code) => [`label.${code}`, name])),
           order: orders.length ? Math.max(...orders) + 1 : 1,
           language: "both",
           isDefault: false,
@@ -1165,25 +1214,69 @@ $("#view-select").onchange = (event) => {
 /**
  * The whole app reads one language at a time.
  *
- * Preview and Design each have their own EN/ES control, and both come here: two
+ * Preview and Design each have their own language control, and both come here: two
  * toggles that could disagree would be two answers to the same question.
  */
 export function setLanguage(next) {
+  langChosen = true;
   syncLanguage(next);
-  renderPreview();
-  renderDesign();
+  if (!document.querySelector("#panel-preview")?.classList.contains("is-blank")) renderPreview();
+  if (!document.querySelector("#panel-design")?.classList.contains("is-blank")) renderDesign();
 }
 
+/** Whether the owner picked a language; until then the main one is on screen. */
+let langChosen = false;
+
+/** The language on screen stays one of the store's; the main one when it was not. */
 function syncLanguage(next) {
-  lang = next === "es" ? "es" : "en";
+  const langs = state?.languages ?? [];
+  lang = langs.includes(next) ? next : (langs[0] ?? "en");
   for (const btn of document.querySelectorAll("[data-lang]")) {
     btn.classList.toggle("is-active", btn.dataset.lang === lang);
     btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
+    btn.tabIndex = btn.dataset.lang === lang ? 0 : -1;
   }
 }
 
-for (const btn of document.querySelectorAll("[data-lang]")) {
-  btn.onclick = () => setLanguage(btn.dataset.lang);
+/**
+ * One segment per configured language, in the setting's order, labelled with its code; hidden with a
+ * single language, since there is nothing to choose. Left and right arrows (Home, End) move along it.
+ */
+function renderLanguageSwitches() {
+  const langs = state.languages ?? [];
+  const codes = langs.join(",");
+  for (const box of document.querySelectorAll("[data-lang-switch]")) {
+    const hadFocus = box.contains(document.activeElement);
+    box.hidden = langs.length < 2;
+    if (box.dataset.codes !== codes) {
+      box.dataset.codes = codes;
+      box.replaceChildren(
+        ...langs.map((code) => {
+          const btn = el("button", "seg-btn", code.toUpperCase());
+          btn.type = "button";
+          btn.dataset.lang = code;
+          btn.title = state.languageNames?.[code] ?? code;
+          btn.setAttribute("aria-label", state.languageNames?.[code] ?? code);
+          btn.onclick = () => setLanguage(code);
+          return btn;
+        }),
+      );
+      box.onkeydown = (e) => {
+        const btns = [...box.querySelectorAll("[data-lang]")];
+        const i = btns.indexOf(document.activeElement);
+        if (i < 0) return;
+        const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: btns.length - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        const btn = btns[(to + btns.length) % btns.length];
+        setLanguage(btn.dataset.lang);
+        btn.focus();
+      };
+    }
+    // A switch that disappears must not keep the focus on a button nobody can see.
+    if (box.hidden && hadFocus) document.querySelector("#main")?.focus();
+  }
+  syncLanguage(langChosen ? lang : langs[0]);
 }
 
 /**

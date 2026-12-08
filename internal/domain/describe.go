@@ -46,8 +46,20 @@ var (
 		"conferences", "awards", "supervision", "projects", "skills", "contact", "links", "profile", "metrics"}
 )
 
-var describeOnce = sync.OnceValue(func() []CollectionSpec {
-	b, err := json.Marshal(JSONSchema(CV{}, "", "", ""))
+var describeCache sync.Map // joined languages → []CollectionSpec
+
+func describe(langs []string) []CollectionSpec {
+	key := strings.Join(langs, ",")
+	if v, ok := describeCache.Load(key); ok {
+		return v.([]CollectionSpec)
+	}
+	out := describeFrom(langs)
+	describeCache.Store(key, out)
+	return out
+}
+
+func describeFrom(langs []string) []CollectionSpec {
+	b, err := json.Marshal(JSONSchema(CV{}, "", "", "", langs))
 	if err != nil {
 		panic(err)
 	}
@@ -68,15 +80,16 @@ var describeOnce = sync.OnceValue(func() []CollectionSpec {
 		out = append(out, describeShape(deref(node, defs), defs, name, singleton))
 	}
 	return out
-})
+}
 
-// Describe returns every collection and singleton, described for the editor, in project-cv's order.
-func Describe() []CollectionSpec { return describeOnce() }
+// Describe returns every collection and singleton, described for the editor, in project-cv's order,
+// for a store with these languages (they decide a view's `language` options).
+func Describe(langs []string) []CollectionSpec { return describe(langs) }
 
 // DescribeMap is Describe keyed by name, the shape the UI's `spec` takes.
-func DescribeMap() map[string]CollectionSpec {
+func DescribeMap(langs []string) map[string]CollectionSpec {
 	out := map[string]CollectionSpec{}
-	for _, c := range Describe() {
+	for _, c := range Describe(langs) {
 		out[c.Name] = c
 	}
 	return out
@@ -183,6 +196,9 @@ func kindOf(node *canonical.OMap, name string) string {
 		}
 		return "json"
 	case "object":
+		if str(node, "title") == "Bilingual" {
+			return "bilingual"
+		}
 		keys := member(node, "properties").Keys()
 		has := func(k string) bool {
 			for _, x := range keys {
@@ -191,9 +207,6 @@ func kindOf(node *canonical.OMap, name string) string {
 				}
 			}
 			return false
-		}
-		if len(keys) == 2 && has("en") && has("es") {
-			return "bilingual"
 		}
 		if has("start") && has("ongoing") {
 			return "period"

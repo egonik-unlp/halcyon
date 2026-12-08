@@ -34,7 +34,7 @@ export const FIELDS: {
   DashMatchNewApplicant: Decide<D.DashMatchNewApplicant>;
 } = {
   // editable must be false; applications carry the file index.
-  Dashboard: { generatedAt: "page", editable: "checked", stages: "page", eventTypes: "page", applications: "checked", candidates: "page", sweep: "page" },
+  Dashboard: { generatedAt: "page", editable: "checked", languages: "page", stages: "page", eventTypes: "page", applications: "checked", candidates: "page", sweep: "page" },
   DashApplication: {
     id: "checked", company: "page", role: "page", url: "page", createdAt: "page", appliedOn: "page", channel: "page", stage: "page",
     stageDate: "page", stageDateKnown: "page", lastEventDate: "page", approved: "page", events: "page", letters: "page", cv: "page",

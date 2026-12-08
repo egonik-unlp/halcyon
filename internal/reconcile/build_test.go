@@ -53,8 +53,8 @@ func TestBuildFixture(t *testing.T) {
 		t.Errorf("no conflict question: %+v", b.Questions)
 	}
 	// Highest priority wins until someone decides.
-	if b.Data.Positions[0].Role.En != "Engineer" {
-		t.Errorf("role.en = %q", b.Data.Positions[0].Role.En)
+	if b.Data.Positions[0].Role["en"] != "Engineer" {
+		t.Errorf("role.en = %q", b.Data.Positions[0].Role["en"])
 	}
 	if len(c["unstyled-view"]) != 2 {
 		t.Errorf("unstyled views: %v", c["unstyled-view"])
@@ -66,15 +66,15 @@ func TestDecisionWinsUntilCandidatesChange(t *testing.T) {
 	fp := b.Claims.FingerprintFor("positions/acme/role.en")
 	ds := reconcile.Decisions{"positions/acme/role.en": {Path: "positions/acme/role.en", Source: "second", Fingerprint: fp}}
 	b = fixture.Build(t, ds)
-	if b.Data.Positions[0].Role.En != "Senior engineer" {
-		t.Fatalf("decision ignored: %q", b.Data.Positions[0].Role.En)
+	if b.Data.Positions[0].Role["en"] != "Senior engineer" {
+		t.Fatalf("decision ignored: %q", b.Data.Positions[0].Role["en"])
 	}
 	if c := codes(b.Warnings); len(c["unresolved-conflict"]) != 0 {
 		t.Fatalf("still a conflict: %v", c)
 	}
 	// An unrelated change keeps the decision; a change to the candidates makes it stale.
 	b = fixture.Build(t, ds, fixture.SetField("positions/initech/role.en", "Lead analyst"))
-	if b.Data.Positions[0].Role.En != "Senior engineer" {
+	if b.Data.Positions[0].Role["en"] != "Senior engineer" {
 		t.Fatal("unrelated change invalidated the decision")
 	}
 	b = fixture.Build(t, ds, fixture.SetField("positions/acme/role.en", "Staff engineer"))

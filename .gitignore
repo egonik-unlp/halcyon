@@ -38,3 +38,6 @@ graphify-out/cache/
 
 # Planning (OpenSpec): kept locally, not needed to build or run halcyon
 openspec/
+
+# Curated knowledge tree (documenter): kept locally, like openspec/
+knowledge/

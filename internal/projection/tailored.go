@@ -32,7 +32,7 @@ func Tailored(p *PublicSet, private *domain.CV, req TailoredRequest) (*domain.Vi
 		}
 	}
 	data := domain.ToGeneric(p.Databank).(map[string]any)
-	derived, problems := views.Tailored(data, base, req.Key, req.Selection)
+	derived, problems := views.Tailored(data, base, req.Key, req.Selection, p.Languages)
 	if s := req.Selection.Summary; s != nil && s.Text != "" && private != nil {
 		for _, n := range UnallowedClients(s.Text, private, req.Allowances, req.Application) {
 			problems = append(problems, views.Problem{Rule: "private-client",
@@ -47,7 +47,7 @@ func Tailored(p *PublicSet, private *domain.CV, req TailoredRequest) (*domain.Vi
 		st["view"] = req.Key
 		derived["style"] = st
 	}
-	v, issues := domain.Decode[domain.ViewExport](derived)
+	v, issues := domain.Decode[domain.ViewExport](derived, p.Languages)
 	if len(issues) > 0 {
 		return nil, []views.Problem{{Rule: "selection-invalid", Message: "the derived view does not satisfy the view schema: " + strings.Join(issueLines(issues), "; ")}}
 	}

@@ -6,6 +6,7 @@ package fixture
 import (
 	"context"
 	_ "embed"
+	"strings"
 	"testing"
 	"time"
 
@@ -20,6 +21,9 @@ var (
 	//go:embed second.json
 	Second []byte
 )
+
+// Langs are the fixture store's languages, as `migrate import` sets them for the legacy repositories.
+var Langs = []string{"en", "es"}
 
 // Now is the fixture's pinned clock.
 var Now = time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
@@ -62,7 +66,7 @@ func Build(t testing.TB, decisions reconcile.Decisions, edits ...Edit) *reconcil
 	if decisions == nil {
 		decisions = reconcile.Decisions{}
 	}
-	return reconcile.Build(srcs, per, decisions, Now, reconcile.Options{})
+	return reconcile.Build(srcs, per, decisions, Now, reconcile.Options{Languages: Langs})
 }
 
 // Store is a fresh store holding the fixture sources.
@@ -76,6 +80,9 @@ func Store(t testing.TB, dir string, edits ...Edit) *store.Store {
 	s.Now = func() time.Time { return Now }
 	srcs, raws := Sources(t, edits...)
 	err = s.Write(context.Background(), store.ActorCLI, "fixture", func(tx *store.Tx) error {
+		if err := store.SetSetting(tx, "languages", strings.Join(Langs, ",")); err != nil {
+			return err
+		}
 		for i, src := range srcs {
 			if _, err := databank.PutSource(tx, src, raws[i], src.ID+".json", i); err != nil {
 				return err

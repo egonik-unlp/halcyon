@@ -7,6 +7,7 @@ package check
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -342,7 +343,9 @@ func (c *Context) Disclosure(text string, allowances []string, what string) []Pr
 func privateText(ct domain.Contribution) string {
 	var parts []string
 	for _, b := range append([]domain.Bilingual{ct.Summary}, ct.Outcomes...) {
-		parts = append(parts, b.En, b.Es)
+		for _, l := range slices.Sorted(maps.Keys(b)) {
+			parts = append(parts, b[l])
+		}
 	}
 	parts = append(parts, ct.Evidence...)
 	return strings.Join(parts, " \n ")

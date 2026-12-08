@@ -337,6 +337,7 @@ form.inline input { min-width: 220px; }
 }
 .lang-switch { display: flex; gap: 6px; align-items: center; margin-bottom: 12px; }
 .lang-switch .spacer { flex: 1; }
+.lang-switch .lang-buttons { display: flex; gap: 6px; }
 
 .claims { width: 100%; border-collapse: collapse; font-size: 13px; }
 .claims td { border-top: 1px solid var(--rule); padding: 7px 10px 7px 0; vertical-align: top; }

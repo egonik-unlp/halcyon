@@ -1,7 +1,7 @@
 # halcyon
 
 A **career harness** for one person at a time: one Go binary over one SQLite store that holds every
-source document about your career, reconciles them into a bilingual (English/Spanish) databank, and builds CVs,
+source document about your career, reconciles them into a databank in the languages you write in (one or several), and builds CVs,
 cover letters and complete job applications from it — plus the job search around them (candidates, a
 fit gate, a Gmail sweep of replies).
 
@@ -33,8 +33,8 @@ hand edit is a decision too, so anything can be reverted field by field.
 
 ## What it does
 
-- **Databank & reconciliation** — ingest sources, answer open questions (`halcyon reconcile`), strict
-  bilingual output (a missing translation fails the build).
+- **Databank & reconciliation** — ingest sources, answer open questions (`halcyon reconcile`), every text in
+  each configured language (a missing translation fails the build).
 - **CV views** — several CVs (e.g. industry, academic, teaching, short) arranged over the same databank,
   each with its own style; a **tailored CV** is a derived view (a selection over a base view).
 - **Privacy projection** — one package decides what leaves the machine: private contact points, private
@@ -86,21 +86,33 @@ hand edit is a decision too, so anything can be reverted field by field.
 - **Go 1.27+** (pure Go: SQLite via `modernc.org/sqlite`, no cgo).
 - A **TeX engine** for PDFs, detected in order: `tectonic`, `latexmk`, `pdflatex`, `xelatex`, `lualatex`.
   Without one, `.tex` files are still written.
-- Optional: **Claude Code** for the agent workflows; a **Google Cloud OAuth desktop client** for Gmail;
+- Optional: **Claude Code** for the agent workflows, with **Chrome** (Claude in Chrome) for `/search` and
+  `/apply`; a **Google Cloud OAuth desktop client** for Gmail;
   **Node 24** (see `mise.toml`) and a free Cloudflare account for the companion (`companion/`).
 
 ## Getting started
+
+Clone the repository, open Claude Code in it, and run `/onboard`. It checks what the machine needs (Go, a
+TeX engine, Chrome) and offers to install what is missing, builds halcyon and creates your store. Then it
+builds your databank with you, from the documents you have (a CV, a profile export, certificates) and a short
+interview, and takes you to your first CV, your search profile and a first application. You can stop at any
+point; run `/onboard` again and it picks up where you left off.
+
+### The CLI by hand
+
+The same steps without Claude Code, for reference:
 
 ```sh
 make build                            # compiles bin/halcyon (`make help` lists every target)
 make install                          # copies it to ~/.local/bin, which must be on your PATH (or set PREFIX)
 
 halcyon init                          # creates .halcyon/halcyon.db
+halcyon config languages en,es        # the languages your CV and letters are written in, main one first
 halcyon config owner.name Ada         # how research pages name you; see `halcyon config` for the rest
 halcyon ingest path/to/document.md    # store a source document (idempotent by sha256)
 halcyon report                        # open reconciliation questions
 halcyon reconcile                     # answer them: 1-9 pick a source · e edit · o omit · s skip · q quit
-halcyon pdf --view industry           # typeset a CV view
+halcyon pdf --view NAME               # typeset a CV view (the databank's `views` lists them)
 halcyon status                        # what needs attention
 halcyon ui --open                     # the web app on http://127.0.0.1:4173
 ```
@@ -117,9 +129,10 @@ Nothing about any particular person is compiled in. What is yours lives in your 
 
 | Setting | What it does |
 |---------|--------------|
+| `languages` | The languages your CV, letters and databank text are written in, main one first: any of `en`, `es`, `de`, `fr`, `pt`, `it` |
 | `owner.name` | How research pages name you: what you said is an item marked `(NAME)` |
 | `gmail.blockedDomains` | Comma-separated mail domains that are never read (a work account, say) |
-| `gmail.since` | `YYYY/MM/DD`: mail before it is ignored by the filters and the first fetch |
+| `gmail.since` | `YYYY/MM/DD`: mail before it is ignored by the filters and the first fetch (unset: the day of your first application in halcyon) |
 | `export.schemaBase` | Prefix of the published JSON Schemas' `$id` (default `urn:halcyon:`) |
 
 ```sh
@@ -141,7 +154,7 @@ under you. The margin lists every page:
 | **Candidates** · **Mail matches** | Approve or dismiss postings; confirm which application a mail belongs to |
 | **Inbox** | The review queue: proposals, batch drafts, voice rule proposals |
 | **Reconcile** · **Edit** | Answer conflicts between sources; edit any databank field (every edit is revertible) |
-| **Design** · **Preview** | Arrange a CV view and its style; see it typeset, in English or Spanish |
+| **Design** · **Preview** | Arrange a CV view and its style; see it typeset, in each of your languages |
 | **Voice** | Your style rules, the observations compiled from your writing, and your feedback |
 
 Light, dark or follow the system (the button at the top right). Press `?` for the keyboard shortcuts. The
@@ -171,11 +184,12 @@ HALCYON_COVER_LETTER = "/path/to/project-cover-letter"
 ### Using it from Claude Code
 
 `.mcp.json` registers the `halcyon` MCP server through `make -s mcp`, which rebuilds `bin/halcyon` first,
-so it always runs the current code (it also registers an optional Graphify code-graph server). Slash
+so it always runs the current code. Slash
 commands in [`.claude/commands/`](.claude/commands) drive the workflows:
 
 | Command   | What it does |
 |-----------|--------------|
+| `/onboard` | Set up the machine and the store, build your databank from your documents and an interview, and get to a first application |
 | `/search` | Find postings that fit the targets and turn them into candidates to approve or dismiss |
 | `/apply`  | Fit gate → application record → letter → tailored CV → human approval → fill the form in Chrome |
 | `/letter` | Write a cover letter from the databank, in your voice, with citations |
@@ -277,6 +291,7 @@ make check             # gofmt check, go vet and the tests: run it before commit
 make companion-check   # the companion Worker's type check and tests (after `npm install` in companion/)
 make schema            # after changing the dashboard projection: its JSON Schema and the companion's types
 make icons             # after editing assets/icon/halcyon.svg (needs inkscape and ImageMagick)
+make dev-mcp           # optional: register the Graphify code-graph MCP server, for this checkout only
 git config core.hooksPath .githooks   # optional: rebuild the Graphify code graph after each commit
 ```
 

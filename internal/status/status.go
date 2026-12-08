@@ -217,7 +217,7 @@ func Read(q store.Queryer, now time.Time, o Options) (*Status, error) {
 	if err != nil {
 		return nil, err
 	}
-	b := reconcile.Build(l.Sources, l.PerSource, l.Decisions, now, reconcile.Options{})
+	b := reconcile.Build(l.Sources, l.PerSource, l.Decisions, now, l.Options(reconcile.Options{}))
 	for _, qu := range b.Questions {
 		st.Questions = append(st.Questions, Item{qu.Path, string(qu.Kind) + ": " + qu.Reason})
 	}

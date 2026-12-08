@@ -8,7 +8,7 @@
  * What a compile proposes (draft observations, rules from recurring feedback) waits in the Inbox.
  */
 
-import { api, el, toast } from "./app.js";
+import { api, el, state, toast } from "./app.js";
 import { icon } from "./icons.js";
 
 let voice = null;
@@ -46,8 +46,14 @@ function inline(tag, className, text) {
   return node;
 }
 
+/** The rule-language choices: every language, or one of the store's. */
+function languageOptions() {
+  const langs = state?.languages ?? [];
+  return [["", "All languages"], ...langs.map((code) => [code, state.languageNames?.[code] ?? code])];
+}
+
 function langAttr(node, lang) {
-  if (lang === "en" || lang === "es") node.lang = lang;
+  if (/^[a-z]{2}$/.test(lang ?? "")) node.lang = lang;
   return node;
 }
 
@@ -176,7 +182,7 @@ function ruleForm(rule) {
   const lang = el("select", "input");
   lang.id = `voice-lang-${id}`;
   langLabel.htmlFor = lang.id;
-  for (const [value, label] of [["", "Both"], ["en", "English"], ["es", "Spanish"]]) {
+  for (const [value, label] of languageOptions()) {
     const o = el("option", "", label);
     o.value = value;
     o.selected = (rule.lang ?? "") === value;

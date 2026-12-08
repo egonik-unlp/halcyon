@@ -15,7 +15,7 @@ ICON    := assets/icon/halcyon.svg
 ICONDIR := assets/icon
 
 .DEFAULT_GOAL := help
-.PHONY: help build install uninstall run mcp test test-race vet fmt fmt-check check tidy clean icons schema companion-check
+.PHONY: help build install uninstall run mcp dev-mcp test test-race vet fmt fmt-check check tidy clean icons schema companion-check
 
 help: ## list the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z-]+:.*## / {printf "  \033[1m%-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -36,6 +36,10 @@ run: build ## run a command: make run ARGS="status"
 
 mcp: build ## start the MCP server on stdio
 	./$(BIN) mcp
+
+dev-mcp: ## register graphify (development tooling) as a local-scope MCP server for this checkout
+	-@claude mcp remove --scope local graphify >/dev/null 2>&1
+	claude mcp add --scope local graphify -- bash $(CURDIR)/scripts/graphify-mcp.sh $(CURDIR)/graphify-out/graph.json
 
 test: ## run the tests
 	$(GO) test ./...

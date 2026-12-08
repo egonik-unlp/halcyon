@@ -6,7 +6,7 @@ argument-hint: ""
 ---
 
 Read what the user wrote themselves and the feedback they gave on drafts, and write notes on how they
-write, in English and in Spanish, that every drafting run (`/letter`, `/apply`) reads before writing in
+write, in each of their languages (`config` `languages`), that every drafting run (`/letter`, `/apply`) reads before writing in
 their name. The notes must make those drafts sound like them, so they must be concrete and checkable.
 Nothing you write enters the voice page until the user accepts it in the Inbox.
 
@@ -39,13 +39,13 @@ If it says there is nothing to compile from, tell the user how to mark their own
 
 Notes on how the samples are written. Good subjects: sentence length and shape, how paragraphs open and
 close, register and warmth, how they describe their own work and results, words and constructions they use
-or avoid, punctuation habits, how their English and their Spanish differ.
+or avoid, punctuation habits, how their languages differ when they write in more than one.
 
 - Each note says what they do, specifically enough that someone could check a draft against it.
 - Each note cites the sample ids that show it: sample ids only, at least one, two or more where the pattern
   recurs.
-- Write a note in the language of the samples it describes and set `lang` to `en` or `es`; leave `lang`
-  empty for a note about both languages.
+- Write a note in the language of the samples it describes and set `lang` to that language's code (one of
+  the configured `languages`, e.g. `en`); leave `lang` empty for a note about all their languages.
 - Don't repeat an accepted observation; a finer or new one is fine.
 - Fewer well-supported notes beat many thin ones: at most twelve.
 

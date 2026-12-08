@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"halcyon/internal/canonical"
+	"halcyon/internal/lang"
 )
 
 // QuestionKind says why a question is asked.
@@ -14,7 +15,7 @@ type QuestionKind string
 const (
 	KindConflict    QuestionKind = "conflict"    // sources assert different values
 	KindFlagged     QuestionKind = "flagged"     // one value, but a source flagged it for a human look
-	KindTranslation QuestionKind = "translation" // a bilingual field is missing one of its languages
+	KindTranslation QuestionKind = "translation" // a text field is missing one of the configured languages
 	KindDraft       QuestionKind = "draft"       // the only value came from a source marked draft
 )
 
@@ -35,6 +36,9 @@ type Question struct {
 	Fingerprint string       `json:"fingerprint"`
 	// Previous is the stale answer, when the question reopened because its candidates changed.
 	Previous *Decision `json:"previous,omitempty"`
+	// Original is, for a translation, the language of the text shown as its candidate (the first
+	// configured language that has the field); the language asked for is the path's suffix.
+	Original string `json:"original,omitempty"`
 }
 
 func candidatesOf(list []Claim) []Candidate {
@@ -80,6 +84,9 @@ type QuestionOptions struct {
 	// ResolvedValues lets a translation question quote the text that actually won, and be re-asked
 	// when that text changes.
 	ResolvedValues map[string]any
+	// Languages are the store's languages, main first: a translation is asked for each one a text
+	// lacks, from the main language when it has it.
+	Languages []string
 }
 
 // Questions lists every open question: conflicts, flags, drafts and (optionally) translations whose
@@ -119,28 +126,34 @@ func Questions(cs *Claims, decisions Decisions, o QuestionOptions) []Question {
 		qs = append(qs, q)
 	}
 
-	if o.IncludeTranslations {
+	if o.IncludeTranslations && len(o.Languages) > 0 {
+		// Each text field once, at the first of its language paths: the original is the main language
+		// when present, otherwise the first configured language that is.
+		seen := map[string]bool{}
 		for _, path := range cs.Order {
-			list := cs.ByPath[path]
 			dot := strings.LastIndex(path, ".")
-			if dot < 0 {
+			if dot < 0 || !lang.Known(path[dot+1:]) {
 				continue
 			}
-			lang := path[dot+1:]
-			if lang != "en" && lang != "es" {
+			field := path[:dot]
+			if seen[field] {
 				continue
 			}
-			other := "es"
-			if lang == "es" {
-				other = "en"
+			seen[field] = true
+			src := ""
+			for _, l := range o.Languages {
+				if cs.Has(field + "." + l) {
+					src = l
+					break
+				}
 			}
-			twin := path[:dot] + "." + other
-			if cs.Has(twin) {
-				continue
+			if src == "" {
+				continue // only languages the store does not use: the build reports those
 			}
+			list := cs.ByPath[field+"."+src]
 			// Quote the text that actually won and fingerprint against it: pick a different original
 			// and the translation comes back for review.
-			original, ok := o.ResolvedValues[path]
+			original, ok := o.ResolvedValues[field+"."+src]
 			if !ok || original == nil {
 				original = list[0].Value
 			}
@@ -151,21 +164,24 @@ func Questions(cs *Claims, decisions Decisions, o QuestionOptions) []Question {
 					break
 				}
 			}
-			fp := canonical.TranslationFingerprint(lang, original)
-			prev := decisions[twin]
-			if prev != nil && prev.Fingerprint == fp {
-				continue
+			fp := canonical.TranslationFingerprint(src, original)
+			for _, want := range o.Languages {
+				twin := field + "." + want
+				if cs.Has(twin) {
+					continue
+				}
+				prev := decisions[twin]
+				if prev != nil && prev.Fingerprint == fp {
+					continue
+				}
+				qs = append(qs, Question{
+					Path: twin, Kind: KindTranslation,
+					Reason: "Needs the " + lang.Name(want) + " text: every configured language is required, with no fallback. The " +
+						lang.Name(src) + " original (" + src + ") is shown below.",
+					Candidates:  []Candidate{{SourceID: from.SourceID, Value: original}},
+					Fingerprint: fp, Previous: prev, Original: src,
+				})
 			}
-			langName := "English"
-			if lang == "es" {
-				langName = "Spanish"
-			}
-			qs = append(qs, Question{
-				Path: twin, Kind: KindTranslation,
-				Reason:      "The site needs both languages — its `Text` has no fallback. The " + langName + " text is shown below.",
-				Candidates:  []Candidate{{SourceID: from.SourceID, Value: original}},
-				Fingerprint: fp, Previous: prev,
-			})
 		}
 	}
 

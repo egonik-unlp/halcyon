@@ -3,15 +3,14 @@ package reconcile
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
 	"halcyon/internal/canonical"
 	"halcyon/internal/domain"
+	"halcyon/internal/lang"
 )
-
-// Langs are the databank's languages, English first (it is the source of truth for view text).
-var Langs = []string{"en", "es"}
 
 // Claim is one source asserting one value at one path.
 type Claim struct {
@@ -43,14 +42,16 @@ func (cs *Claims) push(c Claim) {
 // Has reports whether any source claims path.
 func (cs *Claims) Has(path string) bool { _, ok := cs.ByPath[path]; return ok }
 
-// IsBilingual reports whether v is an object whose keys are only language codes mapping to strings.
+// IsBilingual reports whether v is text: an object whose keys are all language codes of the catalog
+// (internal/lang), each mapping to a string. Whether a language is configured is the build's business,
+// not the claim's: a source may well supply a language the store does not use.
 func IsBilingual(v any) bool {
 	m, ok := v.(map[string]any)
 	if !ok || len(m) == 0 {
 		return false
 	}
 	for k, x := range m {
-		if k != "en" && k != "es" {
+		if !lang.Known(k) {
 			return false
 		}
 		if _, ok := x.(string); !ok {
@@ -128,52 +129,76 @@ func CollectClaims(perSource [][]Claim, decisions Decisions, now time.Time) *Cla
 	return cs
 }
 
-// DerivedSource is the id of the synthetic source that counts what the sworn grid declares by hand.
+// DerivedSource is the id of the synthetic source that counts what the records themselves support.
 const DerivedSource = "derived"
 
-// derivedClaims computes counts from the record lists themselves. They deliberately collide with the
-// hand-declared numbers so that drift surfaces as a question instead of silently shipping.
-func derivedClaims(cs *Claims, decisions Decisions, now time.Time) []Claim {
-	// The value a field will end up with: counting raw claims would ignore decisions (marking a
-	// submitted paper published has to move the publication count with it).
-	effective := func(path string) (any, bool) {
-		d := decisions[path]
-		list := cs.ByPath[path]
-		if d != nil && d.Source == Custom {
-			return d.Value, d.HasValue
-		}
-		if d != nil && d.Source == Omit {
-			return nil, false
-		}
-		if d != nil && list != nil {
-			for _, c := range list {
-				if c.SourceID == d.Source {
-					return c.Value, true
-				}
-			}
-		}
-		if len(list) > 0 {
-			return list[0].Value, true
-		}
-		return nil, false
-	}
-	keysIn := func(collection string) []string {
-		seen := map[string]bool{}
-		var keys []string
-		for _, p := range cs.Order {
-			for _, c := range cs.ByPath[p] {
-				if c.Collection == collection && !seen[c.Key] {
-					seen[c.Key] = true
-					keys = append(keys, c.Key)
-				}
-			}
-		}
-		return keys
-	}
+// Derived is one count the records support, whether or not anything shows it.
+type Derived struct {
+	Name  string  `json:"name"`
+	Value float64 `json:"value"`
+}
 
-	publications := keysIn("publications")
+// derivedClaims are the counts of the catalog (DerivedValues) that something asks for, as claims at
+// metrics/main/<name>: a count a source declares (so drift between the declared and the computed number
+// surfaces as a question instead of silently shipping), a count a metrics section's `include` names, a
+// count the owner already decided on (that decision is fingerprinted against this claim), and a default
+// count (domain.DefaultMetrics) whose records exist, which is what a metrics section without `include`
+// always printed. A count nobody asks for stays out of the databank (design M2, M3).
+func derivedClaims(cs *Claims, decisions Decisions, now time.Time) []Claim {
+	effective := effectiveIn(cs, decisions)
+	wanted := map[string]bool{}
+	for name, collection := range map[string]string{"journalPublications": "publications", "congressPresentations": "conferences",
+		"teachingYears": "appointments", "researchYears": "fellowships"} {
+		if len(keysIn(cs, collection)) > 0 {
+			wanted[name] = true
+		}
+	}
+	for path := range decisions {
+		if name, ok := strings.CutPrefix(path, "metrics/main/"); ok {
+			wanted[name] = true
+		}
+	}
+	for _, path := range cs.Order {
+		for _, c := range cs.ByPath[path] {
+			if c.Collection == "metrics" && c.SourceID != DerivedSource {
+				wanted[c.Field] = true
+			}
+		}
+	}
+	for _, key := range keysIn(cs, "sections") {
+		contains, _ := effective("sections/" + key + "/contains")
+		if !slices.Contains(stringsOf(contains), "metrics") {
+			continue
+		}
+		include, _ := effective("sections/" + key + "/include")
+		for _, n := range stringsOf(include) {
+			wanted[n] = true
+		}
+	}
+	var out []Claim
+	for _, d := range derivedValues(cs, effective, now) {
+		if !wanted[d.Name] {
+			continue
+		}
+		out = append(out, Claim{
+			Path: "metrics/main/" + d.Name, Collection: "metrics", Key: "main", Field: d.Name,
+			SourceID: DerivedSource, Value: d.Value, Note: "Computed from the records in this repository.",
+		})
+	}
+	return out
+}
+
+// DerivedValues are every count the catalog computes from the records, in catalog order: the four legacy
+// counts with their exact semantics (publications that are not `submitted`, conferences, years since the
+// first appointment and since the first fellowship), then `<collection>Count` for every counted
+// collection with records and `<collection>Years` for every collection with a dated record.
+func DerivedValues(cs *Claims, decisions Decisions, now time.Time) []Derived {
+	return derivedValues(cs, effectiveIn(cs, decisions), now)
+}
+
+func derivedValues(cs *Claims, effective func(string) (any, bool), now time.Time) []Derived {
 	published := 0
-	for _, k := range publications {
+	for _, k := range keysIn(cs, "publications") {
 		if v, ok := effective("publications/" + k + "/status"); !(ok && v == "submitted") {
 			published++
 		}
@@ -209,28 +234,76 @@ func derivedClaims(cs *Claims, decisions Decisions, now time.Time) []Claim {
 		return jsRound(years*10) / 10, true
 	}
 
-	type count struct {
-		field string
-		value float64
-		ok    bool
+	out := []Derived{
+		{"journalPublications", float64(published)},
+		{"congressPresentations", float64(len(keysIn(cs, "conferences")))},
 	}
-	teach, teachOK := yearsSince("appointments")
-	research, researchOK := yearsSince("fellowships")
-	counts := []count{
-		{"journalPublications", float64(published), true},
-		{"congressPresentations", float64(len(keysIn("conferences"))), true},
-		{"teachingYears", teach, teachOK},
-		{"researchYears", research, researchOK},
+	if v, ok := yearsSince("appointments"); ok {
+		out = append(out, Derived{"teachingYears", v})
 	}
-	var out []Claim
-	for _, c := range counts {
-		if !c.ok {
-			continue
+	if v, ok := yearsSince("fellowships"); ok {
+		out = append(out, Derived{"researchYears", v})
+	}
+	for _, c := range domain.CountedCollections() {
+		if n := len(keysIn(cs, c)); n > 0 {
+			out = append(out, Derived{c + "Count", float64(n)})
 		}
-		out = append(out, Claim{
-			Path: "metrics/main/" + c.field, Collection: "metrics", Key: "main", Field: c.field,
-			SourceID: DerivedSource, Value: c.value, Note: "Computed from the records in this repository.",
-		})
+	}
+	for _, c := range domain.PeriodCollections() {
+		if v, ok := yearsSince(c); ok {
+			out = append(out, Derived{c + "Years", v})
+		}
+	}
+	return out
+}
+
+// effectiveIn is the value a field will end up with: counting raw claims would ignore decisions
+// (marking a submitted paper published has to move the publication count with it).
+func effectiveIn(cs *Claims, decisions Decisions) func(path string) (any, bool) {
+	return func(path string) (any, bool) {
+		d := decisions[path]
+		list := cs.ByPath[path]
+		if d != nil && d.Source == Custom {
+			return d.Value, d.HasValue
+		}
+		if d != nil && d.Source == Omit {
+			return nil, false
+		}
+		if d != nil && list != nil {
+			for _, c := range list {
+				if c.SourceID == d.Source {
+					return c.Value, true
+				}
+			}
+		}
+		if len(list) > 0 {
+			return list[0].Value, true
+		}
+		return nil, false
+	}
+}
+
+// keysIn are the record keys a collection's claims name, in the order first seen.
+func keysIn(cs *Claims, collection string) []string {
+	seen := map[string]bool{}
+	var keys []string
+	for _, p := range cs.Order {
+		for _, c := range cs.ByPath[p] {
+			if c.Collection == collection && !seen[c.Key] {
+				seen[c.Key] = true
+				keys = append(keys, c.Key)
+			}
+		}
+	}
+	return keys
+}
+
+func stringsOf(v any) []string {
+	var out []string
+	for _, e := range listOf(v) {
+		if s, ok := e.(string); ok {
+			out = append(out, s)
+		}
 	}
 	return out
 }

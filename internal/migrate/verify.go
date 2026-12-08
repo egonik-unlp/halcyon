@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"halcyon/internal/lang"
 	"os"
 	"path/filepath"
 	"sort"
@@ -141,7 +142,7 @@ func Verify(s *store.Store, paths legacy.Paths, limit int) (*VerifyReport, error
 			r.Files = append(r.Files, f)
 			continue
 		}
-		got, err := render.View(v.Export, render.LanguageOf(v.Export.View))
+		got, err := render.View(v.Export, render.LanguageOf(v.Export.View, lang.Main(pub.Languages)))
 		if err != nil {
 			return nil, err
 		}

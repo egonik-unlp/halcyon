@@ -17,7 +17,7 @@ func build(t *testing.T, s *store.Store) *reconcile.Built {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return reconcile.Build(l.Sources, l.PerSource, l.Decisions, fixture.Now, reconcile.Options{})
+	return reconcile.Build(l.Sources, l.PerSource, l.Decisions, fixture.Now, l.Options(reconcile.Options{}))
 }
 
 func write(t *testing.T, s *store.Store, fn func(tx *store.Tx) error) error {
@@ -43,7 +43,7 @@ func TestEditsAreDecisions(t *testing.T) {
 		t.Fatal(err)
 	}
 	b := build(t, s)
-	if got := b.Data.Positions[1].Role.En; got != "Data analyst" {
+	if got := b.Data.Positions[1].Role["en"]; got != "Data analyst" {
 		t.Fatalf("edit not applied: %q", got)
 	}
 	if b.Resolution.Provenance["positions/initech/role.en"] != "manual" {
@@ -81,7 +81,7 @@ func TestEditsAreDecisions(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	if got := build(t, s).Data.Positions[1].Role.En; got != "Analyst" {
+	if got := build(t, s).Data.Positions[1].Role["en"]; got != "Analyst" {
 		t.Fatalf("revert did not restore the source value: %q", got)
 	}
 
@@ -137,7 +137,7 @@ func TestAnswerQuestion(t *testing.T) {
 		t.Fatal(err)
 	}
 	b = build(t, s)
-	if b.Data.Positions[0].Role.En != "Senior engineer" {
+	if b.Data.Positions[0].Role["en"] != "Senior engineer" {
 		t.Fatal("answer not applied")
 	}
 	for _, x := range b.Questions {

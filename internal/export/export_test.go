@@ -60,7 +60,7 @@ func TestPublicAndWorkingOutputs(t *testing.T) {
 // The $id prefix is the owner's setting, and it can be recovered from a published schema.
 func TestSchemaBase(t *testing.T) {
 	for _, base := range []string{"https://example.org/cv/", ""} {
-		b, err := canonical.MarshalIndent(export.ViewSchema(base))
+		b, err := canonical.MarshalIndent(export.ViewSchema(base, []string{"en", "es"}))
 		if err != nil {
 			t.Fatal(err)
 		}
