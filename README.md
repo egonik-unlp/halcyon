@@ -22,7 +22,7 @@ evidencia y cada desacuerdo como una pregunta:
 documentos (inmutables, direccionados por contenido)
    └─▶ afirmaciones (una por registro, campo e idioma)
           └─▶ preguntas (conflicto · marcada · falta traducción · borrador)
-                 └─▶ decisiones (con la huella de los candidatos que respondieron)
+                 └─▶ decisiones (con la huella de los valores de las fuentes que respondieron)
 
 databank = afirmaciones ⊕ decisiones     (se calcula, nunca se guarda)
 ```
@@ -50,8 +50,13 @@ Cada edición a mano también es una decisión, así que cualquier cosa se puede
 - **Controles**: citar o enmarcar: cada oración de una carta tiene que citar un registro del databank,
   una pista aceptada o una propuesta, o estar marcada como encuadre. Además, reglas `mustNotSay`, fugas
   de clientes privados y desfasajes (`lint`).
-- **Búsqueda de trabajo**: candidatos sin duplicados, aprobar o descartar con un motivo, un filtro de
-  encaje basado en reglas, y respuestas fijas para las preguntas que se repiten en los formularios.
+- **Búsqueda de trabajo**: un **candidato** es un aviso de trabajo que encontró una búsqueda y que
+  espera tu decisión (no es una persona: la que se postula sos vos). Empieza como nuevo; vos lo aprobás
+  o lo descartás con un motivo corto, del que la búsqueda aprende; y pasa a postulado cuando se crea una
+  postulación a partir de él. Si el mismo aviso aparece dos veces (en otro sitio, o la misma empresa y
+  el mismo puesto dentro de los últimos 60 días), se une en un solo candidato. Alrededor de eso: un
+  filtro de encaje basado en reglas y respuestas fijas para las preguntas que se repiten en los
+  formularios.
 - **Barrido de Gmail**: descarga incremental por la API de Gmail (solo lectura, más etiquetas y
   filtros). El agente propone a qué postulación pertenece un mail y la persona lo confirma como evento.
 - **Guía de voz**: reglas de estilo que escribís vos, observaciones compiladas a partir de tus propios
@@ -346,7 +351,7 @@ disagreement as a question:
 documents (immutable, content-addressed)
    └─▶ claims (one per record, field and language)
           └─▶ questions (conflict · flagged · missing translation · draft)
-                 └─▶ decisions (fingerprinted against the candidates they answered)
+                 └─▶ decisions (fingerprinted against the source values they answered)
 
 databank = claims ⊕ decisions          (computed, never stored)
 ```
@@ -369,8 +374,12 @@ hand edit is a decision too, so anything can be reverted field by field.
   per-application approval before anything is sent.
 - **Checks** — cite-or-frame: every sentence of a letter must cite a databank record, an accepted hint or
   a proposal, or be marked as framing; plus `mustNotSay` rules, private-client leaks and drift (`lint`).
-- **Job search** — candidates with dedupe, approve/dismiss with a reason, a rule-based fit gate,
-  standing answers for recurring form questions.
+- **Job search** — a **candidate** is a job posting a search found, waiting for your decision (not a
+  person: you are the one applying). It starts as new; you approve it or dismiss it with a short reason
+  the search learns from; and it becomes applied once an application is created from it. The same
+  posting found twice (on another site, or the same company and role within the last 60 days) is merged
+  into one candidate. Around them: a rule-based fit gate and standing answers for recurring form
+  questions.
 - **Gmail sweep** — incremental fetch through the Gmail API (read-only + labels/filters), the agent
   proposes which application a mail belongs to, the human confirms it into an event.
 - **Voice guide** — style rules you write, observations compiled from your own writing, and feedback
