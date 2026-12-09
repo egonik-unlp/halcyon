@@ -12,11 +12,6 @@ Está pensado para que un agente de IA (Claude Code, vía MCP) haga el trabajo d
 investigar, completar formularios de postulación) mientras halcyon sigue siendo el motor determinístico y
 la única puerta a los datos. El agente propone, la persona decide y halcyon registra.
 
-> **Estado:** en desarrollo. Las fases 0 a 6 (base de datos, reconciliación, renderizado, postulaciones,
-> MCP y Gmail, la interfaz web local, los trabajos batch y el companion) están implementadas, probadas y
-> pasaron sus controles. Queda pendiente comprobar que el token de Gmail dura más de 7 días, y la
-> validación final.
-
 ## Por qué
 
 Los CVs y las cartas se desfasan. El mismo dato vive en una tesis, en una exportación de LinkedIn, en un
@@ -102,8 +97,31 @@ Cada edición a mano también es una decisión, así que cualquier cosa se puede
 
 ## Primeros pasos
 
-Cloná el repositorio, abrí Claude Code en él y corré `/onboard`. Revisa lo que necesita la máquina (Go,
-un motor TeX, Chrome) y ofrece instalar lo que falte, compila halcyon y crea tu base. Después arma tu
+### Arrancar desde cero
+
+Para empezar alcanza con `git`, `make` y [Claude Code](https://claude.com/claude-code). De Go y del motor
+TeX se encarga `/onboard`.
+
+```sh
+git clone https://github.com/egonik-unlp/halcyon.git
+cd halcyon
+claude
+```
+
+1. Claude Code pregunta si confiás en la carpeta y si habilitás el servidor MCP `halcyon`, que declara
+   `.mcp.json`. Aceptá las dos cosas.
+2. Corré `/onboard`.
+3. Si Go todavía no estaba instalado, el servidor `halcyon` no puede arrancar (se compila con Go cada vez
+   que arranca); es lo esperado. La primera fase de `/onboard` usa solo la terminal: si le decís que sí,
+   instala Go en `~/.local/go` y te muestra la línea para agregar a tu perfil de shell,
+   `export PATH="$HOME/.local/go/bin:$PATH"`. Agregala, abrí una terminal nueva, volvé a correr `claude`
+   en la carpeta y después `/onboard`, que sigue desde donde quedó. Si las herramientas de halcyon siguen
+   sin responder, corré `/mcp` y reconectá `halcyon`.
+
+### Lo que hace `/onboard`
+
+Revisa lo que necesita la máquina (Go, un motor TeX, Chrome) y ofrece instalar lo que falte, compila
+halcyon y crea tu base. Después arma tu
 databank con vos, a partir de los documentos que tengas (un CV, una exportación de perfil, certificados)
 y de una entrevista corta, y te lleva hasta tu primer CV, tu perfil de búsqueda y una primera
 postulación. Podés cortar en cualquier momento: corré `/onboard` de nuevo y sigue desde donde quedó.
@@ -171,26 +189,6 @@ mientras la tenías abierta. El margen lista todas las páginas:
 Claro, oscuro o según el sistema (el botón arriba a la derecha). Apretá `?` para ver los atajos de
 teclado. La interfaz nunca lanza una corrida de modelo ni un trabajo batch: eso queda en Claude Code y en
 la CLI. El sistema visual (tokens, componentes, reglas) está escrito en [`DESIGN.md`](DESIGN.md).
-
-### Migrar desde los repositorios anteriores
-
-halcyon nació de dos proyectos anteriores en TypeScript (`project-cv` y `project-cover-letter`). Si los
-tenés, el importador los lee sin cambiar nada; no hay una ubicación por defecto:
-
-```sh
-HALCYON_PROJECT_CV=~/ruta/a/project-cv HALCYON_COVER_LETTER=~/ruta/a/project-cover-letter \
-  halcyon migrate import
-halcyon migrate verify                 # diff semántico contra las salidas anteriores
-```
-
-Las pruebas golden que necesitan esos repositorios se saltean cuando las variables no están definidas.
-Para dejarlas fijas en un checkout, ponelas en un `mise.local.toml` (ignorado por git):
-
-```toml
-[env]
-HALCYON_PROJECT_CV = "/ruta/a/project-cv"
-HALCYON_COVER_LETTER = "/ruta/a/project-cover-letter"
-```
 
 ### Usarlo desde Claude Code
 
@@ -338,10 +336,6 @@ It is designed to be driven by an AI agent (Claude Code, through MCP) for the ju
 researching, filling application forms — while halcyon stays the deterministic engine and the only door
 to the data. The agent proposes; the human decides; halcyon records.
 
-> **Status:** work in progress. Phases 0–6 (store, reconciliation, rendering, applications, MCP + Gmail,
-> the local web UI, batch jobs and the companion) are implemented, tested and through their gates. Still
-> open: a check that the Gmail token outlives 7 days, and the final validation.
-
 ## Why
 
 CVs and cover letters drift. The same fact lives in a thesis, a LinkedIn export, an old CV and a letter,
@@ -421,8 +415,31 @@ hand edit is a decision too, so anything can be reverted field by field.
 
 ## Getting started
 
-Clone the repository, open Claude Code in it, and run `/onboard`. It checks what the machine needs (Go, a
-TeX engine, Chrome) and offers to install what is missing, builds halcyon and creates your store. Then it
+### Bootstrapping
+
+To begin you only need `git`, `make` and [Claude Code](https://claude.com/claude-code). `/onboard` takes
+care of Go and the TeX engine.
+
+```sh
+git clone https://github.com/egonik-unlp/halcyon.git
+cd halcyon
+claude
+```
+
+1. Claude Code asks whether you trust the folder and whether to enable the `halcyon` MCP server that
+   `.mcp.json` declares. Accept both.
+2. Run `/onboard`.
+3. If Go was not installed yet, the `halcyon` server cannot start (it is compiled with Go each time it
+   starts); that is expected. The first phase of `/onboard` uses only the terminal: if you say yes, it
+   installs Go in `~/.local/go` and shows you the line to add to your shell profile,
+   `export PATH="$HOME/.local/go/bin:$PATH"`. Add it, open a new terminal, run `claude` in the folder again
+   and then `/onboard`, which picks up where it left off. If the halcyon tools still don't answer, run
+   `/mcp` and reconnect `halcyon`.
+
+### What `/onboard` does
+
+It checks what the machine needs (Go, a TeX engine, Chrome) and offers to install what is missing, builds
+halcyon and creates your store. Then it
 builds your databank with you, from the documents you have (a CV, a profile export, certificates) and a short
 interview, and takes you to your first CV, your search profile and a first application. You can stop at any
 point; run `/onboard` again and it picks up where you left off.
@@ -489,26 +506,6 @@ under you. The margin lists every page:
 Light, dark or follow the system (the button at the top right). Press `?` for the keyboard shortcuts. The
 UI never starts a model run or a batch job: those stay in Claude Code and the CLI. The visual system
 (tokens, components, rules) is written down in [`DESIGN.md`](DESIGN.md).
-
-### Migrating from the legacy repositories
-
-halcyon grew out of two earlier TypeScript projects (`project-cv` and `project-cover-letter`). If you have
-them, the importer reads them without changing anything; there is no default location:
-
-```sh
-HALCYON_PROJECT_CV=~/path/to/project-cv HALCYON_COVER_LETTER=~/path/to/project-cover-letter \
-  halcyon migrate import
-halcyon migrate verify                 # semantic diff against the legacy outputs
-```
-
-Golden tests that need those repositories skip when the variables are not set. To keep them set for one
-checkout, put them in a `mise.local.toml` (gitignored):
-
-```toml
-[env]
-HALCYON_PROJECT_CV = "/path/to/project-cv"
-HALCYON_COVER_LETTER = "/path/to/project-cover-letter"
-```
 
 ### Using it from Claude Code
 
