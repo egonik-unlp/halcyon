@@ -63,7 +63,8 @@ function h(tag, attrs = {}, ...children) {
     else if (k === "html") el.innerHTML = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const c of children.flat()) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  // Infinity: a child may be a list of lists (each section of a list gives a <dt> and a <dd>).
+  for (const c of children.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return el;
 }
 
@@ -855,10 +856,15 @@ function renderCv(a) {
     const cv = a.cv[l];
     box.replaceChildren(
       langSwitch(langs, draw, cv.pdf ? h("a", { href: fileUrl(a.id, cv.pdf), target: "_blank" }, "Open PDF", icon("external", { cls: "icon-sm", label: "opens in a new tab" })) : null),
-      cv.pdf
-        ? h("object", { class: "pdf", data: fileUrl(a.id, cv.pdf), type: "application/pdf", "aria-label": `Tailored CV, ${l.toUpperCase()}` },
-            h("p", {}, "The PDF can't be shown here. ", h("a", { href: fileUrl(a.id, cv.pdf), target: "_blank" }, "Open it")))
-        : h("p", { class: "placeholder" }, "The CV PDF hasn't been rendered."),
+      !cv.pdf
+        ? h("p", { class: "placeholder" }, "The CV PDF hasn't been rendered.")
+        : navigator.pdfViewerEnabled === false
+          // The browser downloads PDFs instead of showing them (in Chrome: Settings › Privacy and
+          // security › Site settings › PDF documents), so an embed could only show its fallback.
+          ? h("p", { class: "placeholder" }, "This browser is set to download PDFs instead of showing them, so the CV can't be previewed here. ",
+              h("a", { href: fileUrl(a.id, cv.pdf), target: "_blank" }, "Open it"))
+          : h("object", { class: "pdf", data: fileUrl(a.id, cv.pdf), type: "application/pdf", "aria-label": `Tailored CV, ${l.toUpperCase()}` },
+              h("p", { class: "placeholder" }, "The PDF can't be shown here. ", h("a", { href: fileUrl(a.id, cv.pdf), target: "_blank" }, "Open it"))),
       h("h3", { class: "section-title" }, "Selected records"),
       cv.sections.length
         ? h("dl", { class: "selection" }, cv.sections.map((s) => [h("dt", {}, s.section), h("dd", {}, s.keys.length ? h("ul", {}, s.keys.map((k) => h("li", {}, h("code", {}, k)))) : "—")]))
