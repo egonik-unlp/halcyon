@@ -52,6 +52,7 @@ type Message struct {
 	MessageID   string    `json:"messageId"`
 	Date        string    `json:"date,omitempty"`
 	From        string    `json:"from,omitempty"`
+	FromAddress string    `json:"fromAddress,omitempty"`
 	Subject     string    `json:"subject,omitempty"`
 	Snippet     string    `json:"snippet,omitempty"`
 	Document    string    `json:"document,omitempty"` // the mail itself: `doc cat` it
@@ -60,6 +61,9 @@ type Message struct {
 	AppID       string    `json:"appId,omitempty"`
 	EventID     string    `json:"eventId,omitempty"`
 	DecidedAt   string    `json:"decidedAt,omitempty"`
+	// ContactOf names the applications whose contact sent the mail: a strong hint for the proposal,
+	// never a match by itself.
+	ContactOf []apps.ContactMatch `json:"contactOf,omitempty"`
 }
 
 // Key names a message.
@@ -83,12 +87,13 @@ func scan(rows interface{ Scan(...any) error }) (*Message, error) {
 	}
 	m.Key = Key(m.Inbox, m.MessageID)
 	var d struct {
-		Proposal *Proposal `json:"proposal"`
-		AppID    string    `json:"appId"`
-		EventID  string    `json:"eventId"`
+		Proposal    *Proposal `json:"proposal"`
+		AppID       string    `json:"appId"`
+		EventID     string    `json:"eventId"`
+		FromAddress string    `json:"fromAddress"`
 	}
 	if err := json.Unmarshal([]byte(data), &d); err == nil {
-		m.Proposal, m.AppID, m.EventID = d.Proposal, d.AppID, d.EventID
+		m.Proposal, m.AppID, m.EventID, m.FromAddress = d.Proposal, d.AppID, d.EventID, d.FromAddress
 	}
 	return m, nil
 }
@@ -109,19 +114,30 @@ func List(q store.Queryer, dispositions ...string) ([]*Message, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
 	out := []*Message{}
 	for rows.Next() {
 		m, err := scan(rows)
 		if err != nil {
-			return nil, err
-		}
-		if err := matches(q, m); err != nil {
+			rows.Close()
 			return nil, err
 		}
 		out = append(out, m)
 	}
-	return out, rows.Err()
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	ix, err := apps.Contacts(q)
+	if err != nil {
+		return nil, err
+	}
+	for _, m := range out {
+		if err := matches(q, m); err != nil {
+			return nil, err
+		}
+		m.ContactOf = ix.Match(m.FromAddress, m.From)
+	}
+	return out, nil
 }
 
 // Get returns one message.
@@ -137,6 +153,11 @@ func Get(q store.Queryer, key string) (*Message, error) {
 	if err != nil {
 		return nil, err
 	}
+	ix, err := apps.Contacts(q)
+	if err != nil {
+		return nil, err
+	}
+	m.ContactOf = ix.Match(m.FromAddress, m.From)
 	return m, matches(q, m)
 }
 

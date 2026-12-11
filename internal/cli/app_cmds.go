@@ -24,6 +24,8 @@ func init() {
 			"       app edit ID [--role R] [--status draft|done] [--channel C] [--languages en,es] [--formats markdown,pdf] [--allow CLIENT,…]\n" +
 			"       app event ID TYPE [--date YYYY-MM-DD | --date-unknown] [--source KIND] [--message-id M --inbox I] [--note N] [--documents a,b] [--evidence TEXT] [--evidence-file F] [--agreements FILE.json] [--channel C]\n" +
 			"       app note ID EVENT TEXT\n" +
+			"       app contact ID (--name N | --email E) [--role R] [--note N]   (adds or updates; the sweep follows their mail)\n" +
+			"       app contact ID --remove NAME|EMAIL\n" +
 			"       app research ID (--file F | -) [--title T]\n" +
 			"       app letter ID LANG --file LETTER.md [--claims CLAIMS.json]\n" +
 			"       app cv ID LANG --selection SELECTION.json\n" +
@@ -79,6 +81,9 @@ func runApp(env *Env, args []string) error {
 	claimsFile := fs.String("claims", "", "")
 	selection := fs.String("selection", "", "")
 	outDir := fs.String("out", "", "")
+	name := fs.String("name", "", "")
+	email := fs.String("email", "", "")
+	remove := fs.String("remove", "", "")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return err
@@ -245,6 +250,35 @@ func runApp(env *Env, args []string) error {
 			return err
 		}
 		return env.Print(e, func(w io.Writer) { fmt.Fprintf(w, "noted %s/%s\n", pos[0], e.ID) })
+
+	case "contact":
+		if err := need(1, "ID (--name N | --email E) [--role R] [--note N] | --remove NAME|EMAIL"); err != nil {
+			return err
+		}
+		var a *apps.Application
+		var c apps.Contact
+		if err := s.Write(env.Ctx, env.actor(), "app contact", func(tx *store.Tx) (err error) {
+			if *remove != "" {
+				a, err = apps.RemoveContact(tx, pos[0], *remove)
+				return err
+			}
+			a, c, err = apps.SetContact(tx, pos[0], apps.Contact{Name: *name, Email: *email, Role: *role, Note: *note})
+			return err
+		}); err != nil {
+			return err
+		}
+		out := map[string]any{"application": a.ID, "contacts": a.Contacts}
+		if *remove == "" {
+			out["contact"] = c
+		}
+		return env.Print(out, func(w io.Writer) {
+			if *remove != "" {
+				fmt.Fprintf(w, "removed %s from %s\n", *remove, a.ID)
+			} else {
+				fmt.Fprintf(w, "%s: contact %s\n", a.ID, contactLine(c))
+			}
+			fmt.Fprintln(w, "the Job Search filters changed: run `halcyon gmail sync`; the next `gmail fetch` searches back for their mail")
+		})
 
 	case "research", "letter", "cv", "answers":
 		read := func(path string) ([]byte, error) {
@@ -433,6 +467,9 @@ func printPackage(w io.Writer, p *apps.Package) {
 	if len(a.ClientAllowances) > 0 {
 		fmt.Fprintf(w, "may name %s\n", strings.Join(a.ClientAllowances, ", "))
 	}
+	for _, c := range a.Contacts {
+		fmt.Fprintf(w, "contact %s\n", contactLine(c))
+	}
 	if p.Research != nil {
 		fmt.Fprintf(w, "research: %s\n", p.Research.Title)
 	}
@@ -503,4 +540,21 @@ func readClaims(path string) ([]apps.Claim, error) {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
 	return wrapper.Claims, nil
+}
+
+func contactLine(c apps.Contact) string {
+	line := c.Name
+	if c.Email != "" {
+		if line != "" {
+			line += " "
+		}
+		line += "<" + c.Email + ">"
+	}
+	if c.Role != "" {
+		line += " (" + c.Role + ")"
+	}
+	if c.Note != "" {
+		line += ": " + c.Note
+	}
+	return line
 }

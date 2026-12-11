@@ -83,9 +83,40 @@ type Entry struct {
 	AddedAt   string `json:"addedAt,omitempty"`
 }
 
+// Contact is a person on an application (apps.Contact) as the filters see them: a sender of their
+// own, whose mail is about that application whatever its address says.
+type Contact struct {
+	Name    string `json:"name,omitempty"`
+	Email   string `json:"email,omitempty"`
+	AppID   string `json:"appId"`
+	Company string `json:"company"`
+	AddedAt string `json:"addedAt,omitempty"`
+	Since   string `json:"since,omitempty"` // YYYY-MM-DD: the application's first day, where a search back for them starts
+}
+
+// Sender is the Gmail criterion for a contact: their address, or their quoted name without one.
+func (c Contact) Sender() string {
+	if c.Email != "" {
+		return c.Email
+	}
+	if n := strings.ReplaceAll(strings.TrimSpace(c.Name), `"`, ""); n != "" {
+		return `"` + n + `"`
+	}
+	return ""
+}
+
+// GmailQuery is the Gmail query for mail from a contact.
+func (c Contact) GmailQuery() string {
+	if s := c.Sender(); s != "" {
+		return "from:" + s
+	}
+	return ""
+}
+
 // Registry is the company registry with the registry-wide settings.
 type Registry struct {
 	Companies []Entry           `json:"companies"`
+	Contacts  []Contact         `json:"contacts"` // the applications' contacts, by application then name
 	Since     string            `json:"since"`
 	Imported  map[string]string `json:"imported"` // inbox → hash of the filter set last synced or imported
 }
@@ -155,6 +186,9 @@ func LoadRegistry(q store.Queryer) (*Registry, error) {
 			r.Since = strings.ReplaceAll(first.String[:10], "-", "/")
 		}
 	}
+	if r.Contacts, err = loadContacts(q); err != nil {
+		return nil, err
+	}
 	rows, err = q.Query(`SELECT key, filters_hash FROM gmail_inboxes WHERE filters_hash != ''`)
 	if err != nil {
 		return nil, err
@@ -168,6 +202,30 @@ func LoadRegistry(q store.Queryer) (*Registry, error) {
 		r.Imported[k] = h
 	}
 	return r, rows.Err()
+}
+
+// loadContacts reads the contacts the applications keep in their data_json (apps.Contact).
+func loadContacts(q store.Queryer) ([]Contact, error) {
+	rows, err := q.Query(`SELECT a.id, a.company, substr(a.created_at, 1, 10),
+		  coalesce(json_extract(c.value, '$.name'), ''), coalesce(json_extract(c.value, '$.email'), ''),
+		  coalesce(json_extract(c.value, '$.addedAt'), '')
+		FROM applications a, json_each(a.data_json, '$.contacts') c
+		WHERE json_valid(a.data_json) ORDER BY a.created_at, a.id, c.key`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := []Contact{}
+	for rows.Next() {
+		var c Contact
+		if err := rows.Scan(&c.AppID, &c.Company, &c.Since, &c.Name, &c.Email, &c.AddedAt); err != nil {
+			return nil, err
+		}
+		if c.Sender() != "" {
+			out = append(out, c)
+		}
+	}
+	return out, rows.Err()
 }
 
 // localeLess approximates String.prototype.localeCompare as legacy sorted the registry: letters
@@ -361,6 +419,18 @@ func BuildFilters(reg *Registry) []Filter {
 	}
 	for _, g := range chunk(custom) {
 		fs = append(fs, Filter{HasTheWord: strings.Join(g, " OR "), Label: Labels.Applications})
+	}
+	// The applications' contacts write from their own addresses, which no company name matches. With
+	// none, the set is what it was before contacts existed, and so is its hash.
+	var people []string
+	for _, c := range reg.Contacts {
+		if s := c.Sender(); s != "" && !seen["from:"+s] {
+			seen["from:"+s] = true
+			people = append(people, s)
+		}
+	}
+	for _, g := range chunk(people) {
+		fs = append(fs, Filter{From: strings.Join(g, " OR "), Label: Labels.Applications})
 	}
 	if reg.Since == "" {
 		return fs
