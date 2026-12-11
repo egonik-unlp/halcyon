@@ -664,6 +664,9 @@ function renderPackage(a) {
       h("ul", {},
         h("li", {}, a.posting ? link("posting", "Posting saved") : "No posting text saved", a.url && safeUrl(a.url) ? [" · ", h("a", { href: safeUrl(a.url), target: "_blank", rel: "noreferrer" }, "original", icon("external", { cls: "icon-sm", label: "opens in a new tab" }))] : null),
         editable() ? h("li", {}, local?.research ? link("research", "Research notes (local only)") : "No research notes") : null),
+      h("h3", { class: "section-title" }, `People (${a.contacts.length})`),
+      contactList(a, { edit: editable() }),
+      editable() ? addContactForm(a) : null,
       h("h3", { class: "section-title" }, `Terms (${terms.length})`),
       terms.length ? agreementList(terms) : h("p", { class: "placeholder" }, "No terms recorded with a submission."),
       ...(local?.answers ?? []).map((x) => h("details", { class: "answers", lang: x.lang },
@@ -879,12 +882,84 @@ function renderPosting(a) {
 }
 
 function renderEmails(a) {
-  if (!a.emails.length) return h("p", { class: "placeholder" }, "No emails matched to this application yet.");
-  return h("ul", { class: "emails" }, a.emails.map((m) =>
-    h("li", {},
-      h("div", { class: "email-head" }, dateText(m.date, m.dateKnown), sourceChip({ kind: "email", inbox: m.inbox }), stageChip(m.type),
-        m.subject ? h("b", {}, m.subject) : null, m.from ? h("span", { class: "from" }, m.from) : null),
-      m.snippet ? h("p", { class: "snippet" }, m.snippet) : null)));
+  // A mail's sender is shown by name; a contact is recognised by theirs.
+  const people = new Set(a.contacts.map((c) => fold(c.name)).filter(Boolean));
+  const list = a.emails.length
+    ? h("ul", { class: "emails" }, a.emails.map((m) =>
+        h("li", {},
+          h("div", { class: "email-head" }, dateText(m.date, m.dateKnown), sourceChip({ kind: "email", inbox: m.inbox }), stageChip(m.type),
+            m.subject ? h("b", {}, m.subject) : null, m.from ? h("span", { class: "from" }, m.from) : null,
+            m.from && people.has(fold(m.from)) ? h("span", { class: "chip" }, "contact") : null),
+          m.snippet ? h("p", { class: "snippet" }, m.snippet) : null)))
+    : h("p", { class: "placeholder" }, "No emails matched to this application yet.");
+  if (!a.contacts.length) return list;
+  return h("div", {}, h("h3", { class: "section-title" }, "People"), contactList(a, {}), h("h3", { class: "section-title" }, "Mail"), list);
+}
+
+// ---------- people: the contacts of an application, whose mail the sweep follows ----------
+
+function contactList(a, { edit: canEdit }) {
+  if (!a.contacts.length) {
+    return h("p", { class: "placeholder" }, canEdit
+      ? "No one recorded. Add the people who write to you about this application: the sweep then follows their mail."
+      : "No one recorded for this application.");
+  }
+  return h("ul", { class: "contacts" }, a.contacts.map((c) => {
+    const who = c.name ?? c.email;
+    const msg = h("span", { class: "msg", role: "alert" });
+    return h("li", {},
+      h("b", {}, who),
+      c.role ? h("span", { class: "muted" }, ` · ${c.role}`) : null,
+      c.email && c.name ? [" · ", h("a", { href: `mailto:${encodeURIComponent(c.email).replace(/%40/g, "@")}` }, c.email)] : null,
+      c.note ? h("span", { class: "note" }, ` — ${c.note}`) : null,
+      canEdit ? h("button", {
+        type: "button", class: "link", "aria-label": `Remove ${who}`,
+        onclick: async (ev) => {
+          ev.target.disabled = true;
+          try {
+            await edit("contact", { appId: a.id, remove: c.email ?? c.name });
+            await reload(`${who} removed`);
+          } catch (err) {
+            ev.target.disabled = false;
+            msg.textContent = err.message;
+          }
+        },
+      }, "Remove") : null,
+      msg);
+  }));
+}
+
+function addContactForm(a) {
+  const msg = h("p", { class: "msg", role: "alert" });
+  const form = h("form", {
+    class: "add-event add-contact",
+    "aria-labelledby": "add-contact-h",
+    onsubmit: async (ev) => {
+      ev.preventDefault();
+      const fd = new FormData(form);
+      const field = (k) => String(fd.get(k) ?? "").trim() || undefined;
+      const payload = { appId: a.id, name: field("name"), email: field("email"), role: field("role") };
+      if (!payload.name && !payload.email) { msg.textContent = "Give a name or an email."; return; }
+      const fields = form.querySelectorAll("input, button");
+      fields.forEach((x) => { x.disabled = true; });
+      msg.textContent = "";
+      try {
+        await edit("contact", payload);
+        await reload(`${payload.name ?? payload.email} added; sync the Gmail filters to follow their mail`);
+      } catch (err) {
+        fields.forEach((x) => { x.disabled = false; });
+        msg.textContent = err.message;
+      }
+    },
+  },
+    h("h3", { id: "add-contact-h" }, icon("plus", { cls: "icon-sm" }), "Add person"),
+    h("div", { class: "row" },
+      h("label", {}, h("span", {}, "Name"), h("input", { type: "text", name: "name", maxlength: "200", autocomplete: "off" })),
+      h("label", { class: "grow" }, h("span", {}, "Email"), h("input", { type: "email", name: "email", maxlength: "320", autocomplete: "off" })),
+      h("label", {}, h("span", {}, "Role"), h("input", { type: "text", name: "role", maxlength: "200", placeholder: "recruiter", autocomplete: "off" })),
+      h("button", { type: "submit", class: "primary" }, "Add")),
+    msg);
+  return form;
 }
 
 function renderResearch(a) {

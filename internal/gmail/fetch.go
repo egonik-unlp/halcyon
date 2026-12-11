@@ -19,16 +19,17 @@ import (
 
 // FetchResult is what a fetch of one inbox did.
 type FetchResult struct {
-	Inbox       string `json:"inbox"`
-	Address     string `json:"address,omitempty"`
-	Mode        string `json:"mode,omitempty"` // history | search
-	Seen        int    `json:"seen"`           // message ids the queries returned
-	New         int    `json:"new"`            // stored now, waiting for the agent's reading
-	Known       int    `json:"known"`          // already stored before
-	HistoryID   string `json:"historyId,omitempty"`
-	LastSwept   string `json:"lastSwept,omitempty"`
-	NeedsSignIn string `json:"needsSignIn,omitempty"`
-	Fallback    string `json:"fallback,omitempty"` // why history gave way to a date search
+	Inbox       string   `json:"inbox"`
+	Address     string   `json:"address,omitempty"`
+	Mode        string   `json:"mode,omitempty"` // history | search
+	Seen        int      `json:"seen"`           // message ids the queries returned
+	New         int      `json:"new"`            // stored now, waiting for the agent's reading
+	Known       int      `json:"known"`          // already stored before
+	HistoryID   string   `json:"historyId,omitempty"`
+	LastSwept   string   `json:"lastSwept,omitempty"`
+	NeedsSignIn string   `json:"needsSignIn,omitempty"`
+	Fallback    string   `json:"fallback,omitempty"`   // why history gave way to a date search
+	Backfilled  []string `json:"backfilled,omitempty"` // senders new to the filters, searched back to their application
 }
 
 type inboxState struct {
@@ -67,6 +68,73 @@ func SearchQueries(reg *Registry, after string) []string {
 		qs = append(qs, strings.Join(parts, " "))
 	}
 	return qs
+}
+
+// Backfill is a search back for one sender that joined the filters since an inbox's last sweep.
+type Backfill struct {
+	Who   string `json:"who"`
+	Query string `json:"query"`
+}
+
+// BackfillQueries are the searches back for the senders added to the registry around or after an
+// inbox's last sweep: a company registered by a submission, an application's contact. Gmail labels only the
+// mail that arrives after a filter exists, and history follows the labels, so without these an
+// acknowledgement sent before `gmail sync`, or a recruiter's earlier mail, would never be read. Each
+// search starts the day before the sender's application began (a company: the day before it was
+// registered), never before the registry's `since`. A message already stored is not stored again, so
+// a search that runs twice costs nothing but the listing.
+func BackfillQueries(reg *Registry, lastSwept string) []Backfill {
+	if lastSwept == "" {
+		return nil // the first sweep searches from since with the whole set already
+	}
+	// Added on or after the day before the last sweep: the sweep day is UTC, a submission's date is
+	// local, and searching one day too many only lists messages already stored.
+	day := lastSwept[:min(10, len(lastSwept))]
+	if t, err := time.Parse("2006-01-02", day); err == nil {
+		day = t.AddDate(0, 0, -1).Format("2006-01-02")
+	}
+	from := func(d string) string {
+		t, err := time.Parse("2006-01-02", d[:min(10, len(d))])
+		if err != nil {
+			return reg.Since
+		}
+		a := t.AddDate(0, 0, -1).Format("2006/01/02")
+		if reg.Since != "" && a < reg.Since {
+			return reg.Since
+		}
+		return a
+	}
+	var out []Backfill
+	seen := map[string]bool{}
+	add := func(who, q, start string) {
+		if q == "" || seen[q] {
+			return
+		}
+		seen[q] = true
+		if start != "" {
+			q += " after:" + start
+		}
+		out = append(out, Backfill{Who: who, Query: q})
+	}
+	for _, e := range reg.Companies {
+		if e.AddedAt != "" && e.AddedAt[:min(10, len(e.AddedAt))] >= day {
+			q := e.GmailQuery()
+			if q != "" && e.Query != "" {
+				q = "(" + q + ")"
+			}
+			add(e.Name, q, from(e.AddedAt))
+		}
+	}
+	for _, c := range reg.Contacts {
+		if c.AddedAt != "" && c.AddedAt[:min(10, len(c.AddedAt))] >= day {
+			who := c.Name
+			if who == "" {
+				who = c.Email
+			}
+			add(who+" ("+c.AppID+")", c.GmailQuery(), from(c.Since))
+		}
+	}
+	return out
 }
 
 // Fetch reads one inbox from its last sweep on (email-sweep "Incremental, each message once"): by
@@ -163,6 +231,9 @@ func Fetch(ctx context.Context, s *store.Store, actor store.Actor, api *API, inb
 				return err
 			}
 			data := map[string]any{"threadId": f.msg.ThreadID, "labelIds": f.msg.LabelIDs}
+			if h.Address != "" {
+				data["fromAddress"] = h.Address
+			}
 			if _, err := tx.Exec(`INSERT INTO gmail_messages (inbox, message_id, date, sender, subject, snippet, document_id, disposition, data_json)
 				VALUES (?, ?, ?, ?, ?, ?, ?, 'new', ?) ON CONFLICT (inbox, message_id) DO NOTHING`,
 				inbox, f.msg.ID, date, h.From, h.Subject, f.msg.Snippet, doc.ID, canonical.String(canonicalize(data))); err != nil {
@@ -235,6 +306,9 @@ func fetchIDs(ctx context.Context, q store.Queryer, api *API, st inboxState, res
 				add(xs)
 			}
 			if res.Fallback == "" {
+				if err := backfill(ctx, api, reg, st, res, add); err != nil {
+					return nil, err
+				}
 				return ids, nil
 			}
 		} else {
@@ -253,12 +327,28 @@ func fetchIDs(ctx context.Context, q store.Queryer, api *API, st inboxState, res
 		}
 		add(xs)
 	}
+	if err := backfill(ctx, api, reg, st, res, add); err != nil {
+		return nil, err
+	}
 	return ids, nil
+}
+
+func backfill(ctx context.Context, api *API, reg *Registry, st inboxState, res *FetchResult, add func([]string)) error {
+	for _, b := range BackfillQueries(reg, st.lastSwept) {
+		xs, err := api.SearchMessages(ctx, b.Query)
+		if err != nil {
+			return err
+		}
+		add(xs)
+		res.Backfilled = append(res.Backfilled, b.Who)
+	}
+	return nil
 }
 
 // Header is what the sweep lists of a mail.
 type Header struct {
 	From, Subject, Date string
+	Address             string // the sender's address, lower case
 }
 
 var wordDecoder = &mime.WordDecoder{}
@@ -277,7 +367,7 @@ func Headers(raw []byte) Header {
 	}
 	h := Header{Subject: dec(m.Header.Get("Subject"))}
 	if a, err := mail.ParseAddress(m.Header.Get("From")); err == nil {
-		h.From = a.Name
+		h.From, h.Address = a.Name, strings.ToLower(a.Address)
 		if h.From == "" {
 			h.From = a.Address
 		}
