@@ -94,6 +94,15 @@
           "snippet": null
         }
       ],
+      "contacts": [
+        {
+          "name": "Dana Roe",
+          "email": "dana@acme.example",
+          "role": "recruiter",
+          "note": null,
+          "addedAt": "2026-12-03"
+        }
+      ],
       "files": {
         "evidence/e1-confirmation.png": {
           "sha256": "075f8e3f22fcb592f1c27b086375ceeaacc767bd43a4583cffd38685d3a1d9bb",
@@ -120,6 +129,7 @@
       "cv": {},
       "posting": null,
       "emails": [],
+      "contacts": [],
       "files": {}
     }
   ],

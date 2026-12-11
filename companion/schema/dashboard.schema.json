@@ -167,6 +167,12 @@
             "$ref": "#/$defs/DashEmail"
           }
         },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DashContact"
+          }
+        },
         "files": {
           "type": "object",
           "additionalProperties": {
@@ -192,6 +198,7 @@
         "cv",
         "posting",
         "emails",
+        "contacts",
         "files"
       ],
       "additionalProperties": false
@@ -460,6 +467,63 @@
         "subject",
         "from",
         "snippet"
+      ],
+      "additionalProperties": false
+    },
+    "DashContact": {
+      "title": "DashContact",
+      "type": "object",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "email": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "addedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "email",
+        "role",
+        "note",
+        "addedAt"
       ],
       "additionalProperties": false
     },

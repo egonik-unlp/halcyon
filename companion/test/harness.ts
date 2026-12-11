@@ -71,7 +71,7 @@ export const state: Dashboard = {
       id: "2026-11-26-acme", company: "Acme", role: "Data Engineer", url: null, createdAt: "2026-11-26T10:00:00Z", appliedOn: "2026-11-26",
       channel: null, stage: "submitted", stageDate: "2026-11-26", stageDateKnown: true, lastEventDate: "2026-11-26", approved: true,
       events: [{ id: "e1", type: "submitted", date: "2026-11-26", dateKnown: true, source: { kind: "manual" } }],
-      letters: { en: { markdown: "Dear Acme,", pdf: "letter.en.pdf" } }, cv: {}, posting: null, emails: [],
+      letters: { en: { markdown: "Dear Acme,", pdf: "letter.en.pdf" } }, cv: {}, posting: null, emails: [], contacts: [],
       files: { "letter.en.pdf": { sha256: pdfSha, size: pdf.length, type: "application/pdf" } },
     },
   ],

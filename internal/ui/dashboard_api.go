@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"regexp"
 	"strings"
@@ -20,7 +21,8 @@ import (
 // The Dashboard tab (task 5.5, spec web-ui "The local dashboard edits state but never runs a model"),
 // ported from project-cover-letter's gui.ts. It shows the same projection the companion gets, with
 // edit controls; its writes are the four the legacy dashboard allowed (an event, an event's note, a
-// candidate decision, a match decision) and go through the same services as the CLI. No endpoint
+// candidate decision, a match decision) plus an application's contacts, and go through the same
+// services as the CLI. No endpoint
 // here starts a model run. What never leaves the machine (research, citations, form answers, checks)
 // is under /api/local/.
 
@@ -102,6 +104,38 @@ func (s *Server) dashboardEdit(r *http.Request) (any, error) {
 			return nil, err
 		}
 		return map[string]any{"ok": true}, nil
+
+	case "contact":
+		var in struct {
+			AppID  string `json:"appId"`
+			Name   string `json:"name"`
+			Email  string `json:"email"`
+			Role   string `json:"role"`
+			Note   string `json:"note"`
+			Remove string `json:"remove"`
+		}
+		if err := body(r, &in); err != nil {
+			return nil, err
+		}
+		if len(in.Name) > 200 || len(in.Email) > 320 || len(in.Role) > 200 || len(in.Note) > 1000 || len(in.Remove) > 320 {
+			return nil, errf(http.StatusBadRequest, "a contact field is too long")
+		}
+		var a *apps.Application
+		err := s.write("app contact", func(tx *store.Tx) (err error) {
+			if in.Remove != "" {
+				a, err = apps.RemoveContact(tx, in.AppID, in.Remove)
+				return err
+			}
+			a, _, err = apps.SetContact(tx, in.AppID, apps.Contact{Name: in.Name, Email: in.Email, Role: in.Role, Note: in.Note})
+			return err
+		})
+		if err != nil {
+			if errors.Is(err, apps.ErrNotFound) {
+				return nil, errf(http.StatusNotFound, "%v", err)
+			}
+			return nil, errf(http.StatusBadRequest, "%v", err)
+		}
+		return map[string]any{"ok": true, "contacts": a.Contacts}, nil
 
 	case "candidate":
 		var in struct {

@@ -32,6 +32,9 @@ func DashboardStore(t testing.TB, dir string) (*store.Store, string) {
 		if _, err := apps.AddEvent(tx, a.ID, apps.NewEvent{Type: "acknowledged", DateUnknown: true, Source: apps.Source{Kind: "email", Inbox: "u/1", MessageID: "m0"}}); err != nil {
 			return err
 		}
+		if _, _, err := apps.SetContact(tx, a.ID, apps.Contact{Name: "Dana Roe", Email: "dana@acme.example", Role: "recruiter"}); err != nil {
+			return err
+		}
 		if _, _, err := apps.Create(tx, apps.NewApplication{Company: "Empty Co"}); err != nil {
 			return err
 		}

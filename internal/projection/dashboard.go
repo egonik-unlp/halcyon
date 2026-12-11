@@ -77,6 +77,16 @@ type DashEmail struct {
 	Snippet   *string `json:"snippet"`
 }
 
+// DashContact is a person in an application (apps.Contact): a recruiter, an interviewer. The
+// companion shows them as it shows the mail they send, behind its sign-in.
+type DashContact struct {
+	Name    *string `json:"name"`
+	Email   *string `json:"email"`
+	Role    *string `json:"role"`
+	Note    *string `json:"note"`
+	AddedAt string  `json:"addedAt"`
+}
+
 // DashApplication is one application as the dashboard shows it.
 type DashApplication struct {
 	ID             string                `json:"id"`
@@ -96,6 +106,7 @@ type DashApplication struct {
 	CV             map[string]DashCV     `json:"cv"`
 	Posting        *string               `json:"posting"`
 	Emails         []DashEmail           `json:"emails"`
+	Contacts       []DashContact         `json:"contacts"`
 	Files          map[string]FileRef    `json:"files"`
 }
 
@@ -286,7 +297,10 @@ type selection struct {
 func dashApplication(q store.Queryer, a *apps.Application) (*DashApplication, error) {
 	da := &DashApplication{ID: a.ID, Company: a.Company, Role: opt(a.Role), URL: opt(a.Input.URL), CreatedAt: a.CreatedAt,
 		AppliedOn: apps.AppliedOn(a), Channel: opt(a.Channel), Stage: "draft", StageDateKnown: true, Events: []DashEvent{},
-		Letters: map[string]DashLetter{}, CV: map[string]DashCV{}, Emails: []DashEmail{}, Files: map[string]FileRef{}}
+		Letters: map[string]DashLetter{}, CV: map[string]DashCV{}, Emails: []DashEmail{}, Contacts: []DashContact{}, Files: map[string]FileRef{}}
+	for _, c := range a.Contacts {
+		da.Contacts = append(da.Contacts, DashContact{Name: opt(c.Name), Email: opt(c.Email), Role: opt(c.Role), Note: opt(c.Note), AddedAt: c.AddedAt})
+	}
 	files, err := apps.Files(q, a.ID)
 	if err != nil {
 		return nil, err
