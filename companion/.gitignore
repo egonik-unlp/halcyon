@@ -5,6 +5,7 @@ node_modules/
 public/base.css
 public/icons.js
 public/dashboard.js
+public/stats.js
 public/dashboard.css
 public/favicon.ico
 public/halcyon.svg

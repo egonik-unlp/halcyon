@@ -16,6 +16,7 @@ const PATHS = {
   applications:
     '<path d="M8 3.5h9.5A1.5 1.5 0 0 1 19 5v13.5"/><rect x="5" y="6.5" width="11" height="14" rx="1.5"/><path d="M8 11h5M8 14h5M8 17h3"/>',
   board: '<rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M9.2 4v16M14.8 4v16M5.6 8h1.6M11.2 8h1.6M16.8 8h1.6"/>',
+  stats: '<path d="M3.5 20.5h17"/><rect x="5.5" y="11" width="3.2" height="6.5" rx=".8"/><rect x="10.4" y="5" width="3.2" height="12.5" rx=".8"/><rect x="15.3" y="13.5" width="3.2" height="4" rx=".8"/>',
   list: '<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M3.5 6.5h1.5M3.5 12h1.5M3.5 17.5h1.5"/>',
   candidates: '<circle cx="10.5" cy="10.5" r="5.8"/><path d="M14.8 14.8 20.5 20.5"/>',
   matches: '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.6 6.6 8.4 6.4 8.4-6.4"/>',
@@ -24,6 +25,8 @@ const PATHS = {
   cv: '<path d="M7 3h7.2L18.5 7.3V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4.5h4.5M9 12h6.5M9 15.5h6.5M9 9h2.5"/>',
   reconcile:
     '<circle cx="6.5" cy="5.5" r="2"/><circle cx="17.5" cy="5.5" r="2"/><circle cx="12" cy="19" r="2"/><path d="M6.5 7.5v1a4.5 4.5 0 0 0 4.5 4.5h2a4.5 4.5 0 0 0 4.5-4.5v-1M12 13v4"/>',
+  databank:
+    '<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/>',
   edit: '<path d="M15.2 4.3 19.7 8.8 8.9 19.6H4.4v-4.5z"/><path d="m13 6.5 4.5 4.5"/>',
   design: '<path d="M4 20V4.5L19.5 20z"/><path d="M8 16v-4l4 4zM4 8h2M4 12h1.5"/>',
   preview: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',

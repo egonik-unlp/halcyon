@@ -28,7 +28,17 @@ import (
 
 func (s *Server) dashboardRoutes() {
 	s.api("GET /api/dashboard", func(r *http.Request) (any, error) {
-		return projection.DashboardFromStore(s.Store.R(), s.Now(), true)
+		// The revision first, as a push reads it: a write in between shows up at the next fetch.
+		rev, err := s.Store.Revision(contextOf())
+		if err != nil {
+			return nil, err
+		}
+		d, err := projection.DashboardFromStore(s.Store.R(), s.Now(), true)
+		if err != nil {
+			return nil, err
+		}
+		d.Revision = rev
+		return d, nil
 	})
 	s.api("POST /api/edit/{kind}", s.dashboardEdit)
 	s.mux.HandleFunc("GET /api/app/{id}/file/{name...}", s.appFile)

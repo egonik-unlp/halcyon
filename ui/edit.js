@@ -106,14 +106,14 @@ function outline() {
   return blocks;
 }
 
-function titleOf(collection, data) {
+export function titleOf(collection, data) {
   const spec = state.spec[collection];
   const raw = spec?.titleField ? data[spec.titleField] : null;
   const text = raw && typeof raw === "object" ? t(raw) : raw;
   return text || data.key || "—";
 }
 
-function subtitleOf(data) {
+export function subtitleOf(data) {
   const bits = [];
   if (data.period?.start) {
     bits.push(`${data.period.start} → ${data.period.ongoing ? "present" : data.period.end ?? "—"}`);
@@ -695,6 +695,7 @@ function renderRecord(block, key, data, togglable) {
   const shown = togglable ? isRecordShown(collection, key) : true;
 
   const item = el("article", `record${shown ? "" : " is-hidden"}`);
+  item.id = `record:${id}`;
   if (data.confidence === "disputed") item.classList.add("is-disputed");
 
   // The head carries a switch, so it cannot itself be a button.
@@ -821,6 +822,34 @@ async function deleteRecord(collection, key, title) {
   } catch (error) {
     toast(error.message);
   }
+}
+
+/**
+ * Open one record in the sheet and bring it into view: the Databank page's "Edit". A filter that would
+ * hide it is cleared first.
+ */
+export function openRecord(collection, key) {
+  const id = `${collection}/${key}`;
+  opened.add(id);
+  const search = document.querySelector("#edit-filter");
+  if (filter && !matchesFilter(collection, key, recordsOf(collection).find((r) => r.key === key)?.data ?? {})) {
+    filter = "";
+    if (search) search.value = "";
+  }
+  renderEdit();
+  const reveal = () => {
+    const item = document.getElementById(`record:${id}`);
+    item?.scrollIntoView({ block: "start" });
+    item?.querySelector(".record-open")?.focus({ preventScroll: true });
+  };
+  if (document.body.dataset.page === "edit") return reveal();
+  // The sheet is hidden until the hash change shows the Edit page; scroll once it is there.
+  addEventListener("halcyon:page", function shown(event) {
+    if (event.detail.page !== "edit") return;
+    removeEventListener("halcyon:page", shown);
+    requestAnimationFrame(reveal);
+  });
+  location.hash = "edit";
 }
 
 /* ------------------------------------------------------------------ chrome -- */

@@ -1,33 +1,36 @@
 /* halcyon base: tokens and primitives shared by the app (index.html) and the dashboard's shadow root.
  *
- * The world is the owner's bench notebook: an engineering pad in the icon's mist blue with a faint grid,
- * graphite-indigo ink, one teal margin rule, entries as ruled rows, status as outlined stamps. A few
- * details come from the cover of Orbital's second album, whose "Halcyon + On + On" gave the program its
- * name: the outlined ellipse around the wordmark and every stamp, the burnt-sienna/gold pair for what
- * waits on the owner, and one scribbled starburst on the Today page.
+ * The world is concrete in daylight: a pale grey pad (--ground), white sheets laid on it (--sheet),
+ * recesses a step darker (--sunk), black ink, and no hue in the frame at all. It comes from Orbital's
+ * second album, whose "Halcyon + On + On" gave the program its name (itself built on Opus III's "It's a
+ * Fine Day"): the outlined ellipse around the wordmark and every stamp, the sleeve's black extended type
+ * in the wordmark, and the icon, a point in orbit over a horizon of grey sky and white sea
+ * (assets/icon/halcyon.svg). Entries are ruled rows; status is an outlined stamp. Hue is kept only where it
+ * carries meaning: a stage's colour, an error, a success, a warning.
  *
- * Colour roles (every text pair checked, >= 4.5:1 in both themes):
- *   --teal    signing, primary actions, selection, focus
- *   --sienna  only what waits on the owner (gold at night)
+ * Colour roles (every text pair checked, >= 4.5:1 in both themes). The names are older than the palette
+ * and stay, so the stylesheets need not change with it:
+ *   --teal    signing, primary actions, selection, focus: black ink by day, chalk at night
+ *   --sienna  only what waits on the owner: ink on a concrete-grey ground (--sienna-soft)
  *   --red     only errors and destructive actions
  * Tokens live on :root, so they cross into the dashboard's shadow root by inheritance: one theme switch
  * (data-theme on <html>) restyles everything. */
 
 :root {
   color-scheme: light;
-  --ground: #eef2f3; /* the pad */
-  --sheet: #f8fafa; /* a sheet laid on the pad: inputs, popovers, the CV */
-  --sunk: #e3e9eb; /* a recess: tracks, code, selected segments' ground */
-  --rule: #ccd6db;
-  --rule-strong: #a8b8c0;
-  --ink: #1d2a3a;
-  --ink-2: #44505e;
-  --ink-3: #56606b;
-  --teal: #1f6f8b;
-  --teal-soft: #dcebef;
+  --ground: #efefed;
+  --sheet: #fbfbfa;
+  --sunk: #e4e4e1;
+  --rule: #d3d3cf;
+  --rule-strong: #a7a7a1;
+  --ink: #111111;
+  --ink-2: #3b3b39;
+  --ink-3: #595955;
+  --teal: #111111;
+  --teal-soft: #e0e0dc;
   --on-teal: #ffffff;
-  --sienna: #a04814;
-  --sienna-soft: #f6e5d8;
+  --sienna: #111111;
+  --sienna-soft: #d8d8d3;
   --on-sienna: #ffffff;
   --red: #a9362a;
   --red-soft: #f8e4df;
@@ -48,7 +51,7 @@
   --st-withdrawn: #63557a;
   --st-draft: #5a5955;
   --st-submit-blocked: #91450a;
-  --lift: 0 1px 0 rgb(29 42 58 / 0.08), 0 3px 8px rgb(29 42 58 / 0.08);
+  --lift: 0 1px 0 rgb(0 0 0 / 0.07), 0 3px 8px rgb(0 0 0 / 0.07);
 
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
@@ -81,25 +84,25 @@
   --radius-sm: var(--r-sm);
 }
 
-/* The same notebook at night: an indigo ground, chalk ink, the album's gold for what waits. Three
+/* The same concrete at night: a near-black ground, chalk ink, pale grey for what waits. Three
    states, not two: an explicit choice stamps data-theme and wins; "system" stamps nothing. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ground: #121a24;
-    --sheet: #18222e;
-    --sunk: #0d141c;
-    --rule: #2a3848;
-    --rule-strong: #3d5064;
-    --ink: #ece6d8;
-    --ink-2: #c3bdb0;
-    --ink-3: #9ea4ad;
-    --teal: #6cc3d9;
-    --teal-soft: #173340;
-    --on-teal: #0f1a24;
-    --sienna: #f2c46d;
-    --sienna-soft: #33280f;
-    --on-sienna: #121a24;
+    --ground: #151515;
+    --sheet: #1d1d1c;
+    --sunk: #0e0e0e;
+    --rule: #2f2f2d;
+    --rule-strong: #4a4a47;
+    --ink: #efefec;
+    --ink-2: #c7c7c2;
+    --ink-3: #9e9e99;
+    --teal: #efefec;
+    --teal-soft: #2c2c2a;
+    --on-teal: #111111;
+    --sienna: #cfcfca;
+    --sienna-soft: #33332f;
+    --on-sienna: #111111;
     --red: #f0907c;
     --red-soft: #3a201b;
     --on-red: #121a24;
@@ -125,20 +128,20 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ground: #121a24;
-  --sheet: #18222e;
-  --sunk: #0d141c;
-  --rule: #2a3848;
-  --rule-strong: #3d5064;
-  --ink: #ece6d8;
-  --ink-2: #c3bdb0;
-  --ink-3: #9ea4ad;
-  --teal: #6cc3d9;
-  --teal-soft: #173340;
-  --on-teal: #0f1a24;
-  --sienna: #f2c46d;
-  --sienna-soft: #33280f;
-  --on-sienna: #121a24;
+  --ground: #151515;
+  --sheet: #1d1d1c;
+  --sunk: #0e0e0e;
+  --rule: #2f2f2d;
+  --rule-strong: #4a4a47;
+  --ink: #efefec;
+  --ink-2: #c7c7c2;
+  --ink-3: #9e9e99;
+  --teal: #efefec;
+  --teal-soft: #2c2c2a;
+  --on-teal: #111111;
+  --sienna: #cfcfca;
+  --sienna-soft: #33332f;
+  --on-sienna: #111111;
   --red: #f0907c;
   --red-soft: #3a201b;
   --on-red: #121a24;
@@ -407,3 +410,19 @@ button.chip.is-on { background: var(--ink); color: var(--ground); border-color: 
 .st-draft { color: var(--st-draft); }
 .st-submit-blocked { color: var(--st-submit-blocked); }
 .st-approved { color: var(--teal); }
+
+/* -- the mark: the orbit tile and the ringed wordmark, in the app's margin and the companion's bar -- */
+
+/* The icon (inline in index.html, from assets/icon/halcyon.svg) is a square tile: a point in orbit over a
+   horizon. It holds still. The wordmark is the word in the sleeve's black extended type (Archivo, Expanded
+   Black, drawn as outlines so no font loads) inside the album's ring, both in the ink colour; its height
+   sets its size and its width follows. */
+.mark-word {
+  display: block;
+  flex: none;
+  height: 30px;
+  width: auto;
+  color: var(--ink);
+  overflow: visible;
+}
+.mark-word-ring { transition: fill var(--fast) var(--ease); }

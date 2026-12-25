@@ -169,6 +169,14 @@ export async function signup(request: Request, env: Env): Promise<Response> {
   return openAccount(env, invite, { password });
 }
 
+/** `POST /api/logout`: signs this browser out by expiring its cookie. The cookie is checked against the
+ *  account on every request but not stored, so this ends this browser's session only; renewing the
+ *  account with a new invite ends every session at once. */
+export async function logout(request: Request): Promise<Response> {
+  if (!sameOrigin(request)) return error(403, "wrong origin");
+  return json(200, { ok: true }, { "set-cookie": `${COOKIE}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax` });
+}
+
 /** `POST /api/login`, the password fallback. Wrong tries are counted per account that has a password, and
  *  lock it for an hour after MAX_FAILS. */
 export async function login(request: Request, env: Env): Promise<Response> {

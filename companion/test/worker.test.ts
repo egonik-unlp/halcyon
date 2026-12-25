@@ -283,7 +283,7 @@ describe("worker reads", () => {
     assert.equal(icon.status, 200);
     assert.equal(icon.headers.get("x-content-type-options"), "nosniff");
     assert.equal((await handle(req("/base.css"), e)).status, 200);
-    for (const path of ["/", "/index.html", "/dashboard.js", "/dashboard.css", "/icons.js", "/companion.css"]) {
+    for (const path of ["/", "/index.html", "/dashboard.js", "/stats.js", "/dashboard.css", "/icons.js", "/companion.css"]) {
       const res = await handle(req(path), e);
       assert.equal(res.status, 302, path);
     }
@@ -326,6 +326,18 @@ describe("worker reads", () => {
     e.SESSION_KEY = undefined;
     assert.equal((await handle(req("/api/state", { cookie }), e)).status, 401);
     assert.equal((await handle(post("/api/login", { username: "owner", password: PASSWORD }), e)).status, 503);
+  });
+
+  it("signing out expires the cookie in this browser, and refuses another site", async () => {
+    const e = await seeded();
+    const cookie = await signup(e);
+    const res = await handle(post("/api/logout", {}, { cookie }), e);
+    assert.equal(res.status, 200);
+    const set = res.headers.get("set-cookie") ?? "";
+    for (const flag of [/^hc=;/, /Max-Age=0/, /Path=\//, /HttpOnly/, /Secure/]) assert.match(set, flag);
+    assert.equal((await handle(req("/api/dashboard", { cookie: cookieOf(set) }), e)).status, 401, "the cleared cookie opens nothing");
+    assert.equal((await handle(post("/api/logout", {}, { origin: "https://evil.example" }), e)).status, 403);
+    assert.equal((await handle(req("/api/logout", { cookie }), e)).status, 405);
   });
 
   it("is read-only: every other write gets 405, and there are no edit endpoints", async () => {

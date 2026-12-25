@@ -45,8 +45,8 @@ type manifest struct {
 // plan is a dashboard ready to send.
 type plan struct {
 	manifest manifest
-	// headKey identifies the head without its generatedAt: a push whose head, parts and files are the
-	// ones already sent sends nothing.
+	// headKey identifies the head without its generatedAt and revision: a push whose head, parts and
+	// files are the ones already sent sends nothing, however far the store revision moved.
 	headKey string
 	parts   []part
 	// files by content hash, with the store document each comes from.
@@ -77,7 +77,7 @@ func makePlan(d *projection.Dashboard) (*plan, error) {
 	delete(p.manifest.Head, "candidates")
 	keyed := map[string]json.RawMessage{}
 	for k, v := range p.manifest.Head {
-		if k != "generatedAt" {
+		if k != "generatedAt" && k != "revision" {
 			keyed[k] = v
 		}
 	}

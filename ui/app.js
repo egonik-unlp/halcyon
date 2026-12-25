@@ -13,6 +13,7 @@ import { initInbox, loadInbox } from "./inbox.js";
 import { initTopBar } from "./topbar.js";
 import { hydrateIcons, icon } from "./icons.js";
 import { initToday } from "./today.js";
+import { initDatabank } from "./databank.js";
 
 const CUSTOM = "__custom__";
 const OMIT = "__omit__";
@@ -1039,10 +1040,11 @@ function renderPreview() {
 /**
  * Pages live in the URL hash, so any page can be linked to and reloaded into. The margin links are
  * plain links (a <nav> with aria-current), and the Dashboard routes inside itself with "#/board",
- * "#/candidates", "#/inbox", "#/app/<id>/<tab>".
+ * "#/stats", "#/candidates", "#/inbox", "#/app/<id>/<tab>".
  */
 const PAGES = {
   today: { panel: "today", title: "Today" },
+  databank: { panel: "databank", title: "Databank" },
   reconcile: { panel: "reconcile", title: "Reconcile", cv: true },
   edit: { panel: "edit", title: "Edit", cv: true },
   design: { panel: "design", title: "Design", cv: true },
@@ -1050,6 +1052,7 @@ const PAGES = {
   voice: { panel: "edit", title: "Voice", cv: true },
   inbox: { panel: "inbox", title: "Inbox" },
   applications: { panel: "dashboard", title: "Applications" },
+  stats: { panel: "dashboard", title: "Stats" },
   candidates: { panel: "dashboard", title: "Candidates" },
   matches: { panel: "dashboard", title: "Mail matches" },
 };
@@ -1059,6 +1062,7 @@ function pageOf(hash) {
   if (hash.startsWith("/")) {
     const view = hash.slice(1).split(/[/?]/)[0];
     if (view === "candidates") return "candidates";
+    if (view === "stats") return "stats";
     if (view === "inbox") return "matches";
     return "applications";
   }
@@ -1380,6 +1384,7 @@ addEventListener("halcyon:reload", () => load().catch((error) => toast(error.mes
 startRevisionWatch();
 initTopBar();
 initToday();
+initDatabank();
 
 load().catch((error) => {
   document.body.append(el("pre", "", `Failed to load: ${error.message}`));

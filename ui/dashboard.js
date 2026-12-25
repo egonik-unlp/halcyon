@@ -5,9 +5,10 @@
 //
 // It renders inside a shadow root that links the app's base.css (tokens arrive by inheritance, so the
 // app's theme switch restyles it too) and its own dashboard.css. It routes with "#/board",
-// "#/applications", "#/candidates", "#/inbox" and "#/app/<id>/<tab>"; the app's margin links to them,
-// and other hashes belong to the app's other pages.
+// "#/applications", "#/stats", "#/candidates", "#/inbox" and "#/app/<id>/<tab>"; the app's margin links
+// to them, and other hashes belong to the app's other pages. The Stats view lives in stats.js.
 import { icon } from "./icons.js";
+import { renderStats } from "./stats.js";
 
 const host = document.getElementById("dashboard-root");
 const shadow = host.attachShadow({ mode: "open" });
@@ -19,6 +20,14 @@ shadow.innerHTML = `
       <a class="seg-btn" href="#/board" data-view="board"><span data-icon="board"></span>Board</a>
       <a class="seg-btn" href="#/applications" data-view="applications"><span data-icon="list"></span>List</a>
     </nav>
+    <div class="jump" role="search">
+      <label class="sr-only" for="jump">Go to a company</label>
+      <input id="jump" type="search" placeholder="Go to a company" autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="false" aria-controls="jump-list" aria-autocomplete="list" aria-describedby="jump-hint">
+      <kbd class="jump-key" aria-hidden="true">/</kbd>
+      <span id="jump-hint" class="sr-only">Type a company or role; arrow keys move, Enter opens. Press slash to come back here.</span>
+      <ul id="jump-list" class="jump-list" role="listbox" aria-label="Companies" hidden></ul>
+    </div>
     <p class="meta" id="meta"></p>
   </header>
   <p class="stale" id="stale" hidden></p>
@@ -44,7 +53,9 @@ const ui = {
   lang: null,
   lists: {}, // view -> { q, sel, sort, group }: the filters of each listing
   visible: {}, // view -> ids in the order shown, for focus after a decision
-  facetsOpen: true,
+  // A phone opens a listing on its results, with the filters folded under one line.
+  facetsOpen: !matchMedia("(max-width: 820px)").matches,
+  boardStage: null, // the stage a phone's board shows (it shows one at a time)
   local: new Map(), // appId -> { research, citations } (local backend only)
   focusAfter: null, // selector to focus after the next render
 };
@@ -202,7 +213,7 @@ function route() {
   const hash = decodeURIComponent(path);
   const [view, id, tab] = hash.split("/");
   if (view === "app" && id) return { view: "app", id, tab: TABS.some(([k]) => k === tab) || tab === "research" ? tab : "package" };
-  if (["board", "applications", "candidates", "inbox"].includes(view)) return { view, query };
+  if (["board", "applications", "stats", "candidates", "inbox"].includes(view)) return { view, query };
   // a bare application id, as the old page linked
   if (hash && ui.data?.applications.some((a) => a.id === hash)) return { view: "app", id: hash, tab: "package" };
   return { view: "board" };
@@ -218,8 +229,8 @@ function go(hash) {
 function renderChrome(r) {
   const d = ui.data;
   host.dataset.view = r.view;
-  // Locally the head holds only the Board/List switch; the companion also says how fresh its data is.
-  $(".top").hidden = editable() && !["board", "applications"].includes(r.view);
+  // The head: the Board/List switch on those views, the company jump everywhere, and in the companion
+  // which revision of the store it holds and when it arrived.
   for (const a of shadow.querySelectorAll("nav a[data-view]")) {
     const current = a.dataset.view === r.view;
     if (current) a.setAttribute("aria-current", "page");
@@ -235,11 +246,122 @@ function renderChrome(r) {
     $("#meta").textContent = "";
     stale.hidden = true;
   } else {
-    $("#meta").textContent = `read-only · updated ${ago(d.generatedAt)}`;
+    const meta = $("#meta");
+    meta.replaceChildren(
+      "Read-only · ",
+      d.revision ? h("span", { class: "rev" }, `rev ${d.revision}`) : null,
+      d.revision ? " · " : null,
+      `updated ${ago(d.generatedAt)}`);
+    meta.title = `The store as of ${d.revision ? `revision ${d.revision}, ` : ""}pushed ${fullDate(d.generatedAt.slice(0, 10))}. `
+      + "Changes are made on your machine and arrive with the next push; its margin shows the revision it is at.";
+    // A push only goes out when something on these pages changed, so a quiet week is not stale data.
     const old = Date.now() - Date.parse(d.generatedAt) > STALE_MS;
     stale.hidden = !old;
-    stale.textContent = old ? `Stale data: the last push was ${ago(d.generatedAt)}. It updates at the end of each Claude Code turn that changes something.` : "";
+    stale.textContent = old ? `Nothing new has arrived for ${ago(d.generatedAt).replace(/ ago$/, "")}. If you changed something since, compare the revision with your machine's.` : "";
   }
+}
+
+// ---------- jump to a company ----------
+//
+// The quickest way to one company: type part of its name (or the role) and Enter opens its
+// application; a candidate not applied to opens the Candidates list on it. A name that starts with what
+// was typed ranks above one that only contains it, so "sela" finds Sela before TeselaGen. "/" anywhere
+// outside a text field comes back here.
+
+const JUMP_MAX = 8;
+const jump = { items: [], active: 0 };
+
+function jumpMatches(text) {
+  const q = fold(text).trim();
+  if (!q || !ui.data) return [];
+  const rank = (company, role) => {
+    const c = fold(company);
+    if (c === q) return 0;
+    if (c.startsWith(q)) return 1;
+    if (c.split(/[^a-z0-9]+/).some((w) => w.startsWith(q))) return 2;
+    if (c.includes(q)) return 3;
+    return fold(role).includes(q) ? 4 : -1;
+  };
+  const found = [];
+  for (const a of ui.data.applications) {
+    const r = rank(a.company, a.role);
+    if (r >= 0) found.push({ r, kind: 0, when: a.lastEventDate ?? a.appliedOn ?? "", company: a.company, role: a.role, stage: a.stage, href: `#/app/${encodeURIComponent(a.id)}` });
+  }
+  for (const c of ui.data.candidates) {
+    if (c.appId) continue; // its application is listed already
+    const r = rank(c.company, c.role);
+    if (r >= 0) found.push({ r, kind: 1, when: c.firstSeen ?? "", company: c.company, role: c.role, state: c.state, href: `#/candidates?q=${encodeURIComponent(c.company)}` });
+  }
+  return found.sort((x, y) => x.r - y.r || x.kind - y.kind || y.when.localeCompare(x.when)).slice(0, JUMP_MAX);
+}
+
+function jumpClose() {
+  const input = $("#jump");
+  $("#jump-list").hidden = true;
+  input.setAttribute("aria-expanded", "false");
+  input.removeAttribute("aria-activedescendant");
+}
+
+function jumpDraw() {
+  const input = $("#jump"), list = $("#jump-list");
+  jump.items = jumpMatches(input.value);
+  jump.active = Math.min(jump.active, Math.max(0, jump.items.length - 1));
+  if (!input.value.trim()) return jumpClose();
+  list.replaceChildren(...(jump.items.length
+    ? jump.items.map((m, i) => h("li", {
+        id: `jump-${i}`, role: "option", class: "jump-item", "aria-selected": String(i === jump.active),
+        onmousedown: (e) => e.preventDefault(), // keep the focus in the box until we go
+        onclick: () => jumpGo(i),
+      },
+      h("span", { class: "jump-who" }, h("b", {}, m.company), m.role ? ` ${m.role}` : ""),
+      m.kind === 0 ? stageChip(m.stage) : h("span", { class: `chip cstate cstate-${m.state}` }, `Candidate · ${CANDIDATE_STATES[m.state] ?? m.state}`)))
+    : [h("li", { class: "jump-none", role: "option", "aria-disabled": "true" }, "No company or role matches")]));
+  list.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+  if (jump.items.length) input.setAttribute("aria-activedescendant", `jump-${jump.active}`);
+  else input.removeAttribute("aria-activedescendant");
+}
+
+function jumpGo(i) {
+  const m = jump.items[i];
+  if (!m) return;
+  const input = $("#jump");
+  input.value = "";
+  jumpClose();
+  input.blur();
+  go(m.href);
+}
+
+{
+  const input = $("#jump");
+  input.addEventListener("input", () => { jump.active = 0; jumpDraw(); });
+  input.addEventListener("focus", () => { if (input.value.trim()) jumpDraw(); });
+  input.addEventListener("blur", () => jumpClose());
+  input.addEventListener("keydown", (e) => {
+    const n = jump.items.length;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!n) return;
+      e.preventDefault();
+      jump.active = (jump.active + (e.key === "ArrowDown" ? 1 : n - 1)) % n;
+      jumpDraw();
+      $(`#jump-${jump.active}`)?.scrollIntoView({ block: "nearest" });
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      jumpGo(jump.active);
+    } else if (e.key === "Escape") {
+      if (input.value) { e.preventDefault(); input.value = ""; jumpClose(); }
+      else input.blur();
+    }
+  });
+  // "/" from anywhere on these pages, unless typing or holding a modifier (those are the browser's).
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || !ours() || e.metaKey || e.ctrlKey || e.altKey) return;
+    const origin = e.composedPath?.()[0] ?? e.target;
+    if (origin.closest?.("textarea, input, select, [contenteditable]")) return;
+    e.preventDefault();
+    input.focus();
+    input.select();
+  });
 }
 
 // ---------- board ----------
@@ -260,19 +382,50 @@ function card(a) {
 function column(stage, apps, extraClass = "") {
   const id = `col-${stage}`;
   const sorted = apps.filter((a) => a.stage === stage).sort((x, y) => (y.lastEventDate ?? "").localeCompare(x.lastEventDate ?? "") || x.company.localeCompare(y.company));
-  return h("section", { class: `column ${extraClass}${sorted.length ? "" : " is-empty"}`, "aria-labelledby": id },
+  const picked = stage === ui.boardStage ? " is-picked" : "";
+  return h("section", { class: `column ${extraClass}${sorted.length ? "" : " is-empty"}${picked}`, id: `stage-${stage}`, "aria-labelledby": id },
     h("h2", { id, "aria-label": `${STAGE_NAMES[stage]}, ${sorted.length} application${sorted.length === 1 ? "" : "s"}` },
       STAGE_NAMES[stage], " ", h("span", { class: "count" }, sorted.length)),
     sorted.length ? h("ul", { class: "cards" }, sorted.map(card)) : h("p", { class: "none" }, "None"),
   );
 }
 
+/**
+ * A phone has no room for seven columns side by side, and stacked they make one endless scroll. There the
+ * board shows one stage at a time, picked from a strip of every stage and its count (hidden on a wide
+ * screen, where every column shows). It opens on the furthest stage that holds anything.
+ */
+function stagePicker(stages, apps) {
+  const count = (s) => apps.filter((a) => a.stage === s).length;
+  if (!stages.includes(ui.boardStage)) {
+    ui.boardStage = [...PIPELINE].reverse().find((s) => count(s) > 0) ?? stages.find((s) => count(s) > 0) ?? PIPELINE[0];
+  }
+  const groups = [["In progress", PIPELINE], ["Closed", CLOSED], ["Not sent", stages.filter((s) => NOT_SENT.includes(s))]];
+  return h("div", { class: "stage-pick", role: "group", "aria-label": "Stage to show" },
+    groups.filter(([, list]) => list.length).map(([title, list]) =>
+      h("div", { class: "stage-pick-row" },
+        h("span", { class: "stage-pick-title", "aria-hidden": "true" }, title),
+        list.map((s) => h("button", {
+          type: "button",
+          class: `stage-btn stage-${s}${count(s) ? "" : " is-zero"}`,
+          "aria-pressed": String(s === ui.boardStage),
+          "aria-controls": `stage-${s}`,
+          onclick: () => {
+            ui.boardStage = s;
+            ui.focusAfter = `.stage-btn.stage-${s}`;
+            render();
+          },
+        }, h("span", { class: "n" }, count(s)), STAGE_NAMES[s])))));
+}
+
 function renderBoard() {
   const apps = ui.data.applications;
   if (!apps.length) return h("p", { class: "placeholder" }, "No applications yet.");
   const notSent = NOT_SENT.filter((s) => ui.data.stages[s] > 0);
+  const picker = stagePicker([...PIPELINE, ...CLOSED, ...notSent], apps);
   return h("div", { class: "board-wrap" },
     h("h2", { class: "sr-only" }, "Board"),
+    picker,
     h("div", { class: "board" },
       h("div", { class: "lane" }, PIPELINE.map((s) => column(s, apps))),
       h("div", { class: "lane closed", role: "group", "aria-label": "Closed" }, h("p", { class: "lane-title", "aria-hidden": "true" }, "Closed"), CLOSED.map((s) => column(s, apps, "muted"))),
@@ -536,13 +689,13 @@ const APPLICATIONS = {
       h("thead", {}, h("tr", {}, ["Sent", "Company", "Role", "Stage", "Channel", "Letter", "Last news"].map((t) => h("th", { scope: "col" }, t)))),
       h("tbody", {}, rows.map((a) =>
         h("tr", {},
-          h("td", { class: "date" }, dateText(a.appliedOn)),
+          h("td", { class: "date sent" }, dateText(a.appliedOn)),
           h("td", { class: "company" }, h("a", { href: `#/app/${encodeURIComponent(a.id)}` }, a.company)),
           h("td", { class: "role" }, a.role ?? "—"),
-          h("td", {}, stageChip(a.stage)),
+          h("td", { class: "stage" }, stageChip(a.stage)),
           h("td", { class: "channel" }, a.channel ?? "—"),
-          h("td", { class: "langs" }, Object.keys(a.letters).join(" ") || "—"),
-          h("td", { class: "date" }, a.lastEventDate ? `${daysSince(a.lastEventDate)} d ago` : "—")))))),
+          h("td", { class: `langs${Object.keys(a.letters).length ? "" : " is-none"}` }, Object.keys(a.letters).join(" ") || "—"),
+          h("td", { class: `date news${a.lastEventDate ? "" : " is-none"}` }, a.lastEventDate ? `${daysSince(a.lastEventDate)} d ago` : "—")))))),
 };
 
 function renderApplications(r) {
@@ -1042,12 +1195,15 @@ function candidateRow(c) {
   const facts = [c.location || "location not given", c.workMode, c.seniority, c.salary ?? (read ? "salary not posted" : null)].filter(Boolean).join(" · ");
   const flagged = !/^no flags$/i.test(c.fitNote);
   const longText = c.postingText && c.postingText.length > (c.summary?.length ?? 0) + 40;
+  // The candidate's own state stops at "applied"; the application carries on from there.
+  const app = c.appId ? findApp(c.appId) : null;
   const row = h("li", { id: `cand-${c.id}`, class: "candidate" },
     h("div", { class: "head" },
       h("div", { class: "who" }, h("b", {}, c.company), " ", h("span", {}, c.role)),
       h("span", { class: "tags" },
         read && c.suggestion ? h("span", { class: `chip sug sug-${c.suggestion}` }, SUGGESTION[c.suggestion]) : null,
-        h("span", { class: `chip cstate cstate-${c.state}` }, CANDIDATE_STATES[c.state]))),
+        h("span", { class: `chip cstate cstate-${c.state}` }, CANDIDATE_STATES[c.state]),
+        app ? stageChip(app.stage) : null)),
     h("div", { class: "where" }, facts),
     read
       ? h("p", { class: "summary" }, c.summary)
@@ -1064,7 +1220,10 @@ function candidateRow(c) {
       h("span", { class: "sources" }, "Posting: ", c.sources.map(siteChip)),
       h("span", { class: "seen" }, "first seen ", dateText(c.firstSeen), c.readOn ? ` · read ${c.readOn}` : "")),
     c.state === "dismissed" && c.reason ? h("div", { class: "reason" }, "Dismissed: ", h("q", {}, c.reason)) : null,
-    c.appId ? h("div", {}, h("a", { href: `#/app/${encodeURIComponent(c.appId)}` }, "application", icon("arrow", { cls: "icon-sm" }))) : null,
+    c.appId ? h("div", { class: "app-link" }, h("a", { href: `#/app/${encodeURIComponent(c.appId)}` },
+      app ? `The application: ${STAGE_NAMES[app.stage] ?? app.stage}` : "The application",
+      app?.lastEventDate ? [", last news ", dateText(app.lastEventDate)] : null,
+      icon("arrow", { cls: "icon-sm" }))) : null,
   );
   if (editable() && c.state !== "applied") row.append(candidateControls(c, row));
   return row;
@@ -1172,6 +1331,12 @@ function matchRow(m, next) {
   return row;
 }
 
+// ---------- stats (stats.js) ----------
+
+function renderStatsView(r) {
+  return renderStats(ui.data, r.query, { h, stageChip, stageNames: STAGE_NAMES });
+}
+
 // ---------- render loop ----------
 
 function render() {
@@ -1186,7 +1351,7 @@ function render() {
     main.replaceChildren(h("p", { class: "placeholder" }, "Loading…"));
     return;
   }
-  const view = { board: renderBoard, applications: renderApplications, candidates: renderCandidates, inbox: renderInbox, app: renderDetail }[r.view];
+  const view = { board: renderBoard, applications: renderApplications, stats: renderStatsView, candidates: renderCandidates, inbox: renderInbox, app: renderDetail }[r.view];
   main.replaceChildren(view(r));
   if (ui.focusAfter) {
     const target = shadow.querySelector(ui.focusAfter);
@@ -1218,7 +1383,7 @@ window.addEventListener("hashchange", () => {
   const focusPlanned = ui.focusAfter !== null;
   render();
   // moving to another view (not another tab of the same application): put focus on the content
-  if (key !== lastView && !focusPlanned) $("#main").focus();
+  if (key !== lastView && !focusPlanned) $("#main").focus({ preventScroll: true });
   lastView = key;
 });
 
