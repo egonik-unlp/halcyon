@@ -1,8 +1,8 @@
 # halcyon companion (Cloudflare Worker)
 
-The read-only twin of the Applications and Candidates pages in `halcyon ui`, for following your job
-search away from your machine. It serves the same page (`../ui/dashboard.js`, `dashboard.css`,
-`base.css` and `icons.js`, copied into `public/` at build time) with the projection that `halcyon push`
+The read-only twin of the Applications, Stats and Candidates pages in `halcyon ui`, for following your
+job search away from your machine. It serves the same page (`../ui/dashboard.js`, `stats.js`,
+`dashboard.css`, `base.css` and `icons.js`, copied into `public/` at build time) with the projection that `halcyon push`
 uploads. Edit controls never appear, because the
 pushed state says `editable: false` and the Worker refuses any other state.
 

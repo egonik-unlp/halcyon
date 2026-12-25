@@ -283,7 +283,7 @@ describe("worker reads", () => {
     assert.equal(icon.status, 200);
     assert.equal(icon.headers.get("x-content-type-options"), "nosniff");
     assert.equal((await handle(req("/base.css"), e)).status, 200);
-    for (const path of ["/", "/index.html", "/dashboard.js", "/dashboard.css", "/icons.js", "/companion.css"]) {
+    for (const path of ["/", "/index.html", "/dashboard.js", "/stats.js", "/dashboard.css", "/icons.js", "/companion.css"]) {
       const res = await handle(req(path), e);
       assert.equal(res.status, 302, path);
     }

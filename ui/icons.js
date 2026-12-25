@@ -16,6 +16,7 @@ const PATHS = {
   applications:
     '<path d="M8 3.5h9.5A1.5 1.5 0 0 1 19 5v13.5"/><rect x="5" y="6.5" width="11" height="14" rx="1.5"/><path d="M8 11h5M8 14h5M8 17h3"/>',
   board: '<rect x="3.5" y="4" width="17" height="16" rx="1.5"/><path d="M9.2 4v16M14.8 4v16M5.6 8h1.6M11.2 8h1.6M16.8 8h1.6"/>',
+  stats: '<path d="M3.5 20.5h17"/><rect x="5.5" y="11" width="3.2" height="6.5" rx=".8"/><rect x="10.4" y="5" width="3.2" height="12.5" rx=".8"/><rect x="15.3" y="13.5" width="3.2" height="4" rx=".8"/>',
   list: '<path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><path d="M3.5 6.5h1.5M3.5 12h1.5M3.5 17.5h1.5"/>',
   candidates: '<circle cx="10.5" cy="10.5" r="5.8"/><path d="M14.8 14.8 20.5 20.5"/>',
   matches: '<rect x="3" y="5.5" width="18" height="13" rx="1.5"/><path d="m3.6 6.6 8.4 6.4 8.4-6.4"/>',

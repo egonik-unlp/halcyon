@@ -1040,7 +1040,7 @@ function renderPreview() {
 /**
  * Pages live in the URL hash, so any page can be linked to and reloaded into. The margin links are
  * plain links (a <nav> with aria-current), and the Dashboard routes inside itself with "#/board",
- * "#/candidates", "#/inbox", "#/app/<id>/<tab>".
+ * "#/stats", "#/candidates", "#/inbox", "#/app/<id>/<tab>".
  */
 const PAGES = {
   today: { panel: "today", title: "Today" },
@@ -1052,6 +1052,7 @@ const PAGES = {
   voice: { panel: "edit", title: "Voice", cv: true },
   inbox: { panel: "inbox", title: "Inbox" },
   applications: { panel: "dashboard", title: "Applications" },
+  stats: { panel: "dashboard", title: "Stats" },
   candidates: { panel: "dashboard", title: "Candidates" },
   matches: { panel: "dashboard", title: "Mail matches" },
 };
@@ -1061,6 +1062,7 @@ function pageOf(hash) {
   if (hash.startsWith("/")) {
     const view = hash.slice(1).split(/[/?]/)[0];
     if (view === "candidates") return "candidates";
+    if (view === "stats") return "stats";
     if (view === "inbox") return "matches";
     return "applications";
   }

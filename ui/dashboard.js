@@ -5,9 +5,10 @@
 //
 // It renders inside a shadow root that links the app's base.css (tokens arrive by inheritance, so the
 // app's theme switch restyles it too) and its own dashboard.css. It routes with "#/board",
-// "#/applications", "#/candidates", "#/inbox" and "#/app/<id>/<tab>"; the app's margin links to them,
-// and other hashes belong to the app's other pages.
+// "#/applications", "#/stats", "#/candidates", "#/inbox" and "#/app/<id>/<tab>"; the app's margin links
+// to them, and other hashes belong to the app's other pages. The Stats view lives in stats.js.
 import { icon } from "./icons.js";
+import { renderStats } from "./stats.js";
 
 const host = document.getElementById("dashboard-root");
 const shadow = host.attachShadow({ mode: "open" });
@@ -212,7 +213,7 @@ function route() {
   const hash = decodeURIComponent(path);
   const [view, id, tab] = hash.split("/");
   if (view === "app" && id) return { view: "app", id, tab: TABS.some(([k]) => k === tab) || tab === "research" ? tab : "package" };
-  if (["board", "applications", "candidates", "inbox"].includes(view)) return { view, query };
+  if (["board", "applications", "stats", "candidates", "inbox"].includes(view)) return { view, query };
   // a bare application id, as the old page linked
   if (hash && ui.data?.applications.some((a) => a.id === hash)) return { view: "app", id: hash, tab: "package" };
   return { view: "board" };
@@ -1255,6 +1256,12 @@ function matchRow(m, next) {
   return row;
 }
 
+// ---------- stats (stats.js) ----------
+
+function renderStatsView(r) {
+  return renderStats(ui.data, r.query, { h, stageChip, stageNames: STAGE_NAMES });
+}
+
 // ---------- render loop ----------
 
 function render() {
@@ -1269,7 +1276,7 @@ function render() {
     main.replaceChildren(h("p", { class: "placeholder" }, "Loading…"));
     return;
   }
-  const view = { board: renderBoard, applications: renderApplications, candidates: renderCandidates, inbox: renderInbox, app: renderDetail }[r.view];
+  const view = { board: renderBoard, applications: renderApplications, stats: renderStatsView, candidates: renderCandidates, inbox: renderInbox, app: renderDetail }[r.view];
   main.replaceChildren(view(r));
   if (ui.focusAfter) {
     const target = shadow.querySelector(ui.focusAfter);
