@@ -60,9 +60,11 @@ under it.
 
 ## Brand Commitments
 
-- Name: **halcyon**, lowercase. The mark is the kingfisher over a calm sea (`assets/icon/halcyon.svg`), in
-  a flat woodblock-print style; its mood comes from Orbital's "Halcyon + On + On" and the dawn-over-clouds
-  opening of *Hackers*: ethereal and calm, nothing copied from the film.
+- Name: **halcyon**, lowercase. The mark is a point in orbit over a horizon of grey sky and white sea
+  (`assets/icon/halcyon.svg`), beside the word in a black extended sans inside a ring. Its world comes from
+  Orbital's "Halcyon + On + On", its second album's sleeve, and Opus III's "It's a Fine Day" under it:
+  flat, daylight, concrete grey, black and white. The owner chose it in an icon explorer on 2026-12-10 after
+  rejecting the kingfisher, glow and grain, and earthy palettes as reading machine-made.
 - The owner asked for an icon set used throughout the interface (navigation, actions, states).
 - The owner chose the button treatment of an earlier evaluation console of theirs as the reference:
   solid primary, bordered secondary, ghost, small, danger; brightness on hover, a half-pixel press.

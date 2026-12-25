@@ -33,10 +33,16 @@ Cloudflare Access, because it needs a card even on the free plan. The Worker has
 | `POST /api/passkey/register/options`, `POST /api/passkey/register` | invite code | create a passkey (and optionally a password) and open the account |
 | `POST /api/passkey/login/options`, `POST /api/passkey/login` | anyone | sign in with a passkey; no username typed |
 | `POST /api/signup`, `POST /api/login` | invite code / anyone | the password-only account, and the password sign-in |
+| `POST /api/logout` | anyone | signs this browser out: expires its session cookie (the "Sign out" button) |
 | `GET /favicon.ico`, `GET /halcyon.svg`, `GET /base.css` | anyone | the icon and halcyon's stylesheet, which the sign-in pages use; no data |
 | `GET /api/dashboard` (also `/api/state`) | session | the last push: the head with the parts' items put back in their lists, without parsing them |
 | `GET /api/app/<id>/file/<name>` | session | a file of one application, by the name the projection gives it |
 | `GET /` and the page assets | session | the dashboard page |
+
+The page's head says which store revision it shows and when it arrived ("rev 9218 · updated 4 min ago").
+On your machine, `halcyon ui`'s margin shows the store's own revision and the companion's, marked
+"current" or "behind". The two can differ while the companion is current: a push goes out only when
+something these pages show changed, so a later write that changes nothing here sends nothing.
 
 Without a session, pages redirect to `/login` and `/api/*` answers 401 with no data. Any other write gets
 405. If `SESSION_KEY` is unset, nobody gets in. Nothing here runs a model or a command.
@@ -155,6 +161,8 @@ try VoiceOver, TalkBack or Orca once after a deploy.
 - To renew, run `halcyon invite` again and open the new link with the same username. The new passkey
   (and password, if you set one) replaces the old ones, and browsers signed in before have to sign in
   again.
+- **Sign out** (top right of the dashboard) ends the session in that browser only. To end every
+  session at once, for a lost device say, renew the account with `halcyon invite`.
 - Five wrong passwords lock the account for an hour. A passkey can't be guessed, so it has no lock.
 - Only the invite code's SHA-256 reaches the Worker. Passkeys are stored as public keys. Passwords are
   stored as PBKDF2-SHA256 hashes, at a round count that fits in the free plan's 10 ms of CPU per request.

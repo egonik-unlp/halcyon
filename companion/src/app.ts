@@ -9,7 +9,7 @@
  *   an optional password as fallback (passkeys.ts, accounts.ts). The account lasts 30 days; a new code
  *   renews it and replaces its passkeys and password.
  * - `GET /login`: sign in with the passkey, or the password, for a signed session cookie that ends when the
- *   account does.
+ *   account does. `POST /api/logout` expires that cookie in this browser.
  * - Everything else is read-only and needs that cookie. Without it, pages redirect to /login and `/api/*`
  *   answers 401 with no data. With SESSION_KEY unset, nobody gets in (fails closed).
  * - Any other write gets 405. Nothing here runs a model or a command.
@@ -22,7 +22,7 @@
  * without parsing them.
  */
 
-import { login, pushInvite, signup, verifySession } from "./accounts.ts";
+import { login, logout, pushInvite, signup, verifySession } from "./accounts.ts";
 import type { Env } from "./env.ts";
 import { headProblem, PART_KINDS, type PartKind, partProblem, SCHEMA_ID } from "./contract.ts";
 import type { DashApplication, Dashboard } from "./dashboard.ts";
@@ -51,9 +51,10 @@ async function bearerMatches(request: Request, token: string | undefined): Promi
 /** Served without a session: the icon and halcyon's stylesheet, which the sign-in pages use. No data. */
 const PUBLIC_ASSETS = new Set(["/favicon.ico", "/halcyon.svg", "/base.css"]);
 
-/** Sign-up and sign-in: POST only, no session needed (they make it). */
+/** Sign-up, sign-in and sign-out: POST only, no session needed (they make it, or end it). */
 const ACCOUNT_ROUTES: Record<string, (request: Request, env: Env) => Promise<Response>> = {
   "/api/login": login,
+  "/api/logout": logout,
   "/api/signup": signup,
   "/api/passkey/register/options": registerOptions,
   "/api/passkey/register": register,

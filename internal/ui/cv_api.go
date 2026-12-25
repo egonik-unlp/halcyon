@@ -117,15 +117,19 @@ func (s *Server) pushLine() any {
 		return nil
 	}
 	st := s.Push.Status()
+	// Shown is the revision the companion's page names; Current says it holds everything up to the
+	// store's revision now (a later write that changed nothing on the dashboard needs no push).
 	type line struct {
-		At    string `json:"at"`
-		Error string `json:"error,omitempty"`
+		At      string `json:"at"`
+		Error   string `json:"error,omitempty"`
+		Shown   int64  `json:"shown,omitempty"`
+		Current bool   `json:"current"`
 	}
 	switch {
 	case st.Error != "":
-		return line{At: st.FailedAt, Error: st.Error}
+		return line{At: st.FailedAt, Error: st.Error, Shown: st.ShownRevision}
 	case st.Configured && st.PushedAt != "":
-		return line{At: st.PushedAt}
+		return line{At: st.PushedAt, Shown: st.ShownRevision, Current: !st.Pending && st.PushedRevision == st.Revision}
 	}
 	return nil
 }

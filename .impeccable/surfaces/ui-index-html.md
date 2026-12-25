@@ -8,7 +8,8 @@ related_targets: ["ui/app.css","ui/dashboard.css"]
 # Surface brief: halcyon local web UI
 
 Scope: the whole local app served by `halcyon ui` (ui/): Today (new home), Applications (board, list,
-one application's package), Candidates, Inbox, CVs (Reconcile, Edit, Design, Preview), Voice.
+one application's package), Candidates, Inbox, Databank (every record, read-only), CVs (Reconcile, Edit,
+Design, Preview), Voice.
 Mode: Operate. Many short check-ins a day; must keep the calm. English UI, bilingual content.
 Task first: what waits on the owner, then where every application stands, then the CVs.
 Constraints: plain HTML/CSS/ES modules embedded in Go; behaviour, ARIA, keyboard shortcuts and hash

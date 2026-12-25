@@ -62,6 +62,7 @@ export const pdfSha = createHash("sha256").update(pdf).digest("hex");
 /** A small but complete dashboard projection, as halcyon writes it (schema/dashboard.schema.json). */
 export const state: Dashboard = {
   generatedAt: "2026-11-26T00:00:00.000Z",
+  revision: 42,
   editable: false,
   languages: ["en"],
   stages: { submitted: 1 },

@@ -13,6 +13,7 @@ import { initInbox, loadInbox } from "./inbox.js";
 import { initTopBar } from "./topbar.js";
 import { hydrateIcons, icon } from "./icons.js";
 import { initToday } from "./today.js";
+import { initDatabank } from "./databank.js";
 
 const CUSTOM = "__custom__";
 const OMIT = "__omit__";
@@ -1043,6 +1044,7 @@ function renderPreview() {
  */
 const PAGES = {
   today: { panel: "today", title: "Today" },
+  databank: { panel: "databank", title: "Databank" },
   reconcile: { panel: "reconcile", title: "Reconcile", cv: true },
   edit: { panel: "edit", title: "Edit", cv: true },
   design: { panel: "design", title: "Design", cv: true },
@@ -1380,6 +1382,7 @@ addEventListener("halcyon:reload", () => load().catch((error) => toast(error.mes
 startRevisionWatch();
 initTopBar();
 initToday();
+initDatabank();
 
 load().catch((error) => {
   document.body.append(el("pre", "", `Failed to load: ${error.message}`));

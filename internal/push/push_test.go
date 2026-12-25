@@ -230,7 +230,11 @@ func TestPushSendsEverythingOnceThenNothing(t *testing.T) {
 		t.Errorf("changed apps on the first push: %d, want 2", first.ChangedApps)
 	}
 	want, _ := projection.DashboardFromStore(st.s.R(), fixture.Now, false)
+	want.Revision = first.Revision // the page names the revision it was built from
 	got := st.c.dashboard(t)
+	if got.Revision == 0 || got.Revision != first.Revision {
+		t.Errorf("the companion names revision %d, want %d", got.Revision, first.Revision)
+	}
 	wb, _ := json.Marshal(want)
 	gb, _ := json.Marshal(got)
 	if !bytes.Equal(wb, gb) {
@@ -276,7 +280,7 @@ func TestPushSendsOnlyTheChangedPart(t *testing.T) {
 // A write that does not change the projection moves the revision but sends nothing.
 func TestPushSendsNothingForAChangeTheDashboardDoesNotShow(t *testing.T) {
 	st := newSetup(t)
-	st.push(t, push.Options{})
+	first := st.push(t, push.Options{})
 	st.c.took()
 	if err := st.s.Write(context.Background(), store.ActorCLI, "config", func(tx *store.Tx) error {
 		return store.SetSetting(tx, "owner.name", "Someone")
@@ -291,6 +295,15 @@ func TestPushSendsNothingForAChangeTheDashboardDoesNotShow(t *testing.T) {
 	}
 	if res := st.push(t, push.Options{IfChanged: true}); res.Status != push.Quiet {
 		t.Errorf("the revision was checked: %+v", res)
+	}
+	// The companion still names the revision its data was built from; the record knows the store
+	// moved past it with nothing to send.
+	rec := push.ReadRecord(st.root)
+	if got := st.c.dashboard(t).Revision; got != first.Revision || rec.Shown != first.Revision {
+		t.Errorf("companion names %d, record shows %d, want %d", got, rec.Shown, first.Revision)
+	}
+	if rec.Revision <= first.Revision {
+		t.Errorf("the record's checked revision %d did not move past %d", rec.Revision, first.Revision)
 	}
 }
 

@@ -298,7 +298,7 @@ Cómo desplegar el Worker está en [`companion/README.md`](companion/README.md).
 | `companion/` | El companion de solo lectura en Cloudflare Workers + KV, detrás de cuentas creadas por invitación; instalación en [`companion/README.md`](companion/README.md) |
 | `internal/migrate/`, `internal/legacy/` | Importador desde los repositorios anteriores |
 | `site/` | Página de inicio estática y política de privacidad que pide la pantalla de consentimiento OAuth de Google |
-| `assets/icon/` | El ícono del martín pescador (fuente SVG y sus exportaciones PNG y favicon; `make icons`) |
+| `assets/icon/` | El ícono, un punto en órbita sobre el horizonte (fuente SVG y sus exportaciones PNG y favicon; `make icons`) |
 | `DESIGN.md`, `PRODUCT.md` | El sistema de diseño de la interfaz web y el brief de producto al que responde |
 | `.claude/`, `scripts/`, `.githooks/` | Comandos y skills de Claude Code y el hook Stop de push; scripts auxiliares; hooks de git versionados |
 
@@ -615,7 +615,7 @@ Deploying the Worker is in [`companion/README.md`](companion/README.md).
 | `companion/` | The read-only companion on Cloudflare Workers + KV, behind invite-made accounts; setup in [`companion/README.md`](companion/README.md) |
 | `internal/migrate/`, `internal/legacy/` | Importer from the legacy repositories |
 | `site/` | Static homepage and privacy policy required by the Google OAuth consent screen |
-| `assets/icon/` | The kingfisher icon (SVG source and its PNG and favicon exports; `make icons`) |
+| `assets/icon/` | The icon, a point in orbit over a horizon (SVG source and its PNG and favicon exports; `make icons`) |
 | `DESIGN.md`, `PRODUCT.md` | The web UI's design system and the product brief it serves |
 | `.claude/`, `scripts/`, `.githooks/` | Claude Code commands, skills and the push Stop hook; helper scripts; versioned git hooks |
 

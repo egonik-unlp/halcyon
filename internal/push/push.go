@@ -114,7 +114,10 @@ func NewToken() string {
 type Record struct {
 	URL string `json:"url"`
 	// Revision is the store revision last pushed, or found to need no push.
-	Revision  int64  `json:"revision"`
+	Revision int64 `json:"revision"`
+	// Shown is the revision the companion's dashboard was built from: the last push that sent
+	// something. Revision moves past it when a later store change leaves the dashboard as it was.
+	Shown     int64  `json:"shown,omitempty"`
 	PushedAt  string `json:"pushedAt,omitempty"`
 	CheckedAt string `json:"checkedAt,omitempty"`
 	Head      string `json:"head"`
@@ -259,6 +262,7 @@ func Push(ctx context.Context, root string, src Source, opts Options) (*Result, 
 	if err != nil {
 		return nil, err
 	}
+	d.Revision = rev
 	p, err := makePlan(d)
 	if err != nil {
 		return nil, err
@@ -293,7 +297,7 @@ func Push(ctx context.Context, root string, src Source, opts Options) (*Result, 
 	res.Status = Pushed
 	at := stamp(now())
 	if err := writeRecord(root, Record{
-		URL: cfg.URL, Revision: rev, PushedAt: at, CheckedAt: at, Head: p.headKey,
+		URL: cfg.URL, Revision: rev, Shown: rev, PushedAt: at, CheckedAt: at, Head: p.headKey,
 		Applications: p.manifest.Applications, Candidates: p.manifest.Candidates, Apps: p.apps, Files: files,
 	}); err != nil {
 		return nil, err

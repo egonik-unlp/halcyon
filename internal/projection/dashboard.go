@@ -159,7 +159,10 @@ type DashSweep struct {
 // Dashboard is the whole state.
 type Dashboard struct {
 	GeneratedAt string `json:"generatedAt"`
-	Editable    bool   `json:"editable"`
+	// Revision is the store revision the dashboard was built from: the local page's live one, or the
+	// one a push sent, so the companion can say which state of the store it shows.
+	Revision int64 `json:"revision"`
+	Editable bool  `json:"editable"`
 	// Languages are the store's languages, main first: the page's language switch offers these.
 	Languages    []string          `json:"languages"`
 	Stages       map[string]int    `json:"stages"`

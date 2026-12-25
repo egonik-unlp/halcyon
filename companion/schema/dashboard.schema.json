@@ -8,6 +8,9 @@
     "generatedAt": {
       "type": "string"
     },
+    "revision": {
+      "type": "integer"
+    },
     "editable": {
       "type": "boolean"
     },
@@ -47,6 +50,7 @@
   },
   "required": [
     "generatedAt",
+    "revision",
     "editable",
     "languages",
     "stages",

@@ -28,9 +28,11 @@ type Watcher struct {
 type WatchStatus struct {
 	Configured bool `json:"configured"`
 	// Revision is the store's; PushedRevision the one the companion has (or was found to need no push).
-	Revision       int64  `json:"revision"`
-	PushedRevision int64  `json:"pushedRevision"`
-	PushedAt       string `json:"pushedAt,omitempty"`
+	Revision       int64 `json:"revision"`
+	PushedRevision int64 `json:"pushedRevision"`
+	// ShownRevision is the revision the companion's page names: the last push that sent something.
+	ShownRevision int64  `json:"shownRevision,omitempty"`
+	PushedAt      string `json:"pushedAt,omitempty"`
 	// Pending: the store moved since the last push and a push will follow.
 	Pending bool   `json:"pending"`
 	Pushing bool   `json:"pushing"`
@@ -80,7 +82,7 @@ func (w *Watcher) Run(ctx context.Context) {
 		rec := ReadRecord(w.Root)
 		pending := configured && err == nil && (rec.Revision != rev || rec.Head == "")
 		w.set(func(s *WatchStatus) {
-			s.Configured, s.Revision, s.PushedRevision, s.PushedAt, s.Pending = configured, seen, rec.Revision, rec.PushedAt, pending
+			s.Configured, s.Revision, s.PushedRevision, s.ShownRevision, s.PushedAt, s.Pending = configured, seen, rec.Revision, rec.Shown, rec.PushedAt, pending
 			if cfgErr != nil {
 				s.Error = cfgErr.Error()
 			} else if lastError == "" {
@@ -109,7 +111,7 @@ func (w *Watcher) Run(ctx context.Context) {
 				}
 				r := ReadRecord(w.Root)
 				w.set(func(s *WatchStatus) {
-					s.Error, s.FailedAt, s.PushedRevision, s.PushedAt = "", "", r.Revision, r.PushedAt
+					s.Error, s.FailedAt, s.PushedRevision, s.ShownRevision, s.PushedAt = "", "", r.Revision, r.Shown, r.PushedAt
 					s.Pending = r.Revision != seen
 				})
 			}

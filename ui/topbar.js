@@ -1,6 +1,6 @@
 /**
- * The top bar's right-hand counters (ui-ux.md "Barra superior"): the store revision, the last push to
- * the companion (once push exists), and what waits for the owner elsewhere: the Inbox and the sweep's
+ * The top bar's right-hand counters (ui-ux.md "Barra superior"): the store revision, the revision the
+ * companion shows and the last push to it (once push exists), and what waits for the owner elsewhere: the Inbox and the sweep's
  * matches. The CV's own open questions are the status pill, which links to Reconcile.
  *
  * Counts come from /api/summary, a few count queries, fetched again whenever a newer revision is seen
@@ -42,6 +42,21 @@ function draw(s) {
   rev.title = s.actor ? `Last write: ${s.actor}${s.op ? ` (${s.op})` : ""}${s.at ? `, ${ago(s.at)}` : ""}` : "No write yet";
   parts.push(rev);
   if (s.push) {
+    // The companion's own revision, the one its page names, to compare with the phone. It can trail
+    // the store's and still be current: a push goes out only when the pages it shows changed.
+    const shown = s.push.shown;
+    if (shown) {
+      const c = document.createElement("span");
+      c.className = `bar-companion${s.push.current ? "" : " is-behind"}`;
+      const rev = document.createElement("span");
+      rev.className = "bar-rev";
+      rev.textContent = `rev ${shown}`;
+      c.append("companion ", rev, s.push.current ? " · current" : " · behind");
+      c.title = s.push.current
+        ? `The companion shows revision ${shown} and holds everything up to ${s.revision}: the writes since changed nothing it shows.`
+        : `The companion shows revision ${shown}; this store is at ${s.revision}. A push follows a few seconds after the store settles.`;
+      parts.push(c);
+    }
     const p = document.createElement("span");
     p.className = `bar-push${s.push.error ? " is-error" : ""}`;
     // Not by colour alone: a failed push says so.
