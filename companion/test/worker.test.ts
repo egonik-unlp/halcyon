@@ -119,6 +119,19 @@ describe("worker push in parts", () => {
     assert.equal(e.STATE.data.get("manifest"), before);
   });
 
+  it("takes files and parts KV holds but does not list yet, and still refuses what it lacks", async () => {
+    const e = env();
+    e.STATE.listLags = true;
+    const file = await handle(req(`/api/push/file/${pdfSha}`, { method: "PUT", token: TOKEN, body: pdf, headers: { "content-type": "application/pdf" } }), e);
+    assert.equal(file.status, 200);
+    assert.equal((await pushDashboard(e, state)).status, 200);
+    assert.deepEqual((await e.STATE.list({ prefix: "" })).keys, [], "nothing is listed yet");
+    const { manifest } = split(state);
+    const send = (m: unknown) => putJSON(e, "/api/push/state", JSON.stringify(m));
+    assert.equal((await send({ ...manifest, candidates: ["1".repeat(64)] })).status, 409);
+    assert.equal((await send({ ...manifest, applications: [], candidates: manifest.applications, appParts: {} })).status, 409, "held for the other list");
+  });
+
   it("keeps the previous push's parts for readers in flight, and drops older ones", async () => {
     const e = await seeded();
     const parts = () => [...e.STATE.data.keys()].filter((k) => k.startsWith("part:")).sort();
