@@ -16,17 +16,20 @@ body { background: var(--ground); color: var(--ink); font: 14.5px/1.55 var(--san
 #dashboard-root { display: block; max-width: 86rem; margin: 0 auto; padding: 0 0 2rem; }
 @media (pointer: coarse) { .bar .seg-btn, .bar .signout { min-height: 40px; } }
 
-/* A phone: one line of mark and pages, kept at the top while the list scrolls. */
+/* A phone: the bar is kept at the top while the list scrolls. The mark is the ringed
+   word alone, without the tile. */
 @media (max-width: 820px) {
   .bar { position: sticky; top: 0; z-index: 5; gap: 10px; padding: 8px 12px; background: var(--ground); }
-  .mark-icon { width: 32px; height: 32px; }
+  .mark-icon { display: none; }
   .mark-word { height: 22px; }
   .bar .seg { margin-left: auto; }
   .bar .signout { margin-left: 0; padding-inline: 8px; }
 }
-/* The smallest phones: the tile alone, so the pages and Sign out keep one line. */
-@media (max-width: 420px) {
-  .mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .bar { gap: 8px; padding-inline: 8px; }
-  .bar .seg-btn { padding-inline: 9px; }
+/* A phone held upright: the word and Sign out on one line, the pages across the next. */
+@media (max-width: 480px) {
+  .bar { flex-wrap: wrap; gap: 8px; }
+  .mark-word { height: 26px; }
+  .bar .signout { margin-left: auto; }
+  .bar .seg { order: 1; flex: 1 0 100%; box-sizing: border-box; margin-left: 0; }
+  .bar .seg-btn { flex: 1 1 auto; justify-content: center; text-align: center; padding-inline: 8px; }
 }
