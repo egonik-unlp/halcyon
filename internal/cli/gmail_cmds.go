@@ -159,6 +159,9 @@ func runGmail(env *Env, args []string) error {
 				if r.Fallback != "" {
 					fmt.Fprintf(w, " (%s)", r.Fallback)
 				}
+				if len(r.Backfilled) > 0 {
+					fmt.Fprintf(w, "; searched back for %s", strings.Join(r.Backfilled, ", "))
+				}
 				fmt.Fprintln(w)
 			}
 		})
@@ -180,7 +183,7 @@ func runGmail(env *Env, args []string) error {
 		if list == nil {
 			list = []gmail.Entry{}
 		}
-		return env.Print(map[string]any{"companies": list, "since": reg.Since, "imported": reg.Imported}, func(w io.Writer) {
+		return env.Print(map[string]any{"companies": list, "contacts": reg.Contacts, "since": reg.Since, "imported": reg.Imported}, func(w io.Writer) {
 			for _, e := range list {
 				mark := " "
 				if e.Review {
@@ -191,6 +194,12 @@ func runGmail(env *Env, args []string) error {
 					q = "skipped: " + e.Skip
 				}
 				fmt.Fprintf(w, "%s %-32s %s\n", mark, e.Name, q)
+			}
+			if len(reg.Contacts) > 0 {
+				fmt.Fprintln(w, "\ncontacts:")
+				for _, c := range reg.Contacts {
+					fmt.Fprintf(w, "  %-32s %-40s %s\n", orAny(c.Name), c.GmailQuery(), c.AppID)
+				}
 			}
 		})
 

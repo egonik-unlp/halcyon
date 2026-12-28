@@ -45,6 +45,7 @@ export interface DashApplication {
   };
   posting: string | null;
   emails: DashEmail[];
+  contacts: DashContact[];
   files: {
     [k: string]: FileRef;
   };
@@ -149,6 +150,17 @@ export interface DashEmail {
   subject: string | null;
   from: string | null;
   snippet: string | null;
+}
+/**
+ * This interface was referenced by `Dashboard`'s JSON-Schema
+ * via the `definition` "DashContact".
+ */
+export interface DashContact {
+  name: string | null;
+  email: string | null;
+  role: string | null;
+  note: string | null;
+  addedAt: string;
 }
 /**
  * A file the page may open, by name inside its application; the companion holds it by content hash.

@@ -129,6 +129,42 @@ func TestDashboardConfirmingAMatch(t *testing.T) {
 	}
 }
 
+// The dashboard records an application's people and shows them in the projection the companion gets.
+func TestDashboardContacts(t *testing.T) {
+	base, _, s := app(t)
+	appID, _ := seedDashboard(t, s)
+	if r := call(t, "POST", base+"/api/edit/contact", map[string]any{"appId": appID}); r.code != http.StatusBadRequest {
+		t.Errorf("a contact with no name or email: %d", r.code)
+	}
+	if r := call(t, "POST", base+"/api/edit/contact", map[string]any{"appId": "nope", "name": "Dana"}); r.code != http.StatusNotFound {
+		t.Errorf("an unknown application: %d", r.code)
+	}
+	r := call(t, "POST", base+"/api/edit/contact", map[string]any{"appId": appID, "name": "Dana Roe", "email": "dana@acme.example", "role": "recruiter"})
+	if r.code != 200 {
+		t.Fatalf("add: %d %s", r.code, r.raw)
+	}
+	contactsOf := func() []any {
+		st := call(t, "GET", base+"/api/dashboard", nil)
+		for _, x := range st.body["applications"].([]any) {
+			if a := x.(map[string]any); a["id"] == appID {
+				return a["contacts"].([]any)
+			}
+		}
+		t.Fatal("no application")
+		return nil
+	}
+	cs := contactsOf()
+	if len(cs) != 1 || cs[0].(map[string]any)["email"] != "dana@acme.example" || cs[0].(map[string]any)["role"] != "recruiter" {
+		t.Fatalf("contacts %v", cs)
+	}
+	if r := call(t, "POST", base+"/api/edit/contact", map[string]any{"appId": appID, "remove": "dana@acme.example"}); r.code != 200 {
+		t.Fatalf("remove: %d %s", r.code, r.raw)
+	}
+	if cs := contactsOf(); len(cs) != 0 {
+		t.Fatalf("still there: %v", cs)
+	}
+}
+
 // The top bar counts what waits elsewhere: Inbox items (proposals and voice drafts) and sweep matches.
 func TestTopBarSummary(t *testing.T) {
 	base, _, s := app(t)

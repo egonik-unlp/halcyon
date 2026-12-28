@@ -46,6 +46,7 @@ type Application struct {
 	Formats          []string     `json:"formats"`
 	ClientAllowances []string     `json:"clientAllowances"`
 	Unreviewed       []Unreviewed `json:"unreviewed"`
+	Contacts         []Contact    `json:"contacts"` // people in this process (recruiters, …): senders the sweep follows
 	Events           []Event      `json:"events"`
 	Stage            *Stage       `json:"stage"`
 
@@ -120,6 +121,7 @@ func scanApp(r interface{ Scan(...any) error }) (*Application, error) {
 	if a.Unreviewed == nil {
 		a.Unreviewed = []Unreviewed{}
 	}
+	a.Contacts = contactsOf(a.data)
 	return a, nil
 }
 
@@ -181,6 +183,12 @@ func save(tx *store.Tx, a *Application) error {
 		a.Unreviewed = []Unreviewed{}
 	}
 	a.data["unreviewed"] = a.Unreviewed
+	// contacts is stored only when there are some, so records without contacts keep their bytes.
+	if len(a.Contacts) > 0 {
+		a.data["contacts"] = a.Contacts
+	} else {
+		delete(a.data, "contacts")
+	}
 	generic, err := canonical.Decode(mustJSON(a.data))
 	if err != nil {
 		return err
@@ -265,7 +273,7 @@ func Create(tx *store.Tx, in NewApplication) (*Application, []Earlier, error) {
 		}
 	}
 	a := &Application{ID: id, Company: company, Role: strings.TrimSpace(in.Role), Status: "draft",
-		CreatedAt: store.Timestamp(now), Input: Input{Kind: kind, URL: in.URL}}
+		CreatedAt: store.Timestamp(now), Input: Input{Kind: kind, URL: in.URL}, Contacts: []Contact{}}
 	if len(in.Posting) > 0 {
 		text := in.Posting
 		if text[len(text)-1] != '\n' {

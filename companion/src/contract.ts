@@ -25,6 +25,7 @@ export const FIELDS: {
   DashCV: Decide<D.DashCV>;
   DashSection: Decide<D.DashSection>;
   DashEmail: Decide<D.DashEmail>;
+  DashContact: Decide<D.DashContact>;
   FileRef: Decide<D.FileRef>;
   DashCandidate: Decide<D.DashCandidate>;
   CandidateSource: Decide<D.CandidateSource>;
@@ -38,7 +39,7 @@ export const FIELDS: {
   DashApplication: {
     id: "checked", company: "page", role: "page", url: "page", createdAt: "page", appliedOn: "page", channel: "page", stage: "page",
     stageDate: "page", stageDateKnown: "page", lastEventDate: "page", approved: "page", events: "page", letters: "page", cv: "page",
-    posting: "page", emails: "page", files: "checked",
+    posting: "page", emails: "page", contacts: "page", files: "checked",
   },
   DashEvent: { id: "page", type: "page", date: "page", dateKnown: "page", source: "page", note: "page", documents: "page", evidence: "page", agreements: "page" },
   EventSource: { kind: "page", messageId: "page", inbox: "page" },
@@ -48,6 +49,8 @@ export const FIELDS: {
   DashCV: { pdf: "page", pages: "page", sections: "page" },
   DashSection: { section: "page", keys: "page" },
   DashEmail: { eventId: "page", type: "page", inbox: "page", date: "page", dateKnown: "page", subject: "page", from: "page", snippet: "page" },
+  // The people in an application: shown behind the sign-in, as the mail they send already is.
+  DashContact: { name: "page", email: "page", role: "page", note: "page", addedAt: "page" },
   // Each file must already be stored under its hash, with a type the Worker serves.
   FileRef: { sha256: "checked", size: "page", type: "checked" },
   DashCandidate: {

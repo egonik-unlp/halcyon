@@ -129,3 +129,37 @@ func TestUnconfirmedStaysPending(t *testing.T) {
 		t.Fatal("still pending")
 	}
 }
+
+// A message from an application's contact names that application; mail stored before addresses were
+// kept is matched by the sender's name.
+func TestContactOf(t *testing.T) {
+	s, ids := setup(t)
+	err := write(s, func(tx *store.Tx) error {
+		if _, _, err := apps.SetContact(tx, ids["ML Engineer"], apps.Contact{Name: "Dana Roe", Email: "dana@talent.example"}); err != nil {
+			return err
+		}
+		if _, err := tx.Exec(`INSERT INTO gmail_messages (inbox, message_id, date, sender, subject, disposition, data_json) VALUES
+			('u/1', 'e', '2026-12-03', 'Dana R.', 'Chat?', 'new', '{"fromAddress":"dana@talent.example"}'),
+			('u/1', 'f', '2026-12-03', 'Dana Roe', 'Old mail', 'new', '{}'),
+			('u/1', 'g', '2026-12-03', 'Dana Roe', 'Someone else', 'new', '{"fromAddress":"dana.roe@other.example"}')`); err != nil {
+			return err
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for key, want := range map[string]string{"u/1:e": ids["ML Engineer"], "u/1:f": ids["ML Engineer"], "u/1:g": "", "u/1:a": ""} {
+		m, err := sweep.Get(s.R(), key)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := ""
+		if len(m.ContactOf) == 1 {
+			got = m.ContactOf[0].AppID
+		}
+		if got != want || len(m.ContactOf) > 1 {
+			t.Fatalf("%s: contactOf %+v, want %q", key, m.ContactOf, want)
+		}
+	}
+}

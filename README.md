@@ -224,7 +224,16 @@ halcyon gmail client                   # guarda el cliente OAuth de escritorio (
 halcyon gmail auth u/0                 # consentimiento en el navegador, redirección local, PKCE (cualquier clave corta para la casilla)
 halcyon gmail fetch                    # incremental por historyId, con respaldo por fecha
 halcyon gmail sync                     # crea las etiquetas y los filtros de Job Search
+halcyon app contact ID --name "Ana Pérez" --email ana@consultora.example --role recruiter
 ```
+
+Los filtros se arman con las empresas a las que te postulaste y con los **contactos** de cada
+postulación: las personas (una recruiter, quien te entrevista) que te escriben desde su propia
+dirección, que ningún nombre de empresa reconoce. Cuando entra un remitente nuevo (un contacto, o una
+empresa registrada por un envío), el siguiente `gmail fetch` lo busca hacia atrás desde el comienzo de
+su postulación, así no se pierde el mail que llegó antes de los filtros; y `sweep list` marca cada mail
+de un contacto con la postulación a la que pertenece (`contactOf`). Después de agregar un contacto,
+`gmail sync`.
 
 Los tokens viven en `.halcyon/secrets.json` (modo 0600), nunca en la base.
 
@@ -544,7 +553,15 @@ halcyon gmail client                   # store the OAuth desktop client (or set 
 halcyon gmail auth u/0                 # browser consent, loopback redirect, PKCE (any short inbox key)
 halcyon gmail fetch                    # incremental by historyId, date-based fallback
 halcyon gmail sync                     # create the Job Search labels and filters
+halcyon app contact ID --name "Ana Pérez" --email ana@agency.example --role recruiter
 ```
+
+The filters are built from the companies you applied to and from each application's **contacts**: the
+people (a recruiter, an interviewer) who write from their own address, which no company name matches.
+When a sender is new (a contact, or a company registered by a submission), the next `gmail fetch`
+searches back for it from the start of its application, so mail that came before the filters isn't lost;
+and `sweep list` marks each mail from a contact with the application it belongs to (`contactOf`). After
+adding a contact, `gmail sync`.
 
 Tokens live in `.halcyon/secrets.json` (mode 0600), never in the store.
 

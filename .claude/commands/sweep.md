@@ -39,7 +39,8 @@ one line ("u/1: needs sign-in; run `! halcyon gmail auth u/1`") and go on with t
 ### 2. Fetch
 
 Run `gmail_fetch` (with `inbox` when the input names one). Per inbox, one line: how it was read (history or a
-date search, and why it fell back), new messages, already known.
+date search, and why it fell back), new messages, already known, and the senders it searched back for
+(`backfilled`: contacts and companies added since that inbox's last sweep).
 
 ### 3. Read and propose
 
@@ -47,6 +48,10 @@ date search, and why it fell back), new messages, already known.
    `pending` from earlier runs. Open a message with `doc_cat <document>` only when the snippet doesn't make
    clear what it is.
 2. Judge each new message:
+   - **From an application's contact** (`contactOf` lists the applications whose contact sent it): that is
+     the application unless the mail says otherwise. With one application listed, *high* confidence; with
+     several, `candidates`. A match on the sender's name alone (the message has no `fromAddress`, or the
+     contact has no email) is a weaker hint: check the text.
    - **About an application:** propose the application and the event type (`acknowledged`, `rejected`,
      `interview`, `assessment`, `offer`, `no-reply`, `withdrawn`), plus a confidence:
      - *high*: company and role match one record;
@@ -54,6 +59,10 @@ date search, and why it fell back), new messages, already known.
      - *low*: several records fit. List them as `candidates`.
    - **About an application with no record:** propose `newApplication` with company and role.
    - **Anything else** (job alerts, newsletters, recruiters' generic outreach): `unrelated`.
+   - **A person writing about one application** (a recruiter or interviewer from their own address, not yet
+     a contact): propose the match as usual, and in the summary offer to record them with `app_contact`
+     (name, email, role). Record it only when the user agrees; then their later mail is labelled and
+     followed.
 3. Record every reading in one `sweep_propose` call:
 
 ```json
@@ -69,7 +78,8 @@ date search, and why it fell back), new messages, already known.
 ### 4. Keep the Gmail filters current
 
 The labels "Job Search/Applications", "Job Search/Rejections" and "Job Search/Action needed" come from the
-company registry. Each `submitted` event adds its company to it.
+company registry and the applications' contacts. Each `submitted` event adds its company; `app_contact`
+adds a person.
 
 1. If `gmail_status` shows an inbox whose filters need a sync, run `gmail_sync` for it. It creates missing
    labels and replaces only the filters that apply a Job Search label.
