@@ -95,6 +95,22 @@ async function keysUnder<M>(env: Env, prefix: string): Promise<Map<string, M | u
   return found;
 }
 
+/** Adds to `listed` (from keysUnder) those of `shas` that KV holds but does not list yet. A list can lag
+ *  a put by a minute, and a push names what it stored seconds ago, so a key missing from the list is
+ *  looked up by itself before it counts as missing. */
+async function addUnlisted<M>(env: Env, prefix: string, listed: Map<string, M | undefined>, shas: Iterable<string>): Promise<void> {
+  const unlisted = [...new Set(shas)].filter((sha) => !listed.has(sha));
+  await Promise.all(
+    unlisted.map(async (sha) => {
+      // As a stream, so the value is never read into the isolate.
+      const { value, metadata } = await env.STATE.getWithMetadata<M>(prefix + sha, "stream");
+      if (!value) return;
+      listed.set(sha, metadata ?? undefined);
+      await value.cancel();
+    }),
+  );
+}
+
 const readManifest = (env: Env) => env.STATE.get<Manifest>("manifest", "json");
 
 // ── push ────────────────────────────────────────────────────────────────────
@@ -134,6 +150,8 @@ async function pushPart(request: Request, env: Env, sha: string, of: string | nu
   if (list.length === 0) return error(400, "a part holds at least one item");
   if (kind === "applications") {
     const stored = await keysUnder(env, "file:");
+    const named = (list as DashApplication[]).flatMap((app) => Object.values(app.files).map((ref) => ref.sha256));
+    await addUnlisted(env, "file:", stored, named.filter((sha) => SHA256.test(sha)));
     for (const app of list as DashApplication[]) {
       for (const [name, ref] of Object.entries(app.files)) {
         if (!SHA256.test(ref.sha256) || !stored.has(ref.sha256)) return error(409, `missing file ${ref.sha256} for ${app.id}`);
@@ -180,6 +198,7 @@ async function pushState(request: Request, env: Env): Promise<Response> {
   if (problem) return error(400, `not a dashboard manifest (${SCHEMA_ID}): ${problem}`);
   if (manifest.head.editable !== false) return error(400, "not a dashboard state: editable must be false");
   const parts = await keysUnder<PartMeta>(env, "part:");
+  await addUnlisted(env, "part:", parts, [...manifest.applications, ...manifest.candidates]);
   for (const kind of Object.keys(PART_KINDS) as PartKind[]) {
     for (const sha of manifest[kind]) if (parts.get(sha)?.of !== kind) return error(409, `missing part ${sha} of ${kind}`);
   }

@@ -13,6 +13,9 @@ export class FakeKV {
   data = new Map<string, { value: string | ArrayBuffer; metadata?: unknown }>();
   /** puts and deletes: Workers Free allows 1,000 a day. */
   writes = 0;
+  /** Keys put while this is set stay out of list(), as KV's list can lag a put by a minute. */
+  listLags = false;
+  unlisted = new Set<string>();
   async get(key: string, type?: string) {
     const v = this.data.get(key);
     if (!v) return null;
@@ -20,12 +23,12 @@ export class FakeKV {
     if (type === "stream") return new Blob([v.value]).stream();
     return v.value;
   }
-  async getWithMetadata(key: string) {
-    const v = this.data.get(key);
-    return { value: v?.value ?? null, metadata: v?.metadata ?? null };
+  async getWithMetadata(key: string, type?: string) {
+    return { value: await this.get(key, type), metadata: this.data.get(key)?.metadata ?? null };
   }
   async put(key: string, value: string | ArrayBuffer, opts?: { metadata?: unknown }) {
     this.writes++;
+    if (this.listLags && !this.data.has(key)) this.unlisted.add(key);
     this.data.set(key, { value, metadata: opts?.metadata });
   }
   async delete(key: string) {
@@ -33,7 +36,7 @@ export class FakeKV {
     this.data.delete(key);
   }
   async list({ prefix }: { prefix: string }) {
-    const keys = [...this.data.entries()].filter(([k]) => k.startsWith(prefix)).map(([name, v]) => ({ name, metadata: v.metadata }));
+    const keys = [...this.data.entries()].filter(([k]) => k.startsWith(prefix) && !this.unlisted.has(k)).map(([name, v]) => ({ name, metadata: v.metadata }));
     return { keys, list_complete: true, cursor: "" };
   }
 }
